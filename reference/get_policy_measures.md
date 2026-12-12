@@ -87,10 +87,10 @@ op <- options(obr.cache_dir = tempdir())
 # during the CRAN check.
 oct24 <- tryCatch(get_policy_measures(),
                   error = function(e) NULL)
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Downloading policy_measures_database__policy-measures-database.xlsx from
 #>   OBR...
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ✔ Saved to cache.
 if (!is.null(oct24)) {
   head(oct24[grepl("2024", oct24$event) &
@@ -109,7 +109,7 @@ if (!is.null(oct24)) {
 #> # obr_tbl: 1228 rows x 6 cols
 #> # Source:       OBR Policy Measures Database, October 2026
 #> # URL:          https://obr.uk/download/policy-measures-database/
-#> # Retrieved:    2026-12-12 15:53:21 UTC
+#> # Retrieved:    2026-12-12 16:38:08 UTC
 #> # File MD5:     5b49628a95d7
 #> # Package:      obr 0.6.3.9000
 #> 

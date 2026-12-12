@@ -28,8 +28,8 @@ is used with a warning.
 # \donttest{
 op <- options(obr.cache_dir = tempdir())
 clear_cache()
-#> Warning: cannot remove file '/tmp/Rtmp8noiL4/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
-#> Warning: cannot remove file '/tmp/Rtmp8noiL4/downlit', reason 'Directory not empty'
+#> Warning: cannot remove file '/tmp/Rtmp9kY5sF/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
+#> Warning: cannot remove file '/tmp/Rtmp9kY5sF/downlit', reason 'Directory not empty'
 #> Removed 4 cached files.
 options(op)
 # }
