@@ -85,7 +85,7 @@ if (!is.null(mp)) {
 #> # obr_tbl: 12 rows x 6 cols
 #> # Source:       OBR EFO Monthly Profiles, March 2026
 #> # URL:          https://obr.uk/download/march-2026-economic-and-fiscal-outlook-monthly-profiles/
-#> # Retrieved:    2026-11-19 09:02:32 UTC
+#> # Retrieved:    2026-12-12 15:53:16 UTC
 #> # File MD5:     b3f3a018bb19
 #> # Package:      obr 0.6.3.9000
 #> # Note:         Monthly profiles are broad-brush and illustrative (OBR). Each series also carries a fiscal_year row with the full-year EFO forecast.
@@ -105,8 +105,6 @@ if (!is.null(mp)) {
 
 # CGNCR breakdown by month
 cg <- tryCatch(get_monthly_profiles("cgncr"), error = function(e) NULL)
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 
 options(op)
