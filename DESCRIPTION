@@ -1,7 +1,8 @@
 Package: obr
 Title: Access 'Office for Budget Responsibility' Data
 Version: 0.6.3.9000
-Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+    comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Provides clean, tidy access to data published by the 'Office for
     Budget Responsibility' ('OBR'), the UK's independent fiscal watchdog. Covers
     the Public Finances Databank (outturn for PSNB, PSND, receipts, and
