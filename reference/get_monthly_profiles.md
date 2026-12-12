@@ -85,7 +85,7 @@ if (!is.null(mp)) {
 #> # obr_tbl: 12 rows x 6 cols
 #> # Source:       OBR EFO Monthly Profiles, March 2026
 #> # URL:          https://obr.uk/download/march-2026-economic-and-fiscal-outlook-monthly-profiles/
-#> # Retrieved:    2026-12-12 16:38:00 UTC
+#> # Retrieved:    2026-12-12 16:50:43 UTC
 #> # File MD5:     b3f3a018bb19
 #> # Package:      obr 0.6.3.9000
 #> # Note:         Monthly profiles are broad-brush and illustrative (OBR). Each series also carries a fiscal_year row with the full-year EFO forecast.
