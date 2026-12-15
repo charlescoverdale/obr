@@ -78,8 +78,6 @@ try({
 })
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
 #> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> $publication
 #> [1] "PFD"
@@ -91,7 +89,7 @@ try({
 #> [1] "https://obr.uk/download/public-finances-databank-october-2026-efo/"
 #> 
 #> $retrieved
-#> [1] "2026-12-12 16:50:39 UTC"
+#> [1] "2026-12-15 20:00:34 UTC"
 #> 
 #> $file_md5
 #> [1] "22109612e8102833e81f7a474792f3f4"

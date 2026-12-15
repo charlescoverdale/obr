@@ -56,13 +56,11 @@ try({
   pm <- get_policy_measures(type = "tax", since = "2024-25")
   policy_measures_summary(pm)
 })
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> # obr_tbl: 684 rows x 4 cols
 #> # Source:       OBR Policy Measures Database, October 2026
 #> # URL:          https://obr.uk/download/policy-measures-database/
-#> # Retrieved:    2026-12-12 16:50:53 UTC
+#> # Retrieved:    2026-12-15 20:00:46 UTC
 #> # File MD5:     5b49628a95d7
 #> # Package:      obr 0.6.3.9000
 #> # Note:         Summed across measures by event and fiscal year.

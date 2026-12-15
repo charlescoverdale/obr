@@ -46,13 +46,11 @@ try({
   welfare[welfare$series == "Working-age incapacity benefits spending" &
   welfare$period >= "2000-01", ]
 })
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> # obr_tbl: 29 rows x 6 cols
 #> # Source:       OBR Welfare Trends Report, October 2024
 #> # URL:          https://obr.uk/download/welfare-trends-report-october-2024-charts-and-tables/
-#> # Retrieved:    2026-12-12 16:50:41 UTC
+#> # Retrieved:    2026-12-15 20:00:38 UTC
 #> # File MD5:     c587017c08a1
 #> # Package:      obr 0.6.3.9000
 #> 
