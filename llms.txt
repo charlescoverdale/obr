@@ -4,7 +4,7 @@
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/obr/main/llms-full.txt
 
-Version: 0.6.0. License: MIT.
+Version: 0.6.3.9000. License: MIT.
 
 ## Functions
 
@@ -18,7 +18,6 @@ Version: 0.6.0. License: MIT.
 - [`get_incapacity_caseloads()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_caseloads.html): Get incapacity benefit caseloads
 - [`get_incapacity_spending()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_spending.html): Get incapacity benefits spending by type
 - [`get_monthly_profiles()`](https://charlescoverdale.github.io/obr/reference/get_monthly_profiles.html): Get the OBR monthly profiles for the public finances
-- [`get_pension_projections()`](https://charlescoverdale.github.io/obr/reference/get_pension_projections.html): Get long-run state pension spending projections (deprecated)
 - [`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.html): Get OBR policy measures by fiscal event
 - [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.html): Get Public Sector Net Borrowing (PSNB)
 - [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnd.html): Get Public Sector Net Debt (PSND)
