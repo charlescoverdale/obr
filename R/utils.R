@@ -325,6 +325,31 @@ obr_long <- function(period, period_type, series, value,
   )
 }
 
+# The files in the cache folder that this package wrote. The default folder
+# is the package's own. A folder set with options(obr.cache_dir = ) may also
+# hold the user's work, so there only files with the names this package
+# gives them count.
+.obr_cache_files <- function(dir) {
+  files <- list.files(dir, full.names = TRUE)
+  own <- tools::R_user_dir("obr", "cache")
+  if (normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)) {
+    return(files)
+  }
+  pattern <- paste0(
+    "^(efo_(aggregates|economy|monthly_profiles)|",
+    "forecast_revisions|historical_forecasts|",
+    "policy_measures_database|public_finances_databank|",
+    "welfare_trends_october_2024)(__[A-Za-z0-9_-]+|",
+    "_[a-z]+_[0-9]{4})?\\.xlsx$"
+  )
+  files[grepl(pattern, basename(files)) & !dir.exists(files)]
+}
+
+# How many other files and folders are in the cache folder.
+.obr_cache_others <- function(dir) {
+  length(setdiff(list.files(dir), basename(.obr_cache_files(dir))))
+}
+
 #' Clear cached OBR files
 #'
 #' Deletes all files downloaded and cached by the obr package. The next
@@ -337,11 +362,14 @@ obr_long <- function(period, period_type, series, value,
 #' number of hours to change this. If a re-download fails, the expired
 #' copy is used with a warning.
 #'
+#' In a folder set with `options(obr.cache_dir = )`, only files that obr
+#' downloaded are deleted. Anything else there is left alone.
+#'
 #' @return Invisibly returns `NULL`.
 #'
 #' @examples
 #' \donttest{
-#' op <- options(obr.cache_dir = tempdir())
+#' op <- options(obr.cache_dir = file.path(tempdir(), "obr"))
 #' clear_cache()
 #' options(op)
 #' }
@@ -349,9 +377,14 @@ obr_long <- function(period, period_type, series, value,
 #' @family data access
 #' @export
 clear_cache <- function() {
-  files <- list.files(obr_cache_dir(), full.names = TRUE)
+  d <- obr_cache_dir()
+  files <- .obr_cache_files(d)
+  others <- .obr_cache_others(d)
   n <- length(files)
   if (n > 0) file.remove(files)
   cli::cli_inform("Removed {n} cached file{?s}.")
+  if (others > 0L) {
+    cli::cli_inform("Left {others} other file{?s} or folder{?s} there alone.")
+  }
   invisible(NULL)
 }

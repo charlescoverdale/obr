@@ -1,5 +1,11 @@
 # obr (development version)
 
+## Bug fixes
+
+* `clear_cache()` deletes only files that obr downloaded. If you had pointed
+  `options(obr.cache_dir = )` at a folder that held your own work, it
+  deleted every file in it. The default cache folder was never affected.
+
 * Every request to the OBR now has a 20-second connection timeout and
   aborts a transfer that stalls (under 1 byte per second for 60 seconds).
   Previously httr2's default of no timeout applied, so a server that

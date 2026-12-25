@@ -20,10 +20,13 @@ publication is cached separately, and a cached file is used for 7 days
 before it is downloaded again; set \code{options(obr.cache_ttl = )} to a
 number of hours to change this. If a re-download fails, the expired
 copy is used with a warning.
+
+In a folder set with \code{options(obr.cache_dir = )}, only files that obr
+downloaded are deleted. Anything else there is left alone.
 }
 \examples{
 \donttest{
-op <- options(obr.cache_dir = tempdir())
+op <- options(obr.cache_dir = file.path(tempdir(), "obr"))
 clear_cache()
 options(op)
 }
