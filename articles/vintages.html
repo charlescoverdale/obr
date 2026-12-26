@@ -67,122 +67,142 @@
 
     
     
-<p>The OBR revises every forecast at every Budget and Statement. A
-number that is correct in March can be wrong in October. For research,
-audit, and reproducibility, you need a way to say “this analysis used
-the October 2024 forecast” and have the package reliably return the same
-numbers six months later.</p>
-<p><code>obr</code> calls this the <strong>vintage layer</strong>. This
-vignette walks through the four ways to use it. The chunks that do not
-require a network connection are run inline; the chunks that download
-from the OBR are shown as code only.</p>
+<!-- The .Rmd file is made from the .Rmd.orig file by precompute.R. Edit that one. -->
+<p>The OBR revises its forecast at every Budget and Spring forecast.
+Code that reads “the latest forecast” therefore gives different numbers
+after the next one. This guide shows how to fix the edition, so that an
+analysis can be repeated.</p>
 <div class="section level2">
-<h2 id="the-vintage-table">The vintage table<a class="anchor" aria-label="anchor" href="#the-vintage-table"></a>
+<h2 id="which-editions-there-are">Which editions there are<a class="anchor" aria-label="anchor" href="#which-editions-there-are"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/obr/">obr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">efos</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_efo_vintages.html">obr_efo_vintages</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">efos</span><span class="op">)</span></span>
+<span><span class="va">editions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_efo_vintages.html">obr_efo_vintages</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">editions</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 34</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">efos</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   publication       vintage       date</span></span>
-<span><span class="co">#&gt; 1         EFO     June 2010 2010-06-22</span></span>
-<span><span class="co">#&gt; 2         EFO November 2010 2010-11-29</span></span>
-<span><span class="co">#&gt; 3         EFO    March 2011 2011-03-23</span></span>
-<span><span class="co">#&gt;                                        slug</span></span>
-<span><span class="co">#&gt; 1     june-2010-economic-and-fiscal-outlook</span></span>
-<span><span class="co">#&gt; 2 november-2010-economic-and-fiscal-outlook</span></span>
-<span><span class="co">#&gt; 3    march-2011-economic-and-fiscal-outlook</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">efos</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    publication       vintage       date</span></span>
-<span><span class="co">#&gt; 32         EFO November 2025 2025-11-26</span></span>
-<span><span class="co">#&gt; 33         EFO    March 2026 2026-03-26</span></span>
-<span><span class="co">#&gt; 34         EFO  October 2026 2026-10-28</span></span>
-<span><span class="co">#&gt;                                         slug</span></span>
-<span><span class="co">#&gt; 32 november-2025-economic-and-fiscal-outlook</span></span>
-<span><span class="co">#&gt; 33    march-2026-economic-and-fiscal-outlook</span></span>
-<span><span class="co">#&gt; 34  october-2026-economic-and-fiscal-outlook</span></span></code></pre></div>
-<p><code><a href="../reference/obr_efo_vintages.html">obr_efo_vintages()</a></code> is offline: the publication calendar
-is hardcoded into the package and refreshed at each release.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">editions</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vintage"</span>, <span class="st">"date"</span>, <span class="st">"fiscal_tables"</span>, <span class="st">"economy_tables"</span>, <span class="st">"monthly_profiles"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          vintage       date fiscal_tables economy_tables monthly_profiles</span></span>
+<span><span class="co">#&gt; 31    March 2025 2025-03-26          TRUE           TRUE             TRUE</span></span>
+<span><span class="co">#&gt; 32 November 2025 2025-11-26          TRUE           TRUE             TRUE</span></span>
+<span><span class="co">#&gt; 33    March 2026 2026-03-03          TRUE           TRUE             TRUE</span></span>
+<span><span class="co">#&gt; 34  October 2026 2026-10-28          TRUE           TRUE             TRUE</span></span></code></pre></div>
+<p>The last three columns say which files the package can read for that
+edition. The list is part of the package, so it needs no download. When
+a new EFO comes out you can ask for it by name straight away; the
+package warns that it does not know that edition yet.</p>
 </div>
 <div class="section level2">
-<h2 id="resolving-an-efo-by-date">Resolving an EFO by date<a class="anchor" aria-label="anchor" href="#resolving-an-efo-by-date"></a>
+<h2 id="asking-for-an-edition">Asking for an edition<a class="anchor" aria-label="anchor" href="#asking-for-an-edition"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/obr_as_of.html">obr_as_of</a></span><span class="op">(</span><span class="st">"2024-12-15"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "October 2024"</span></span>
-<span><span class="fu"><a href="../reference/obr_as_of.html">obr_as_of</a></span><span class="op">(</span><span class="st">"2010-05-01"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span>error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "\033[1m\033[22mNo EFO had been published on or before 2010-05-01.\n\033[36mℹ\033[39m The OBR was established in June 2010; the first EFO was published 22 June\n  2010."</span></span></code></pre></div>
-<p>The first call returns the most recent EFO published on or before 15
-December 2024. The second errors because no EFO existed before June
-2010.</p>
+<code class="sourceCode R"><span><span class="va">october_2024</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span>vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span></span>
+<span><span class="va">october_2024</span><span class="op">[</span><span class="va">october_2024</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 7 rows x 3 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2024</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     e647b168d466</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         OBR table 6.5 Components of net borrowing</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     period     value   unit</span></span>
+<span><span class="co">#&gt; 50 2023-24 121.87400 gbp_bn</span></span>
+<span><span class="co">#&gt; 51 2024-25 127.49186 gbp_bn</span></span>
+<span><span class="co">#&gt; 52 2025-26 105.57651 gbp_bn</span></span>
+<span><span class="co">#&gt; 53 2026-27  88.45967 gbp_bn</span></span>
+<span><span class="co">#&gt; 54 2027-28  72.16790 gbp_bn</span></span>
+<span><span class="co">#&gt; 55 2028-29  71.90672 gbp_bn</span></span>
+<span><span class="co">#&gt; 56 2029-30  70.58379 gbp_bn</span></span></code></pre></div>
+<p><code><a href="../reference/get_efo_table.html">get_efo_table()</a></code>, <code><a href="../reference/get_efo_economy.html">get_efo_economy()</a></code>,
+<code><a href="../reference/get_monthly_profiles.html">get_monthly_profiles()</a></code> and <code><a href="../reference/obr_headroom.html">obr_headroom()</a></code> take
+<code>vintage</code> too. If the OBR’s website does not have that file,
+or cannot be reached, you get an error. You never get another edition in
+its place.</p>
 </div>
 <div class="section level2">
-<h2 id="pinning-a-session-wide-vintage">Pinning a session-wide vintage<a class="anchor" aria-label="anchor" href="#pinning-a-session-wide-vintage"></a>
+<h2 id="pinning-an-edition-for-the-session">Pinning an edition for the session<a class="anchor" aria-label="anchor" href="#pinning-an-edition-for-the-session"></a>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/obr_pin.html">obr_pin</a></span><span class="op">(</span><span class="st">"October 2024"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Pinned EFO to <span style="color: #0000BB;">"October 2024"</span>.</span></span>
 <span><span class="fu"><a href="../reference/obr_pinned.html">obr_pinned</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "October 2024"</span></span>
-<span><span class="fu"><a href="../reference/obr_unpin.html">obr_unpin</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Unpinned EFO (was <span style="color: #0000BB;">"October 2024"</span>).</span></span>
-<span><span class="fu"><a href="../reference/obr_pinned.html">obr_pinned</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; NULL</span></span></code></pre></div>
-<p>When pinned, the EFO functions default to that vintage.
-<code><a href="../reference/obr_unpin.html">obr_unpin()</a></code> clears the pin and returns to the dynamic
-resolver.</p>
-</div>
-<div class="section level2">
-<h2 id="downloading-a-specific-vintage">Downloading a specific vintage<a class="anchor" aria-label="anchor" href="#downloading-a-specific-vintage"></a>
-</h2>
-<p>These chunks require a network connection and are shown as code
-only.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Pull two vintages of the same fiscal table to compare forecast revisions</span></span>
-<span><span class="va">oct24</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span>vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span></span>
-<span><span class="va">mar26</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span>vintage <span class="op">=</span> <span class="st">"March 2026"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Net borrowing forecast for 2027-28 from each vintage. v0.4.0 schema</span></span>
-<span><span class="co"># uses `period` for the time column (with `period_type = "fiscal_year"`).</span></span>
-<span><span class="va">oct24</span><span class="op">[</span><span class="va">oct24</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span> <span class="op">&amp;</span> <span class="va">oct24</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2027-28"</span>, <span class="op">]</span></span>
-<span><span class="va">mar26</span><span class="op">[</span><span class="va">mar26</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span> <span class="op">&amp;</span> <span class="va">mar26</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2027-28"</span>, <span class="op">]</span></span></code></pre></div>
-<p>Cached files are vintage-tagged, so different vintages do not
-overwrite each other in the cache. The <code>vintage = ...</code>
-argument always overrides any pin set with <code><a href="../reference/obr_pin.html">obr_pin()</a></code>.</p>
+<span><span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="fu"><a href="../reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">vintage</span></span>
+<span><span class="co">#&gt; [1] "October 2024"</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/obr_unpin.html">obr_unpin</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>An explicit <code>vintage</code> argument takes priority over the
+pin.</p>
 </div>
 <div class="section level2">
-<h2 id="whats-recorded-as-provenance">What’s recorded as provenance<a class="anchor" aria-label="anchor" href="#whats-recorded-as-provenance"></a>
+<h2 id="which-forecast-was-current-on-a-date">Which forecast was current on a date?<a class="anchor" aria-label="anchor" href="#which-forecast-was-current-on-a-date"></a>
 </h2>
-<p>Every <code>obr_tbl</code> carries enough metadata for an OBR analyst
-to audit which publication produced any number.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/obr_as_of.html">obr_as_of</a></span><span class="op">(</span><span class="st">"2024-12-15"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "October 2024"</span></span></code></pre></div>
+<p>Use it when an event has a date and you need the forecast people had
+at the time.</p>
+</div>
+<div class="section level2">
+<h2 id="what-is-recorded-with-the-data">What is recorded with the data<a class="anchor" aria-label="anchor" href="#what-is-recorded-with-the-data"></a>
+</h2>
+<p>Every table carries a record of where it came from.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="fu"><a href="../reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span>vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># $publication: "EFO"</span></span>
-<span><span class="co"># $vintage:     "October 2024"</span></span>
-<span><span class="co"># $source_url:  https://obr.uk/download/october-2024-economic-and-fiscal-outlook-...</span></span>
-<span><span class="co"># $retrieved:   timestamp of download</span></span>
-<span><span class="co"># $file_md5:    MD5 fingerprint of the underlying spreadsheet</span></span>
-<span><span class="co"># $package_version: obr version that produced the object</span></span></code></pre></div>
-<p>The MD5 fingerprint lets two analyses verify they ran against an
-identical underlying file, even if downloaded weeks apart.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="va">october_2024</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; List of 7</span></span>
+<span><span class="co">#&gt;  $ publication    : chr "EFO"</span></span>
+<span><span class="co">#&gt;  $ vintage        : chr "October 2024"</span></span>
+<span><span class="co">#&gt;  $ source_url     : chr "https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/"</span></span>
+<span><span class="co">#&gt;  $ retrieved      : POSIXct[1:1], format: "2026-12-26 09:37:27"</span></span>
+<span><span class="co">#&gt;  $ file_md5       : chr "e647b168d466d58a8c2943b960619921"</span></span>
+<span><span class="co">#&gt;  $ package_version: chr "0.6.3.9000"</span></span>
+<span><span class="co">#&gt;  $ notes          : chr "OBR table 6.5 Components of net borrowing"</span></span></code></pre></div>
+<p><code>file_md5</code> is a fingerprint of the OBR’s file. If two
+people have the same fingerprint, they used exactly the same file,
+whenever they downloaded it. If the OBR corrects a file without renaming
+it, the fingerprint changes.</p>
+<p>The record stays with the data when you take a subset.
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> drops it.</p>
 </div>
 <div class="section level2">
-<h2 id="how-vintage-interacts-with-get_forecasts">How vintage interacts with <code>get_forecasts()</code><a class="anchor" aria-label="anchor" href="#how-vintage-interacts-with-get_forecasts"></a>
+<h2 id="databases-with-every-edition-in-one-file">Databases with every edition in one file<a class="anchor" aria-label="anchor" href="#databases-with-every-edition-in-one-file"></a>
 </h2>
-<p>The Historical Forecasts Database is a single workbook covering every
-OBR vintage in one file, so it does not take a <code>vintage =</code>
-argument. To filter to a specific forecast date, subset the long-format
-result.</p>
+<p>The Historical Official Forecasts Database holds all past forecasts,
+so <code><a href="../reference/get_forecasts.html">get_forecasts()</a></code> has no <code>vintage</code> argument.
+Choose the forecast from the result:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fc</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_forecasts.html">get_forecasts</a></span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span>
-<span><span class="va">fc</span><span class="op">[</span><span class="va">fc</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">==</span> <span class="st">"October 2024"</span>, <span class="op">]</span></span></code></pre></div>
-<p>For reproducibility, the HFD itself is itself versioned: the OBR
-releases a new HFD at each fiscal event, so the underlying file MD5
-changes over time even if the older forecasts within it do not.
-<code><a href="../reference/obr_provenance.html">obr_provenance()</a></code> records the HFD vintage on every
-result.</p>
+<code class="sourceCode R"><span><span class="va">borrowing</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_forecasts.html">get_forecasts</a></span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span>
+<span><span class="va">borrowing</span><span class="op">[</span><span class="va">borrowing</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">==</span> <span class="st">"October 2024"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 7 rows x 3 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Historical Official Forecasts Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/historical-official-forecasts-database-october-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:40:33 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     0b76f81d7985</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     forecast_date  period     value</span></span>
+<span><span class="co">#&gt; 526  October 2024 2023-24 121.87400</span></span>
+<span><span class="co">#&gt; 527  October 2024 2024-25 127.49186</span></span>
+<span><span class="co">#&gt; 528  October 2024 2025-26 105.57651</span></span>
+<span><span class="co">#&gt; 529  October 2024 2026-27  88.45967</span></span>
+<span><span class="co">#&gt; 530  October 2024 2027-28  72.16790</span></span>
+<span><span class="co">#&gt; 531  October 2024 2028-29  71.90672</span></span>
+<span><span class="co">#&gt; 532  October 2024 2029-30  70.58379</span></span></code></pre></div>
+<p>This also covers forecasts from before March 2024, whose detailed
+fiscal tables the package cannot read. The first year or two in each
+forecast can be outturn.</p>
+</div>
+<div class="section level2">
+<h2 id="files-on-your-computer">Files on your computer<a class="anchor" aria-label="anchor" href="#files-on-your-computer"></a>
+</h2>
+<p>Files are kept for seven days and then downloaded again, because the
+OBR updates its databases during the year. Set
+<code>options(obr.cache_ttl = )</code>, in hours, to change that. For
+work that has to be repeated exactly, keep the files with the
+project:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>obr.cache_dir <span class="op">=</span> <span class="st">"data/obr"</span>, obr.cache_ttl <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,11 +1,11 @@
 # Get the OBR monthly profiles for the public finances
 
-Downloads (and caches) the monthly profiles workbook the OBR publishes
-alongside each *Economic and Fiscal Outlook*. The profiles apportion the
-full-year EFO forecast for receipts, spending, and the central
-government net cash requirement (CGNCR) across the twelve months of the
-fiscal year, so that each month's ONS/HMT public sector finances outturn
-can be judged against the path implied by the OBR's forecast.
+Downloads (and caches) the monthly profiles the OBR publishes a few
+weeks after each *Economic and Fiscal Outlook* (EFO). They spread the
+EFO's forecast for the current fiscal year over its twelve months, for
+receipts, spending, borrowing, debt and the central government net cash
+requirement (CGNCR), so that each month's public sector finances from
+the ONS can be compared with the forecast.
 
 ## Usage
 
@@ -21,42 +21,43 @@ get_monthly_profiles(
 
 - sheet:
 
-  Which profile table to return. `"profiles"` (the default) returns the
-  receipts and spending profiles; `"cgncr"` returns the central
-  government net cash requirement breakdown.
+  `"profiles"` (the default) for receipts, spending, borrowing and debt,
+  or `"cgncr"` for the breakdown of the CGNCR, which starts with the
+  October 2024 edition.
 
 - vintage:
 
-  Optional EFO vintage label such as `"March 2026"`. If `NULL` (the
-  default), uses any pin set via
+  Optional EFO edition, e.g. `"March 2026"`, from November 2020. If
+  `NULL`, the edition set with
   [`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md)
-  or resolves the latest live profiles workbook.
+  or, without one, the newest.
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-An `obr_tbl` with the standard schema columns (`period`, `period_type`,
-`series`, `metric_type`, `value`, `unit`). Monthly rows have
-`period_type = "month"` and `period` in `"YYYY-MM"` format; each series
-also carries one `period_type = "fiscal_year"` row holding the full-year
-EFO forecast the profile sums to. All values are GBP billion.
+An `obr_tbl` with columns `period`, `period_type`, `series`,
+`metric_type`, `value`, `unit` and `heading`. Each series has twelve
+rows with `period_type` `"month"` (`period` is `"YYYY-MM"`) and one with
+`"fiscal_year"` for the full year, apart from a few the OBR gives only
+by month or only for the year.
+
+Values are in GBP billion except four memo items: net borrowing and net
+debt as a per cent of GDP, RPI inflation, and in March 2022 an index of
+real GDP. `unit` tells them apart.
+
+Some rows appear twice, such as "VAT", which is under both "HMRC cash
+receipts" and "Central government current receipts" (accrued). `heading`
+holds the rows a series is part of, outermost first and joined by
+`" > "`, or `""`.
 
 ## Details
 
-This is the reference point used every month in the run-up to a fiscal
-event ("borrowing so far this year vs the OBR profile"). The OBR itself
-publishes a monthly commentary against these profiles; this function
-provides the underlying numbers in tidy long format. Pair with monthly
-outturn data (e.g. from the ONS public sector finances release) to
-compute in-year deviations from profile.
-
-The profiles workbook is typically published a few weeks after the EFO
-itself. The OBR describes the profiles as broad-brush and illustrative;
-see the Notes sheet of the source workbook.
+The OBR calls the profiles broad-brush and illustrative; see the Notes
+sheet of its workbook. Labels are kept as published, spelling included.
 
 ## See also
 
@@ -72,43 +73,41 @@ Other EFO:
 ``` r
 # \donttest{
 op <- options(obr.cache_dir = tempdir())
+try({
+  mp <- get_monthly_profiles()
 
-mp <- tryCatch(get_monthly_profiles(), error = function(e) NULL)
-#> ℹ Downloading
-#>   efo_monthly_profiles__march-2026-economic-and-fiscal-outlook-monthly-profiles.xlsx
-#>   from OBR...
+  # Net borrowing by month
+  mp[mp$series == "Public sector net borrowing" & mp$period_type == "month", ]
+
+  # VAT, as cash and as accrued
+  mp[mp$series == "VAT" & mp$period_type == "fiscal_year", ]
+
+  # What makes up the central government net cash requirement
+  get_monthly_profiles("cgncr")
+})
+#> ℹ Downloading the EFO monthly profiles from the OBR...
 #> ✔ Saved to cache.
-if (!is.null(mp)) {
-  # Monthly profile for HMRC cash receipts
-  mp[mp$series == "HMRC cash receipts" & mp$period_type == "month", ]
-}
-#> # obr_tbl: 12 rows x 6 cols
-#> # Source:       OBR EFO Monthly Profiles, March 2026
-#> # URL:          https://obr.uk/download/march-2026-economic-and-fiscal-outlook-monthly-profiles/
-#> # Retrieved:    2026-12-15 20:00:39 UTC
-#> # File MD5:     b3f3a018bb19
-#> # Package:      obr 0.6.3.9000
-#> # Note:         Monthly profiles are broad-brush and illustrative (OBR). Each series also carries a fiscal_year row with the full-year EFO forecast.
-#> 
-#>     period period_type             series metric_type     value   unit
-#> 1  2026-04       month HMRC cash receipts       level  86.46630 gbp_bn
-#> 2  2026-05       month HMRC cash receipts       level  66.05574 gbp_bn
-#> 3  2026-06       month HMRC cash receipts       level  70.55856 gbp_bn
-#> 4  2026-07       month HMRC cash receipts       level  95.94210 gbp_bn
-#> 5  2026-08       month HMRC cash receipts       level  69.55153 gbp_bn
-#> 6  2026-09       month HMRC cash receipts       level  71.70758 gbp_bn
-#> 7  2026-10       month HMRC cash receipts       level  77.29618 gbp_bn
-#> 8  2026-11       month HMRC cash receipts       level  69.89681 gbp_bn
-#> 9  2026-12       month HMRC cash receipts       level  80.61978 gbp_bn
-#> 10 2027-01       month HMRC cash receipts       level 141.06205 gbp_bn
-#> # ... with 2 more rows
-
-# CGNCR breakdown by month
-cg <- tryCatch(get_monthly_profiles("cgncr"), error = function(e) NULL)
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-
+#> # obr_tbl: 78 rows x 7 cols
+#> # Source:       OBR EFO Monthly Profiles, October 2026
+#> # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-monthly-profiles/
+#> # Retrieved:    2026-12-26 10:15:05 UTC
+#> # File MD5:     50e68c9367d5
+#> # Package:      obr 0.6.3.9000
+#> # Note:         The OBR calls its monthly profiles broad-brush and illustrative.
+#> 
+#>     period period_type series metric_type     value   unit heading
+#> 1  2026-04       month  CGNCR       level  15.54500 gbp_bn        
+#> 2  2026-05       month  CGNCR       level  25.31200 gbp_bn        
+#> 3  2026-06       month  CGNCR       level  19.18500 gbp_bn        
+#> 4  2026-07       month  CGNCR       level   2.82800 gbp_bn        
+#> 5  2026-08       month  CGNCR       level  10.07139 gbp_bn        
+#> 6  2026-09       month  CGNCR       level  18.67817 gbp_bn        
+#> 7  2026-10       month  CGNCR       level  22.30966 gbp_bn        
+#> 8  2026-11       month  CGNCR       level  21.74958 gbp_bn        
+#> 9  2026-12       month  CGNCR       level  20.69694 gbp_bn        
+#> 10 2027-01       month  CGNCR       level -47.41998 gbp_bn        
+#> # ... with 68 more rows
 options(op)
 # }
 ```

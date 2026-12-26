@@ -67,7 +67,10 @@ file fingerprint, and package version.</p>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A named list of provenance fields, or <code>NULL</code> if no provenance is
 attached. Fields:</p><dl><dt>publication</dt>
-<dd><p>Short code: <code>"PFD"</code>, <code>"HFD"</code>, <code>"EFO"</code>, <code>"WTR"</code>, <code>"FSR"</code>, <code>"PMD"</code>.</p></dd>
+<dd><p>Short code: <code>"EFO"</code>, <code>"EFO-MP"</code> (monthly
+profiles), <code>"PFD"</code> (databank), <code>"HFD"</code> (historical forecasts), <code>"FRD"</code>
+(forecast revisions), <code>"PMD"</code> (policy measures) or <code>"WTR"</code> (welfare
+trends).</p></dd>
 
 <dt>vintage</dt>
 <dd><p>Publication vintage label, e.g. <code>"March 2026"</code>.</p></dd>
@@ -76,8 +79,7 @@ attached. Fields:</p><dl><dt>publication</dt>
 <dd><p>Canonical OBR download URL the data came from.</p></dd>
 
 <dt>retrieved</dt>
-<dd><p><code>POSIXct</code> timestamp of when the file was downloaded or
-last validated in the cache.</p></dd>
+<dd><p><code>POSIXct</code> time the file was downloaded.</p></dd>
 
 <dt>file_md5</dt>
 <dd><p>MD5 fingerprint of the underlying spreadsheet.</p></dd>
@@ -99,23 +101,21 @@ last validated in the cache.</p></dd>
 <span class="r-in"><span>  <span class="va">psnb</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_psnb.html">get_psnb</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">obr_provenance</span><span class="op">(</span><span class="va">psnb</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Loading from cache. Use `refresh = TRUE` to re-download.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $publication</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "PFD"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vintage</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "October 2026"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "November 2026"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $source_url</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "https://obr.uk/download/public-finances-databank-october-2026-efo/"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "https://obr.uk/download/public-finances-databank-november-2026/"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $retrieved</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-15 20:00:34 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-26 10:15:03 UTC"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $file_md5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "22109612e8102833e81f7a474792f3f4"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "810ca33dbad2161724489fb8022429f4"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $package_version</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "0.6.3.9000"</span>

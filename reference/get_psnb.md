@@ -1,8 +1,8 @@
 # Get Public Sector Net Borrowing (PSNB)
 
-Downloads (and caches) the OBR Public Finances Databank and returns
-annual Public Sector Net Borrowing in £ billion. A positive value means
-the government is borrowing (deficit); a negative value means a surplus.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+annual public sector net borrowing in GBP billion, outturn and forecast.
+A positive value is a deficit and a negative value a surplus.
 
 ## Usage
 
@@ -14,15 +14,15 @@ get_psnb(refresh = FALSE)
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-An `obr_tbl` with the standard v0.4.0 schema. `series` is `"PSNB"`,
-`metric_type` is `"level"`, `unit` is `"gbp_bn"`. See
-[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
-for column definitions.
+An `obr_tbl` with the columns described in
+[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
+`series` is `"PSNB"` and `unit` is `"gbp_bn"`. Rows with `is_forecast`
+`TRUE` are OBR forecasts.
 
 ## See also
 
@@ -39,26 +39,24 @@ Other public finances:
 op <- options(obr.cache_dir = tempdir())
 try({
   psnb <- get_psnb()
-  tail(psnb)
+  # Outturn only
+  tail(psnb[!psnb$is_forecast, ])
 })
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> # obr_tbl: 6 rows x 6 cols
-#> # Source:       OBR Public Finances Databank, October 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-october-2026-efo/
-#> # Retrieved:    2026-12-15 20:00:34 UTC
-#> # File MD5:     22109612e810
+#> # obr_tbl: 6 rows x 7 cols
+#> # Source:       OBR Public Finances Databank, November 2026
+#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
+#> # Retrieved:    2026-12-26 10:15:03 UTC
+#> # File MD5:     810ca33dbad2
 #> # Package:      obr 0.6.3.9000
 #> 
-#>     period period_type series metric_type     value   unit
-#> 81 2026-27 fiscal_year   PSNB       level 133.19601 gbp_bn
-#> 82 2027-28 fiscal_year   PSNB       level 111.98047 gbp_bn
-#> 83 2028-29 fiscal_year   PSNB       level  99.53613 gbp_bn
-#> 84 2029-30 fiscal_year   PSNB       level  73.78046 gbp_bn
-#> 85 2030-31 fiscal_year   PSNB       level  66.90011 gbp_bn
-#> 86 2031-32 fiscal_year   PSNB       level  68.33916 gbp_bn
+#>     period period_type series metric_type   value   unit is_forecast
+#> 75 2020-21 fiscal_year   PSNB       level 310.834 gbp_bn       FALSE
+#> 76 2021-22 fiscal_year   PSNB       level 115.978 gbp_bn       FALSE
+#> 77 2022-23 fiscal_year   PSNB       level 123.816 gbp_bn       FALSE
+#> 78 2023-24 fiscal_year   PSNB       level 135.234 gbp_bn       FALSE
+#> 79 2024-25 fiscal_year   PSNB       level 149.849 gbp_bn       FALSE
+#> 80 2025-26 fiscal_year   PSNB       level 134.327 gbp_bn       FALSE
 options(op)
 # }
 ```

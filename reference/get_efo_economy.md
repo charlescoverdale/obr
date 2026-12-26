@@ -1,8 +1,12 @@
 # Get EFO economy projections
 
-Downloads (and caches) the OBR *Economic and Fiscal Outlook* Detailed
-Forecast Tables - Economy file and returns quarterly economic
-projections for a chosen measure in tidy long format.
+Downloads (and caches) the economy workbook of the OBR's *Economic and
+Fiscal Outlook* and returns one of its headline tables in tidy long
+format: inflation (Table 1.7), the labour market (Table 1.6) or the
+output gap (Table 1.14). Inflation and the labour market run from 2008
+to the end of the forecast. The output gap runs from 1972 to the newest
+quarter with data; for the forecast of it, by fiscal year, see
+[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
 
 ## Usage
 
@@ -10,7 +14,8 @@ projections for a chosen measure in tidy long format.
 get_efo_economy(
   measure = c("inflation", "labour", "output_gap"),
   refresh = FALSE,
-  vintage = NULL
+  vintage = NULL,
+  period_type = "quarter"
 )
 ```
 
@@ -18,59 +23,37 @@ get_efo_economy(
 
 - measure:
 
-  Character. Which economy table to return. One of `"inflation"`,
-  `"labour"`, or `"output_gap"`. Defaults to `"inflation"`.
+  Character. `"inflation"` (the default), `"labour"` or `"output_gap"`.
+  See
+  [`list_efo_economy_measures()`](https://charlescoverdale.github.io/obr/reference/list_efo_economy_measures.md).
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 - vintage:
 
-  Optional EFO vintage label such as `"October 2024"`. If supplied, the
-  function downloads the file for that specific EFO. If `NULL` (the
-  default), the function uses any vintage set via
-  [`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md),
-  or falls back to the latest live EFO via the dynamic URL resolver.
-
-## Value
-
-An `obr_tbl` with the standard v0.4.0 schema (columns: `period`,
-`period_type`, `series`, `metric_type`, `value`, `unit`):
-
-- period:
-
-  Calendar quarter, e.g. `"2025Q1"` (character)
+  Optional EFO edition, e.g. `"October 2024"`. If `NULL`, the edition
+  set with
+  [`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md)
+  or, without one, the newest.
 
 - period_type:
 
-  Always `"quarter"` for this function (character)
+  `"quarter"` (the default), `"calendar_year"`, `"fiscal_year"` or
+  `"all"`.
 
-- series:
+## Value
 
-  Variable name, e.g. `"CPI"` (character)
-
-- metric_type:
-
-  One of `"index"`, `"yoy_pct"`, `"pct"`, `"level"`, classified from the
-  series name. This is the v0.4.0 fix for the v0.3.x issue where, e.g.,
-  CPI Index values and CPI YoY values shared a single `value` column
-  with no machine-readable distinction.
-
-- value:
-
-  Numeric value in units described by `unit`
-
-- unit:
-
-  One of `"index"`, `"pct"`, etc., paired with `metric_type`
+An `obr_tbl` with the columns described in
+[`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md).
 
 ## Details
 
-Data run from 2008 Q1 through the current forecast horizon. Use
-[`list_efo_economy_measures()`](https://charlescoverdale.github.io/obr/reference/list_efo_economy_measures.md)
-to see all available measures.
+The inflation table holds each price measure twice, as a rate of growth
+on a year earlier and as an index. Choose with `metric_type`
+(`"yoy_pct"` or `"index"`), or with `heading`.
 
 ## See also
 
@@ -88,23 +71,39 @@ Other EFO:
 op <- options(obr.cache_dir = tempdir())
 try({
   inf <- get_efo_economy("inflation")
-  inf[inf$series == "CPI", ]
+  inf[inf$series == "CPI" & inf$metric_type == "yoy_pct", ]
 
-  lab <- get_efo_economy("labour")
+  # Annual unemployment
+  get_efo_economy("labour", period_type = "calendar_year")
 
-  # Compare CPI projections from two different EFOs
-  inf_oct24 <- get_efo_economy("inflation", vintage = "October 2024")
-  inf_mar26 <- get_efo_economy("inflation", vintage = "March 2026")
+  # An earlier edition
+  get_efo_economy("inflation", vintage = "October 2024")
 })
-#> ℹ Downloading
-#>   efo_economy__october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy.xlsx
-#>   from OBR...
+#> ℹ Downloading the EFO economy tables from the OBR...
 #> ✔ Saved to cache.
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> ℹ Downloading efo_economy_october_2024.xlsx from OBR...
+#> ℹ Downloading October 2024 EFO economy tables from the OBR...
 #> ✔ Saved to cache.
-#> ℹ Downloading efo_economy_march_2026.xlsx from OBR...
-#> ✔ Saved to cache.
+#> # obr_tbl: 1246 rows x 7 cols
+#> # Source:       OBR Economic and Fiscal Outlook, October 2024
+#> # URL:          https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
+#> # Retrieved:    2026-12-26 10:14:57 UTC
+#> # File MD5:     eb2f821747fb
+#> # Package:      obr 0.6.3.9000
+#> # Note:         OBR table 1.7 Inflation
+#> 
+#>    period period_type series metric_type       value unit             heading
+#> 1  2008Q1     quarter    RPI     yoy_pct  3.99014778  pct year-on-year growth
+#> 2  2008Q2     quarter    RPI     yoy_pct  4.36257877  pct year-on-year growth
+#> 3  2008Q3     quarter    RPI     yoy_pct  4.95734750  pct year-on-year growth
+#> 4  2008Q4     quarter    RPI     yoy_pct  2.73276136  pct year-on-year growth
+#> 5  2009Q1     quarter    RPI     yoy_pct -0.07895152  pct year-on-year growth
+#> 6  2009Q2     quarter    RPI     yoy_pct -1.26954637  pct year-on-year growth
+#> 7  2009Q3     quarter    RPI     yoy_pct -1.38015642  pct year-on-year growth
+#> 8  2009Q4     quarter    RPI     yoy_pct  0.61862048  pct year-on-year growth
+#> 9  2010Q1     quarter    RPI     yoy_pct  3.95069532  pct year-on-year growth
+#> 10 2010Q2     quarter    RPI     yoy_pct  5.14348440  pct year-on-year growth
+#> # ... with 1236 more rows
 options(op)
 # }
 ```

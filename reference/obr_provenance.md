@@ -23,7 +23,9 @@ attached. Fields:
 
 - publication:
 
-  Short code: `"PFD"`, `"HFD"`, `"EFO"`, `"WTR"`, `"FSR"`, `"PMD"`.
+  Short code: `"EFO"`, `"EFO-MP"` (monthly profiles), `"PFD"`
+  (databank), `"HFD"` (historical forecasts), `"FRD"` (forecast
+  revisions), `"PMD"` (policy measures) or `"WTR"` (welfare trends).
 
 - vintage:
 
@@ -35,8 +37,7 @@ attached. Fields:
 
 - retrieved:
 
-  `POSIXct` timestamp of when the file was downloaded or last validated
-  in the cache.
+  `POSIXct` time the file was downloaded.
 
 - file_md5:
 
@@ -59,23 +60,21 @@ try({
   psnb <- get_psnb()
   obr_provenance(psnb)
 })
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> $publication
 #> [1] "PFD"
 #> 
 #> $vintage
-#> [1] "October 2026"
+#> [1] "November 2026"
 #> 
 #> $source_url
-#> [1] "https://obr.uk/download/public-finances-databank-october-2026-efo/"
+#> [1] "https://obr.uk/download/public-finances-databank-november-2026/"
 #> 
 #> $retrieved
-#> [1] "2026-12-15 20:00:34 UTC"
+#> [1] "2026-12-26 10:15:03 UTC"
 #> 
 #> $file_md5
-#> [1] "22109612e8102833e81f7a474792f3f4"
+#> [1] "810ca33dbad2161724489fb8022429f4"
 #> 
 #> $package_version
 #> [1] "0.6.3.9000"

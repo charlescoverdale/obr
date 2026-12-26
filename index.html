@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access Office for Budget Responsibility Data">
-<meta name="description" content="Provides clean, tidy access to data published by the Office for Budget Responsibility (OBR), the UKs independent fiscal watchdog. Covers the Public Finances Databank (outturn for PSNB, PSND, receipts, and expenditure since 1946), the Historical Official Forecasts Database (every OBR forecast since 2010), the Economic and Fiscal Outlook detailed forecast tables (five-year projections from the latest Budget), the monthly profiles for the public finances (the OBR forecast apportioned across the months of the fiscal year), and the Welfare Trends Report (incapacity benefit spending and caseloads). All returned objects carry provenance metadata recording the source URL, publication vintage, retrieval time, and file fingerprint, so analyses can be audited and reproduced. Data is downloaded from the OBR on first use and cached locally for subsequent calls. Data is sourced from the OBR' website &lt;https://obr.uk&gt;.">
-<meta property="og:description" content="Provides clean, tidy access to data published by the Office for Budget Responsibility (OBR), the UKs independent fiscal watchdog. Covers the Public Finances Databank (outturn for PSNB, PSND, receipts, and expenditure since 1946), the Historical Official Forecasts Database (every OBR forecast since 2010), the Economic and Fiscal Outlook detailed forecast tables (five-year projections from the latest Budget), the monthly profiles for the public finances (the OBR forecast apportioned across the months of the fiscal year), and the Welfare Trends Report (incapacity benefit spending and caseloads). All returned objects carry provenance metadata recording the source URL, publication vintage, retrieval time, and file fingerprint, so analyses can be audited and reproduced. Data is downloaded from the OBR on first use and cached locally for subsequent calls. Data is sourced from the OBR' website &lt;https://obr.uk&gt;.">
+<meta name="description" content="Provides clean, tidy access to data published by the Office for Budget Responsibility (OBR), the UKs independent fiscal watchdog. Covers the Public Finances Databank (borrowing, debt, receipts, and expenditure since 1946, with the latest forecast), the Historical Official Forecasts Database (successive OBR forecasts since 2010 and earlier HM Treasury ones), the Economic and Fiscal Outlook detailed forecast tables for the public finances and the economy, the monthly profiles for the public finances, the Forecast Revisions Database (changes in the borrowing forecast by cause), the Policy Measures Database (the cost or yield of tax and spending measures), and the October 2024 Welfare Trends Report (incapacity benefit spending and caseloads). All returned objects carry provenance metadata recording the source URL, publication vintage, retrieval time, and file fingerprint, so analyses can be audited and reproduced. Data is downloaded from the OBR on first use and cached locally for subsequent calls. Data is sourced from the OBR' website &lt;https://obr.uk&gt;.">
+<meta property="og:description" content="Provides clean, tidy access to data published by the Office for Budget Responsibility (OBR), the UKs independent fiscal watchdog. Covers the Public Finances Databank (borrowing, debt, receipts, and expenditure since 1946, with the latest forecast), the Historical Official Forecasts Database (successive OBR forecasts since 2010 and earlier HM Treasury ones), the Economic and Fiscal Outlook detailed forecast tables for the public finances and the economy, the monthly profiles for the public finances, the Forecast Revisions Database (changes in the borrowing forecast by cause), the Policy Measures Database (the cost or yield of tax and spending measures), and the October 2024 Welfare Trends Report (incapacity benefit spending and caseloads). All returned objects carry provenance metadata recording the source URL, publication vintage, retrieval time, and file fingerprint, so analyses can be audited and reproduced. Data is downloaded from the OBR on first use and cached locally for subsequent calls. Data is sourced from the OBR' website &lt;https://obr.uk&gt;.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -58,28 +58,20 @@
 <div class="page-header"><h1 id="obr">obr<a class="anchor" aria-label="anchor" href="#obr"></a>
 </h1></div>
 <p><a href="https://CRAN.R-project.org/package=obr" class="external-link"><img src="https://www.r-pkg.org/badges/version/obr" alt="CRAN status"></a> <a href="https://cran.r-project.org/package=obr" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/obr" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=obr" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/obr" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
-<p>An R package for accessing data published by the <a href="https://obr.uk/" class="external-link">Office for Budget Responsibility</a> (OBR).</p>
-<div class="section level2">
-<h2 id="what-is-the-obr">What is the OBR?<a class="anchor" aria-label="anchor" href="#what-is-the-obr"></a>
-</h2>
-<p>The Office for Budget Responsibility is the UK’s independent fiscal watchdog. It was created in 2010 by the coalition government to provide an independent check on the government’s fiscal plans, a role HM Treasury previously held itself.</p>
-<p>The distinction matters. HM Treasury is the government department that <em>sets</em> fiscal policy: it decides tax rates, spending plans, and how much the government intends to borrow. The OBR’s job is to <em>scrutinise</em> those plans independently, producing its own economic and fiscal forecasts that are not influenced by ministers. Think of it as the equivalent of the Bank of England’s independence for monetary policy, but applied to public finances.</p>
-<p>In practice, this means the OBR publishes forecasts at each Budget and Autumn Statement showing whether it thinks the government is on track to meet its own fiscal rules, and it has no political incentive to be optimistic.</p>
-<hr>
-</div>
+<p>An R package for data published by the <a href="https://obr.uk/" class="external-link">Office for Budget Responsibility</a> (OBR), the UK’s independent fiscal watchdog. The OBR was set up in 2010 to make the official forecasts for the economy and the public finances, which until then came from HM Treasury.</p>
+<p>The OBR’s data are free, but they come as Excel workbooks laid out for reading: headings over several rows, footnote numbers stuck to names, forecasts and outturn side by side, and the same row name used for different things. <code>obr</code> downloads them, returns tidy data frames, and records where each number came from.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"obr"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Or install the development version from GitHub</span></span>
+<span><span class="co"># Development version</span></span>
 <span><span class="co"># install.packages("devtools")</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/obr"</span><span class="op">)</span></span></code></pre></div>
-<hr>
 </div>
 <div class="section level2">
-<h2 id="key-obr-datasets">Key OBR datasets<a class="anchor" aria-label="anchor" href="#key-obr-datasets"></a>
+<h2 id="what-it-covers">What it covers<a class="anchor" aria-label="anchor" href="#what-it-covers"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -88,750 +80,344 @@
 <col width="33%">
 </colgroup>
 <thead><tr>
-<th>Dataset</th>
-<th>What it contains</th>
-<th>Frequency</th>
+<th>OBR publication</th>
+<th>What is in it</th>
+<th>Functions</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><a href="https://obr.uk/public-finances-databank-2019-20/" class="external-link">Public Finances Databank</a></td>
-<td>Outturn data on PSNB, PSND, receipts, and expenditure back to 1946-47</td>
-<td>Monthly</td>
+<td><a href="https://obr.uk/data/" class="external-link">Public finances databank</a></td>
+<td>Outturn since 1946-47 and the latest forecast for borrowing, debt, receipts and spending. Updated monthly.</td>
+<td>
+<code><a href="reference/get_public_finances.html">get_public_finances()</a></code>, <code><a href="reference/get_psnb.html">get_psnb()</a></code>, <code><a href="reference/get_psnd.html">get_psnd()</a></code>, <code><a href="reference/get_expenditure.html">get_expenditure()</a></code>, <code><a href="reference/get_receipts.html">get_receipts()</a></code>
+</td>
 </tr>
 <tr>
-<td><a href="https://obr.uk/data/" class="external-link">Historical Official Forecasts Database</a></td>
-<td>Every forecast the OBR (and pre-OBR Treasury) has published for key fiscal and economic variables since 1970</td>
-<td>Each fiscal event</td>
+<td><a href="https://obr.uk/data/" class="external-link">Historical official forecasts database</a></td>
+<td>Every EFO forecast, and many Treasury forecasts back to 1970, for ten main series</td>
+<td>
+<code><a href="reference/get_forecasts.html">get_forecasts()</a></code>, <code><a href="reference/obr_forecast_panel.html">obr_forecast_panel()</a></code>, <code><a href="reference/obr_actual_vs_forecast.html">obr_actual_vs_forecast()</a></code>, <code><a href="reference/list_forecast_series.html">list_forecast_series()</a></code>
+</td>
 </tr>
 <tr>
-<td><a href="https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/" class="external-link">Economic and Fiscal Outlook</a></td>
-<td>The flagship publication at each Budget: detailed projections across 5 years</td>
-<td>Each Budget / Autumn Statement</td>
-</tr>
-<tr>
-<td><a href="https://obr.uk/frs/fiscal-risks-and-sustainability-july-2025/" class="external-link">Fiscal Sustainability Report</a></td>
-<td>Long-run projections over 50 years, covering ageing, health, and debt dynamics</td>
-<td>Annual</td>
-</tr>
-<tr>
-<td><a href="https://obr.uk/wtr/welfare-trends-report-october-2024/" class="external-link">Welfare Trends Report</a></td>
-<td>Incapacity benefit spending and caseloads (October 2024 edition; later reports cover other themes)</td>
-<td>Annual</td>
+<td>
+<a href="https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/" class="external-link">Economic and fiscal outlook</a> (EFO)</td>
+<td>The five-year forecast: 17 detailed tables on the public finances and 22 on the economy</td>
+<td>
+<code><a href="reference/get_efo_table.html">get_efo_table()</a></code>, <code><a href="reference/obr_efo_catalogue.html">obr_efo_catalogue()</a></code>, <code><a href="reference/get_efo_fiscal.html">get_efo_fiscal()</a></code>, <code><a href="reference/get_efo_economy.html">get_efo_economy()</a></code>, <code><a href="reference/obr_compare_vintages.html">obr_compare_vintages()</a></code>, <code><a href="reference/obr_headroom.html">obr_headroom()</a></code>
+</td>
 </tr>
 <tr>
 <td><a href="https://obr.uk/monthly-public-finances-briefing/" class="external-link">Monthly profiles</a></td>
-<td>The EFO forecast for receipts, spending, and the CGNCR apportioned across the months of the fiscal year, against which each month’s outturn is judged</td>
-<td>Each EFO</td>
+<td>The forecast for the current year split into months</td>
+<td><code><a href="reference/get_monthly_profiles.html">get_monthly_profiles()</a></code></td>
+</tr>
+<tr>
+<td><a href="https://obr.uk/data/" class="external-link">Forecast revisions database</a></td>
+<td>Changes in the borrowing forecast since 2010, split into policy, classification and underlying changes</td>
+<td><code><a href="reference/get_forecast_revisions.html">get_forecast_revisions()</a></code></td>
+</tr>
+<tr>
+<td><a href="https://obr.uk/data/" class="external-link">Policy measures database</a></td>
+<td>The effect of each tax measure since 1970 and each spending measure since June 2010</td>
+<td>
+<code><a href="reference/get_policy_measures.html">get_policy_measures()</a></code>, <code><a href="reference/policy_measures_summary.html">policy_measures_summary()</a></code>
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://obr.uk/wtr/welfare-trends-report-october-2024/" class="external-link">Welfare trends report</a>, October 2024</td>
+<td>Spending on incapacity benefits and the number of claimants</td>
+<td>
+<code><a href="reference/get_welfare_spending.html">get_welfare_spending()</a></code>, <code><a href="reference/get_incapacity_spending.html">get_incapacity_spending()</a></code>, <code><a href="reference/get_incapacity_caseloads.html">get_incapacity_caseloads()</a></code>
+</td>
 </tr>
 </tbody>
 </table>
-<p>This package covers all six datasets listed above.</p>
-<hr>
+<p><code><a href="reference/obr_fiscal_rules.html">obr_fiscal_rules()</a></code> describes the government’s fiscal rules, with their source.</p>
 </div>
 <div class="section level2">
-<h2 id="why-does-this-package-exist">Why does this package exist?<a class="anchor" aria-label="anchor" href="#why-does-this-package-exist"></a>
+<h2 id="a-first-look">A first look<a class="anchor" aria-label="anchor" href="#a-first-look"></a>
 </h2>
-<p>All OBR data is freely available at <a href="https://obr.uk" class="external-link">obr.uk</a>. The problem is <em>how</em> it is available: as Excel files with non-standard layouts, inconsistent headers, and footnote-laden sheets that require significant wrangling before they are usable in R.</p>
-<p>For example, the Public Finances Databank has column headers buried in row 4 of the spreadsheet, data starting in row 8, and trailing footnote numbers appended to column names. The Historical Forecasts Database stores forecasts as a vintage matrix (rows are fiscal events, columns are fiscal years), which needs reshaping into a long format before it can be plotted or analysed.</p>
-<p>This package handles all of that automatically. One function call returns a clean, tidy data frame. Data is cached locally so subsequent calls are instant.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Without this package</span></span>
-<span><span class="va">path</span> <span class="op">&lt;-</span> <span class="st">"~/Downloads/Public_finances_databank_March_2025.xlsx"</span></span>
-<span><span class="va">raw</span>  <span class="op">&lt;-</span> <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html" class="external-link">read_excel</a></span><span class="op">(</span><span class="va">path</span>, sheet <span class="op">=</span> <span class="st">"Aggregates (£bn)"</span>, col_names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">series_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">raw</span><span class="op">[</span><span class="fl">4</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># ... 30 more lines of wrangling ...</span></span>
-<span></span>
-<span><span class="co"># With this package</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/obr/">obr</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/get_psnb.html">get_psnb</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="provenance-and-reproducibility">Provenance and reproducibility<a class="anchor" aria-label="anchor" href="#provenance-and-reproducibility"></a>
-</h2>
-<p>Every data-returning function returns an <code>obr_tbl</code>: a <code>data.frame</code> with attached metadata recording the OBR publication, the publication vintage, the source URL, when the data was retrieved, and the MD5 fingerprint of the underlying spreadsheet. The provenance prints automatically as a header above the data.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/obr/">obr</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # obr_tbl: 48 rows x 6 cols</span></span>
+<span><span class="co">#&gt; # obr_tbl: 48 rows x 7 cols</span></span>
 <span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2026</span></span>
 <span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:13 GMT</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
 <span><span class="co">#&gt; # File MD5:     09851806b48f</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         OBR table 6.5 Components of net borrowing</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   period period_type              series metric_type    value   unit</span></span>
-<span><span class="co">#&gt;  2026-27 fiscal_year    Current receipts       level 1315.971 gbp_bn</span></span>
-<span><span class="co">#&gt;  2027-28 fiscal_year    Current receipts       level 1392.025 gbp_bn</span></span>
-<span><span class="co">#&gt;  2028-29 fiscal_year    Current receipts       level 1448.986 gbp_bn</span></span>
-<span><span class="co">#&gt;  2029-30 fiscal_year    Current receipts       level 1513.185 gbp_bn</span></span>
-<span><span class="co">#&gt;  2030-31 fiscal_year    Current receipts       level 1571.493 gbp_bn</span></span>
-<span><span class="co">#&gt;  2031-32 fiscal_year    Current receipts       level 1629.320 gbp_bn</span></span>
-<span><span class="co">#&gt;  2026-27 fiscal_year Current expenditure       level 1278.433 gbp_bn</span></span>
-<span><span class="co">#&gt;  2027-28 fiscal_year Current expenditure       level 1326.805 gbp_bn</span></span>
-<span><span class="co">#&gt;  2028-29 fiscal_year Current expenditure       level 1370.322 gbp_bn</span></span>
-<span><span class="co">#&gt;  2029-30 fiscal_year Current expenditure       level 1408.826 gbp_bn</span></span>
+<span><span class="co">#&gt;     period period_type              series metric_type    value   unit        heading</span></span>
+<span><span class="co">#&gt; 1  2026-27 fiscal_year    Current receipts       level 1315.971 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 2  2027-28 fiscal_year    Current receipts       level 1392.025 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 3  2028-29 fiscal_year    Current receipts       level 1448.986 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 4  2029-30 fiscal_year    Current receipts       level 1513.185 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 5  2030-31 fiscal_year    Current receipts       level 1571.493 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 6  2031-32 fiscal_year    Current receipts       level 1629.320 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 7  2026-27 fiscal_year Current expenditure       level 1278.433 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 8  2027-28 fiscal_year Current expenditure       level 1326.805 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 9  2028-29 fiscal_year Current expenditure       level 1370.322 gbp_bn Current budget</span></span>
+<span><span class="co">#&gt; 10 2029-30 fiscal_year Current expenditure       level 1408.826 gbp_bn Current budget</span></span>
 <span><span class="co">#&gt; # ... with 38 more rows</span></span></code></pre></div>
-<p>Use <code><a href="reference/obr_provenance.html">obr_provenance()</a></code> to extract the metadata as a list, or <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> for the full provenance card. Provenance survives <code>[</code> subsetting and is stripped only on explicit <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>. This means an analysis pinned against an <code>obr_tbl</code> always carries the audit trail of which OBR publication produced the numbers.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">psnb</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_psnb.html">get_psnb</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="va">psnb</span><span class="op">)</span></span>
-<span><span class="co"># Returns a list with: publication, vintage, source_url,</span></span>
-<span><span class="co"># retrieved (POSIXct), file_md5, package_version, notes</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
-</h2>
-<div class="section level3">
-<h3 id="public-finances-databank">Public Finances Databank<a class="anchor" aria-label="anchor" href="#public-finances-databank"></a>
-</h3>
-<table class="table">
-<thead><tr>
-<th>Function</th>
-<th>Returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/get_psnb.html">get_psnb()</a></code></td>
-<td>Annual Public Sector Net Borrowing in GBP bn</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_psnd.html">get_psnd()</a></code></td>
-<td>Annual Public Sector Net Debt in GBP bn</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_expenditure.html">get_expenditure()</a></code></td>
-<td>Annual Total Managed Expenditure in GBP bn</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_receipts.html">get_receipts()</a></code></td>
-<td>Tax receipts broken down by type, in GBP bn</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_public_finances.html">get_public_finances()</a></code></td>
-<td>All aggregate series in tidy long format</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="historical-forecasts-database">Historical Forecasts Database<a class="anchor" aria-label="anchor" href="#historical-forecasts-database"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/list_forecast_series.html">list_forecast_series()</a></code></td>
-<td>Data frame of available series (no download needed)</td>
-</tr>
-<tr>
-<td><code>get_forecasts(series)</code></td>
-<td>Every OBR forecast for a given series, in tidy long format</td>
-</tr>
-<tr>
-<td><code>obr_forecast_panel(series)</code></td>
-<td>Wide real-time panel: rows = forecast vintages, columns = fiscal years</td>
-</tr>
-<tr>
-<td><code>obr_compare_vintages(a, b, what)</code></td>
-<td>Tidy diff between two vintages of the same EFO table; returns <code>value_a</code>, <code>value_b</code>, and <code>revision = value_b - value_a</code>
-</td>
-</tr>
-<tr>
-<td><code>obr_actual_vs_forecast(series)</code></td>
-<td>Joins HFD forecasts against PFD outturn for the same series; returns <code>value_forecast</code>, <code>value_actual</code>, and <code>error</code>
-</td>
-</tr>
-<tr>
-<td><code>get_forecast_revisions(unit)</code></td>
-<td>EFO-to-EFO PSNB revisions decomposed into policy, classifications, and underlying components</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="economic-and-fiscal-outlook-efo">Economic and Fiscal Outlook (EFO)<a class="anchor" aria-label="anchor" href="#economic-and-fiscal-outlook-efo"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/obr_efo_catalogue.html">obr_efo_catalogue()</a></code></td>
-<td>All 39 detailed-forecast tables this package recognises, with id, section, title, layout, and default <code>metric_type</code> / <code>unit</code>. No download needed.</td>
-</tr>
-<tr>
-<td><code>get_efo_table(id)</code></td>
-<td>Generic fetcher: pass a catalogue id (e.g. <code>"6.13"</code>, <code>"1.19"</code>, <code>"6.5"</code>) and get the parsed contents in the standard v0.4 schema. Covers the 37 tables that hold data, across receipts, expenditure, debt, GDP, labour, inflation, housing, and household balance sheets.</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_efo_fiscal.html">get_efo_fiscal()</a></code></td>
-<td>Net borrowing components (Table 6.5). Convenience wrapper over <code>get_efo_table("6.5")</code>.</td>
-</tr>
-<tr>
-<td><code>get_efo_economy(measure)</code></td>
-<td>Quarterly economic projections: <code>"inflation"</code>, <code>"labour"</code>, or <code>"output_gap"</code>. Convenience wrapper over <code><a href="reference/get_efo_table.html">get_efo_table()</a></code>.</td>
-</tr>
-<tr>
-<td><code><a href="reference/list_efo_economy_measures.html">list_efo_economy_measures()</a></code></td>
-<td>The three measures available via <code><a href="reference/get_efo_economy.html">get_efo_economy()</a></code> (no download needed).</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_monthly_profiles.html">get_monthly_profiles()</a></code></td>
-<td>The EFO forecast apportioned across the twelve months of the fiscal year (receipts and spending profiles, or the CGNCR breakdown). The reference point for “borrowing so far this year vs the OBR profile” in the run-up to a fiscal event.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="welfare-trends-report-wtr">Welfare Trends Report (WTR)<a class="anchor" aria-label="anchor" href="#welfare-trends-report-wtr"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/get_welfare_spending.html">get_welfare_spending()</a></code></td>
-<td>Working-age welfare spending split by incapacity/non-incapacity (% GDP, from 1978-79)</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_incapacity_spending.html">get_incapacity_spending()</a></code></td>
-<td>Incapacity benefit spending by benefit type (ESA, IB, etc.) as % GDP</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_incapacity_caseloads.html">get_incapacity_caseloads()</a></code></td>
-<td>Combined incapacity caseloads and prevalence since 2008-09</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="fiscal-risks-and-sustainability-report-fsr">Fiscal Risks and Sustainability Report (FSR)<a class="anchor" aria-label="anchor" href="#fiscal-risks-and-sustainability-report-fsr"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Returns</th>
-</tr></thead>
-<tbody><tr>
-<td><code><a href="reference/get_pension_projections.html">get_pension_projections()</a></code></td>
-<td>
-<strong>Deprecated in 0.5.1.</strong> The OBR restructured the FSR workbooks in July 2026 and the state pension spending scenarios this returned are no longer published in that form. The series now lives in the FSR Chapter 3 workbook (Chart 3.11); see <a href="https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/" class="external-link">obr.uk/frs</a>.</td>
-</tr></tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="policy-measures-database-pmd">Policy Measures Database (PMD)<a class="anchor" aria-label="anchor" href="#policy-measures-database-pmd"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/get_policy_measures.html">get_policy_measures()</a></code></td>
-<td>Every tax (since 1970) and spending (since 2010) measure scored at a UK fiscal event, with Exchequer effect by fiscal year in GBP million</td>
-</tr>
-<tr>
-<td><code><a href="reference/policy_measures_summary.html">policy_measures_summary()</a></code></td>
-<td>Net Exchequer effect aggregated by fiscal event and fiscal year</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="fiscal-rules">Fiscal rules<a class="anchor" aria-label="anchor" href="#fiscal-rules"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/obr_fiscal_rules.html">obr_fiscal_rules()</a></code></td>
-<td>The three Charter for Budget Responsibility rules (stability, investment, welfare cap) with metric, target description, and source Charter version. Numerical headroom is not shipped as a constant (changes at every fiscal event); derive it with <code><a href="reference/obr_headroom.html">obr_headroom()</a></code>.</td>
-</tr>
-<tr>
-<td><code><a href="reference/obr_headroom.html">obr_headroom()</a></code></td>
-<td>The current budget surplus path from EFO Table 6.5: the margin against the stability rule in every forecast year. Pass <code>target_year</code> to flag the year the rule bites on.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="cache-management">Cache management<a class="anchor" aria-label="anchor" href="#cache-management"></a>
-</h3>
-<table class="table">
-<thead><tr>
-<th>Function</th>
-<th>What it does</th>
-</tr></thead>
-<tbody><tr>
-<td><code><a href="reference/clear_cache.html">clear_cache()</a></code></td>
-<td>Deletes all locally cached OBR files</td>
-</tr></tbody>
-</table>
-<p>All download functions accept <code>refresh = TRUE</code> to force a fresh download from the OBR website.</p>
-</div>
-<div class="section level3">
-<h3 id="standard-tidy-long-schema-v040">Standard tidy long schema (v0.4.0)<a class="anchor" aria-label="anchor" href="#standard-tidy-long-schema-v040"></a>
-</h3>
-<p>The EFO, PFD, HFD, WTR, and FSR functions all return the same six columns so outputs from different publications can be <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>’d, joined, and plotted the same way:</p>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr>
-<th>Column</th>
-<th>Type</th>
-<th>Values</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code>period</code></td>
-<td>character</td>
-<td>
-<code>"2024-25"</code>, <code>"2025Q1"</code>, etc.</td>
-</tr>
-<tr>
-<td><code>period_type</code></td>
-<td>character</td>
-<td>
-<code>"fiscal_year"</code>, <code>"quarter"</code>, <code>"calendar_year"</code>
-</td>
-</tr>
-<tr>
-<td><code>series</code></td>
-<td>character</td>
-<td>The variable name (e.g. <code>"CPI"</code>, <code>"PSNB"</code>, <code>"Net borrowing"</code>)</td>
-</tr>
-<tr>
-<td><code>metric_type</code></td>
-<td>character</td>
-<td>
-<code>"level"</code>, <code>"yoy_pct"</code>, <code>"index"</code>, <code>"pct"</code>, <code>"pct_pts"</code>
-</td>
-</tr>
-<tr>
-<td><code>value</code></td>
-<td>double</td>
-<td>The numeric value</td>
-</tr>
-<tr>
-<td><code>unit</code></td>
-<td>character</td>
-<td>
-<code>"gbp_bn"</code>, <code>"pct"</code>, <code>"index"</code>, <code>"count_k"</code>, etc.</td>
-</tr>
-</tbody>
-</table>
-<p><code><a href="reference/get_forecasts.html">get_forecasts()</a></code> adds <code>forecast_date</code> as a leading column. <code><a href="reference/get_forecast_revisions.html">get_forecast_revisions()</a></code> and <code><a href="reference/get_policy_measures.html">get_policy_measures()</a></code> use specialised multi-dimensional schemas (migration to the standard layout queued for a later release).</p>
-<p>The <code>metric_type</code> column resolves a class of bug from earlier versions where, for example, CPI Index values and CPI year-on-year growth values lived in the same <code>value</code> column with no machine-readable distinction. See <code><a href="articles/efo-forecasts.html">vignette("efo-forecasts")</a></code> for a walkthrough.</p>
-</div>
-<div class="section level3">
-<h3 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a>
-</h3>
-<ul>
-<li>
-<code><a href="articles/efo-forecasts.html">vignette("efo-forecasts")</a></code>: working with the v0.4.0 schema, splitting Index from YoY, combining EFO with PFD outturn, comparing two vintages.</li>
-<li>
-<code><a href="articles/vintages.html">vignette("vintages")</a></code>: pinning to a specific EFO vintage for reproducible analysis.</li>
-<li>
-<code><a href="articles/forecast-revisions.html">vignette("forecast-revisions")</a></code>: decomposing PSNB revisions across vintages.</li>
-<li>
-<code><a href="articles/policy-measures.html">vignette("policy-measures")</a></code>: working with the Policy Measures Database.</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="provenance-and-vintage-control">Provenance and vintage control<a class="anchor" aria-label="anchor" href="#provenance-and-vintage-control"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>What it does</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code>obr_provenance(x)</code></td>
-<td>Extracts the source URL, vintage, retrieval time, and file fingerprint attached to any returned <code>obr_tbl</code>
-</td>
-</tr>
-<tr>
-<td><code>summary(x)</code></td>
-<td>Prints the full provenance card alongside the structural summary</td>
-</tr>
-<tr>
-<td><code><a href="reference/obr_efo_vintages.html">obr_efo_vintages()</a></code></td>
-<td>Lists every EFO published since June 2010, with publication dates and URL slugs</td>
-</tr>
-<tr>
-<td><code>obr_as_of(date)</code></td>
-<td>Returns the EFO that was current on a given calendar date</td>
-</tr>
-<tr>
-<td><code>obr_pin(vintage)</code></td>
-<td>Sets a session-wide EFO vintage; <code>get_efo_*</code> then defaults to that vintage</td>
-</tr>
-<tr>
-<td><code><a href="reference/obr_unpin.html">obr_unpin()</a></code></td>
-<td>Clears any pin set by <code><a href="reference/obr_pin.html">obr_pin()</a></code>
-</td>
-</tr>
-<tr>
-<td><code><a href="reference/obr_pinned.html">obr_pinned()</a></code></td>
-<td>Returns the currently pinned vintage, or <code>NULL</code>
-</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</div>
+<p>The lines at the top say which file the numbers came from. <code><a href="reference/obr_provenance.html">obr_provenance()</a></code> returns them as a list, for a footnote or a log.</p>
 </div>
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
 <div class="section level3">
-<h3 id="id_1-how-much-did-covid-cost-the-uk">1. How much did COVID cost the UK?<a class="anchor" aria-label="anchor" href="#id_1-how-much-did-covid-cost-the-uk"></a>
+<h3 id="id_1-how-much-did-the-government-borrow-in-the-pandemic">1. How much did the government borrow in the pandemic?<a class="anchor" aria-label="anchor" href="#id_1-how-much-did-the-government-borrow-in-the-pandemic"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/obr/">obr</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">psnb</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_psnb.html">get_psnb</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">psnb</span><span class="op">[</span><span class="va">psnb</span><span class="op">$</span><span class="va">period</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2018-19"</span>, <span class="st">"2019-20"</span>, <span class="st">"2020-21"</span>, <span class="st">"2021-22"</span>, <span class="st">"2022-23"</span><span class="op">)</span>,</span>
-<span>     <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # obr_tbl: 5 rows x 3 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Public Finances Databank, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/public-finances-databank-october-2026-efo/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:12 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     be7530ecb36f</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   period   value   unit</span></span>
-<span><span class="co">#&gt;  2018-19  44.073 gbp_bn</span></span>
-<span><span class="co">#&gt;  2019-20  58.763 gbp_bn</span></span>
-<span><span class="co">#&gt;  2020-21 310.834 gbp_bn</span></span>
-<span><span class="co">#&gt;  2021-22 115.978 gbp_bn</span></span>
-<span><span class="co">#&gt;  2022-23 123.816 gbp_bn</span></span></code></pre></div>
-<p>The UK borrowed GBP 311bn in 2020-21, more than five times the GBP 59bn of 2019-20, to pay for furlough, bounce-back loans and emergency NHS spending.</p>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="id_2-how-has-the-obrs-borrowing-forecast-changed-over-time">2. How has the OBR’s borrowing forecast changed over time?<a class="anchor" aria-label="anchor" href="#id_2-how-has-the-obrs-borrowing-forecast-changed-over-time"></a>
-</h3>
-<p>The OBR first forecast 2024-25 borrowing at <strong>GBP 58bn</strong> (March 2020). Its lowest forecast was <strong>GBP 37bn</strong> in March 2022; by March 2026 the estimate had reached <strong>GBP 153bn</strong>, more than four times that low point.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">psnb_fc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_forecasts.html">get_forecasts</a></span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span>
-<span><span class="va">fc_2425</span> <span class="op">&lt;-</span> <span class="va">psnb_fc</span><span class="op">[</span><span class="va">psnb_fc</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2024-25"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fc_2425</span>, n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # obr_tbl: 13 rows x 2 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Historical Official Forecasts Database, Spring 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/historical-official-forecasts-database/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:15 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     4312a0cf5075</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  forecast_date     value</span></span>
-<span><span class="co">#&gt;     March 2020  57.92369</span></span>
-<span><span class="co">#&gt;  November 2020  99.57407</span></span>
-<span><span class="co">#&gt;     March 2021  74.43927</span></span>
-<span><span class="co">#&gt;   October 2021  46.32206</span></span>
-<span><span class="co">#&gt;     March 2022  36.52329</span></span>
-<span><span class="co">#&gt;  November 2022  84.32658</span></span>
-<span><span class="co">#&gt;     March 2023  85.39792</span></span>
-<span><span class="co">#&gt;  November 2023  84.57033</span></span>
-<span><span class="co">#&gt;     March 2024  87.22658</span></span>
-<span><span class="co">#&gt;   October 2024 127.49186</span></span>
-<span><span class="co">#&gt;     March 2025 137.32912</span></span>
-<span><span class="co">#&gt;  November 2025 149.45600</span></span>
-<span><span class="co">#&gt;     March 2026 152.74200</span></span></code></pre></div>
-<p>The <code><a href="reference/get_forecasts.html">get_forecasts()</a></code> function returns every published forecast across all fiscal events, making it straightforward to visualise forecast drift and assess how fiscal plans have evolved.</p>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="id_3-has-the-uk-ever-run-a-surplus-and-will-it-again">3. Has the UK ever run a surplus, and will it again?<a class="anchor" aria-label="anchor" href="#id_3-has-the-uk-ever-run-a-surplus-and-will-it-again"></a>
-</h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">psnb</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_psnb.html">get_psnb</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Years with a surplus (negative PSNB = receipts exceed spending)</span></span>
-<span><span class="va">psnb</span><span class="op">[</span><span class="va">psnb</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;</span> <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # obr_tbl: 10 rows x 2 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Public Finances Databank, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/public-finances-databank-october-2026-efo/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:12 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     be7530ecb36f</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
+<span><span class="va">psnb</span><span class="op">[</span><span class="va">psnb</span><span class="op">$</span><span class="va">period</span> <span class="op">&gt;=</span> <span class="st">"2018-19"</span> <span class="op">&amp;</span> <span class="va">psnb</span><span class="op">$</span><span class="va">period</span> <span class="op">&lt;=</span> <span class="st">"2022-23"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 5 rows x 3 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Public Finances Databank, November 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/public-finances-databank-november-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:42:10 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     810ca33dbad2</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   period   value</span></span>
-<span><span class="co">#&gt;  1948-49  -0.496</span></span>
-<span><span class="co">#&gt;  1949-50  -0.587</span></span>
-<span><span class="co">#&gt;  1950-51  -0.466</span></span>
-<span><span class="co">#&gt;  1951-52  -0.069</span></span>
-<span><span class="co">#&gt;  1955-56  -0.038</span></span>
-<span><span class="co">#&gt;  1969-70  -0.872</span></span>
-<span><span class="co">#&gt;  1970-71  -0.323</span></span>
-<span><span class="co">#&gt;  1988-89  -5.530</span></span>
-<span><span class="co">#&gt;  1999-00 -11.406</span></span>
-<span><span class="co">#&gt;  2000-01 -16.305</span></span></code></pre></div>
-<p>The UK has run a surplus in only ten years since 1946-47, the last in 2000-01. The databank includes the OBR’s forecast to 2031-32, which has borrowing in every year.</p>
-<hr>
+<span><span class="co">#&gt;     period   value   unit</span></span>
+<span><span class="co">#&gt; 73 2018-19  44.073 gbp_bn</span></span>
+<span><span class="co">#&gt; 74 2019-20  58.763 gbp_bn</span></span>
+<span><span class="co">#&gt; 75 2020-21 310.834 gbp_bn</span></span>
+<span><span class="co">#&gt; 76 2021-22 115.978 gbp_bn</span></span>
+<span><span class="co">#&gt; 77 2022-23 123.816 gbp_bn</span></span></code></pre></div>
+<p>Borrowing reached GBP 311bn in 2020-21, more than five times the GBP 59bn of the year before.</p>
 </div>
 <div class="section level3">
-<h3 id="id_4-where-does-government-revenue-come-from">4. Where does government revenue come from?<a class="anchor" aria-label="anchor" href="#id_4-where-does-government-revenue-come-from"></a>
+<h3 id="id_2-how-has-the-forecast-for-one-year-changed">2. How has the forecast for one year changed?<a class="anchor" aria-label="anchor" href="#id_2-how-has-the-forecast-for-one-year-changed"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">forecasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_forecasts.html">get_forecasts</a></span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span>
+<span><span class="va">one_year</span> <span class="op">&lt;-</span> <span class="va">forecasts</span><span class="op">[</span><span class="va">forecasts</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2024-25"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">one_year</span>, n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # obr_tbl: 13 rows x 2 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Historical Official Forecasts Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/historical-official-forecasts-database-october-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:40:33 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     0b76f81d7985</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     forecast_date     value</span></span>
+<span><span class="co">#&gt; 469    March 2020  57.92369</span></span>
+<span><span class="co">#&gt; 475 November 2020  99.57407</span></span>
+<span><span class="co">#&gt; 482    March 2021  74.43927</span></span>
+<span><span class="co">#&gt; 488  October 2021  46.32206</span></span>
+<span><span class="co">#&gt; 495    March 2022  36.52329</span></span>
+<span><span class="co">#&gt; 501 November 2022  84.32658</span></span>
+<span><span class="co">#&gt; 508    March 2023  85.39792</span></span>
+<span><span class="co">#&gt; 514 November 2023  84.57033</span></span>
+<span><span class="co">#&gt; 521    March 2024  87.22658</span></span>
+<span><span class="co">#&gt; 527  October 2024 127.49186</span></span>
+<span><span class="co">#&gt; 534    March 2025 137.32912</span></span>
+<span><span class="co">#&gt; 540 November 2025 149.45600</span></span>
+<span><span class="co">#&gt; 547    March 2026 152.74200</span></span></code></pre></div>
+<p>The first forecast for 2024-25, in March 2020, was GBP 58bn. It fell as low as GBP 37bn in March 2022, and by March 2026 the estimate was GBP 153bn. <code><a href="articles/forecast-revisions.html">vignette("forecast-revisions")</a></code> shows how to find out why.</p>
+</div>
+<div class="section level3">
+<h3 id="id_3-when-did-the-uk-last-run-a-surplus">3. When did the UK last run a surplus?<a class="anchor" aria-label="anchor" href="#id_3-when-did-the-uk-last-run-a-surplus"></a>
+</h3>
+<p><code>is_forecast</code> separates the OBR’s forecast from the years that have happened.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">surplus</span> <span class="op">&lt;-</span> <span class="va">psnb</span><span class="op">[</span><span class="va">psnb</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">psnb</span><span class="op">$</span><span class="va">is_forecast</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">surplus</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 10</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">surplus</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # obr_tbl: 3 rows x 2 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Public Finances Databank, November 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/public-finances-databank-november-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:42:10 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     810ca33dbad2</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     period   value</span></span>
+<span><span class="co">#&gt; 43 1988-89  -5.530</span></span>
+<span><span class="co">#&gt; 54 1999-00 -11.406</span></span>
+<span><span class="co">#&gt; 55 2000-01 -16.305</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">psnb</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">psnb</span><span class="op">$</span><span class="va">is_forecast</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+<p>The UK has run a surplus in only 10 years since 1946-47, the last in 2000-01. The OBR does not forecast another by 2031-32.</p>
+</div>
+<div class="section level3">
+<h3 id="id_4-where-does-the-money-come-from">4. Where does the money come from?<a class="anchor" aria-label="anchor" href="#id_4-where-does-the-money-come-from"></a>
+</h3>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">receipts</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_receipts.html">get_receipts</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Top tax sources in 2023-24</span></span>
-<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="va">receipts</span><span class="op">[</span><span class="va">receipts</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2023-24"</span>, <span class="op">]</span></span>
-<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="va">r</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">r</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">r</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"series"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">8</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # obr_tbl: 8 rows x 3 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Public Finances Databank, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/public-finances-databank-october-2026-efo/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:12 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     be7530ecb36f</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="va">receipts</span><span class="op">[</span><span class="va">receipts</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2025-26"</span>, <span class="op">]</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="va">latest</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">latest</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">latest</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"series"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">7</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # obr_tbl: 7 rows x 3 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Public Finances Databank, November 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/public-finances-databank-november-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:42:10 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     810ca33dbad2</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                                                     series    value   unit</span></span>
-<span><span class="co">#&gt;                             Public sector current receipts 1096.559 gbp_bn</span></span>
-<span><span class="co">#&gt;                                    National accounts taxes  976.080 gbp_bn</span></span>
-<span><span class="co">#&gt;                         Pay as your earn (PAYE) income tax  238.968 gbp_bn</span></span>
-<span><span class="co">#&gt;                    National insurance contributions (NICs)  179.081 gbp_bn</span></span>
-<span><span class="co">#&gt;                                   VAT (net of VAT refunds)  168.305 gbp_bn</span></span>
-<span><span class="co">#&gt;  Onshore corporation tax (includes Bank Surcharge and EGL)   89.503 gbp_bn</span></span>
-<span><span class="co">#&gt;                Public sector gross operating surplus (GOS)   74.662 gbp_bn</span></span>
-<span><span class="co">#&gt;                     Other public sector taxes and receipts   59.039 gbp_bn</span></span></code></pre></div>
-<p>Income tax, National Insurance and VAT together raised 57% of current receipts in 2023-24. Over time the breakdown shows long-run shifts, such as income tax’s rising share as fiscal drag pulls more earners into higher bands.</p>
-<hr>
+<span><span class="co">#&gt;                                                         series    value   unit</span></span>
+<span><span class="co">#&gt; 1017                            Public sector current receipts 1231.271 gbp_bn</span></span>
+<span><span class="co">#&gt; 1050                                   National accounts taxes 1104.645 gbp_bn</span></span>
+<span><span class="co">#&gt; 489                         Pay as your earn (PAYE) income tax  280.513 gbp_bn</span></span>
+<span><span class="co">#&gt; 852                    National insurance contributions (NICs)  204.429 gbp_bn</span></span>
+<span><span class="co">#&gt; 27                                    VAT (net of VAT refunds)  180.326 gbp_bn</span></span>
+<span><span class="co">#&gt; 621  Onshore corporation tax (includes Bank Surcharge and EGL)   98.087 gbp_bn</span></span>
+<span><span class="co">#&gt; 951                Public sector gross operating surplus (GOS)   82.910 gbp_bn</span></span></code></pre></div>
+<p>The names are the OBR’s, and they include totals as well as single taxes, so do not add up the whole column.</p>
 </div>
 <div class="section level3">
-<h3 id="id_5-what-does-the-october-2026-budget-forecast-for-borrowing">5. What does the October 2026 Budget forecast for borrowing?<a class="anchor" aria-label="anchor" href="#id_5-what-does-the-october-2026-budget-forecast-for-borrowing"></a>
+<h3 id="id_5-how-much-headroom-is-there-against-the-fiscal-rules">5. How much headroom is there against the fiscal rules?<a class="anchor" aria-label="anchor" href="#id_5-how-much-headroom-is-there-against-the-fiscal-rules"></a>
 </h3>
-<p><code><a href="reference/get_efo_fiscal.html">get_efo_fiscal()</a></code> returns the latest EFO unless you pin a vintage.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">efo</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">efo</span><span class="op">[</span><span class="va">efo</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"series"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # obr_tbl: 6 rows x 4 cols</span></span>
+<p>The stability rule asks for a surplus on the current budget in 2029-30.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">headroom</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/obr_headroom.html">obr_headroom</a></span><span class="op">(</span>target_year <span class="op">=</span> <span class="st">"2029-30"</span><span class="op">)</span></span>
+<span><span class="va">headroom</span><span class="op">[</span><span class="va">headroom</span><span class="op">$</span><span class="va">is_target_year</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"series"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 1 rows x 4 cols</span></span>
 <span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2026</span></span>
 <span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:13 GMT</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
 <span><span class="co">#&gt; # File MD5:     09851806b48f</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         Current budget balance from EFO Table 6.5; positive is a surplus. Target year marked: 2029-30.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   period        series     value   unit</span></span>
-<span><span class="co">#&gt;  2026-27 Net borrowing 133.19601 gbp_bn</span></span>
-<span><span class="co">#&gt;  2027-28 Net borrowing 111.98047 gbp_bn</span></span>
-<span><span class="co">#&gt;  2028-29 Net borrowing  99.53613 gbp_bn</span></span>
-<span><span class="co">#&gt;  2029-30 Net borrowing  73.78046 gbp_bn</span></span>
-<span><span class="co">#&gt;  2030-31 Net borrowing  66.90011 gbp_bn</span></span>
-<span><span class="co">#&gt;  2031-32 Net borrowing  68.33916 gbp_bn</span></span></code></pre></div>
-<p>The EFO detailed tables also include the full breakdown: current receipts, current expenditure, depreciation, net investment and net borrowing, so you can see exactly how the deficit is projected to narrow.</p>
+<span><span class="co">#&gt;    period                 series    value   unit</span></span>
+<span><span class="co">#&gt; 4 2029-30 Current budget surplus 14.52672 gbp_bn</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="id_5a-reproducing-an-analysis-as-it-would-have-looked-on-a-past-date">5a. Reproducing an analysis as it would have looked on a past date<a class="anchor" aria-label="anchor" href="#id_5a-reproducing-an-analysis-as-it-would-have-looked-on-a-past-date"></a>
+<h3 id="id_6-what-changed-between-two-forecasts">6. What changed between two forecasts?<a class="anchor" aria-label="anchor" href="#id_6-what-changed-between-two-forecasts"></a>
 </h3>
-<p>Because the OBR revises its forecast at every Budget and Statement, an analysis run today and the same analysis run six months from now can return materially different numbers. The vintage layer pins to a specific EFO so the analysis is reproducible.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/obr_compare_vintages.html">obr_compare_vintages</a></span><span class="op">(</span><span class="st">"March 2026"</span>, <span class="st">"October 2026"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">change</span><span class="op">[</span><span class="va">change</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span>,</span>
+<span>                     <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value_a"</span>, <span class="st">"value_b"</span>, <span class="st">"revision"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     period   value_a   value_b  revision</span></span>
+<span><span class="co">#&gt; 36 2026-27 115.46142 133.19601 17.734581</span></span>
+<span><span class="co">#&gt; 37 2027-28  96.46737 111.98047 15.513103</span></span>
+<span><span class="co">#&gt; 38 2028-29  86.01563  99.53613 13.520493</span></span>
+<span><span class="co">#&gt; 39 2029-30  63.40344  73.78046 10.377018</span></span>
+<span><span class="co">#&gt; 40 2030-31  59.01991  66.90011  7.880196</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="id_7-which-taxes-did-a-budget-change">7. Which taxes did a Budget change?<a class="anchor" aria-label="anchor" href="#id_7-which-taxes-did-a-budget-change"></a>
+</h3>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">measures</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span>, since <span class="op">=</span> <span class="st">"2029-30"</span><span class="op">)</span></span>
+<span><span class="va">budget</span> <span class="op">&lt;-</span> <span class="va">measures</span><span class="op">[</span><span class="va">measures</span><span class="op">$</span><span class="va">event</span> <span class="op">==</span> <span class="st">"Autumn Budget 2024"</span> <span class="op">&amp;</span> <span class="va">measures</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2029-30"</span>, <span class="op">]</span></span>
+<span><span class="va">by_head</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">value_mn</span> <span class="op">~</span> <span class="va">head</span>, <span class="va">budget</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">by_head</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">by_head</span><span class="op">$</span><span class="va">value_mn</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                   head  value_mn</span></span>
+<span><span class="co">#&gt; 13                NICs 25748.798</span></span>
+<span><span class="co">#&gt; 10          Income tax  5082.066</span></span>
+<span><span class="co">#&gt; 20                 VAT  4299.560</span></span>
+<span><span class="co">#&gt; 11     Inheritance tax  2514.042</span></span>
+<span><span class="co">#&gt; 8  Energy profits levy  1041.202</span></span></code></pre></div>
+<p>GBP million. Positive numbers reduce borrowing, for tax and for spending measures.</p>
+</div>
+<div class="section level3">
+<h3 id="id_8-how-many-people-claim-incapacity-benefits">8. How many people claim incapacity benefits?<a class="anchor" aria-label="anchor" href="#id_8-how-many-people-claim-incapacity-benefits"></a>
+</h3>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># What did the OBR forecast for 2027-28 borrowing in October 2024 vs March 2026?</span></span>
-<span><span class="va">oct_2024</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span>vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span></span>
-<span><span class="va">mar_2026</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span>vintage <span class="op">=</span> <span class="st">"March 2026"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">claims</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_incapacity_caseloads.html">get_incapacity_caseloads</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">claims</span><span class="op">[</span><span class="va">claims</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Claimants"</span> <span class="op">&amp;</span> <span class="va">claims</span><span class="op">$</span><span class="va">period</span> <span class="op">&gt;=</span> <span class="st">"2018-19"</span>,</span>
+<span>                     <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     period    value    unit</span></span>
+<span><span class="co">#&gt; 11 2018-19 2129.911 count_k</span></span>
+<span><span class="co">#&gt; 12 2019-20 2257.000 count_k</span></span>
+<span><span class="co">#&gt; 13 2020-21 2396.000 count_k</span></span>
+<span><span class="co">#&gt; 14 2021-22 2544.000 count_k</span></span>
+<span><span class="co">#&gt; 15 2022-23 2744.000 count_k</span></span>
+<span><span class="co">#&gt; 16 2023-24 2930.000 count_k</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="fixing-the-edition">Fixing the edition<a class="anchor" aria-label="anchor" href="#fixing-the-edition"></a>
+</h2>
+<p>The newest EFO is the default, so the same code gives different numbers after each Budget. To make an analysis repeatable, name the edition:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span>vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span>   <span class="co"># one call</span></span>
 <span></span>
-<span><span class="va">oct_2024</span><span class="op">[</span><span class="va">oct_2024</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span> <span class="op">&amp;</span> <span class="va">oct_2024</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2027-28"</span>, <span class="op">]</span></span>
-<span><span class="va">mar_2026</span><span class="op">[</span><span class="va">mar_2026</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span> <span class="op">&amp;</span> <span class="va">mar_2026</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2027-28"</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="co"># Or in one step, with the v0.4.0 helper:</span></span>
-<span><span class="va">diffs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/obr_compare_vintages.html">obr_compare_vintages</a></span><span class="op">(</span><span class="st">"October 2024"</span>, <span class="st">"March 2026"</span>, what <span class="op">=</span> <span class="st">"fiscal"</span><span class="op">)</span></span>
-<span><span class="va">diffs</span><span class="op">[</span><span class="va">diffs</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value_a"</span>, <span class="st">"value_b"</span>, <span class="st">"revision"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # obr_tbl: 5 rows x 4 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, March 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/march-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:17 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     5b5eeaf79b96</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
-<span><span class="co">#&gt; # Note:         Vintage diff: October 2024 (a) -&gt; March 2026 (b). revision = value_b - value_a. Earlier vintage URL: https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   period   value_a   value_b  revision</span></span>
-<span><span class="co">#&gt;  2025-26 105.57651 132.73508 27.158562</span></span>
-<span><span class="co">#&gt;  2026-27  88.45967 115.46142 27.001754</span></span>
-<span><span class="co">#&gt;  2027-28  72.16790  96.46737 24.299469</span></span>
-<span><span class="co">#&gt;  2028-29  71.90672  86.01563 14.108919</span></span>
-<span><span class="co">#&gt;  2029-30  70.58379  63.40344 -7.180343</span></span>
-<span></span>
-<span><span class="co"># Or pin once and let every subsequent EFO call use that vintage</span></span>
-<span><span class="fu"><a href="reference/obr_pin.html">obr_pin</a></span><span class="op">(</span><span class="st">"October 2024"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/get_efo_fiscal.html">get_efo_fiscal</a></span><span class="op">(</span><span class="op">)</span>                  <span class="co"># uses October 2024</span></span>
-<span><span class="fu"><a href="reference/get_efo_economy.html">get_efo_economy</a></span><span class="op">(</span><span class="st">"inflation"</span><span class="op">)</span>      <span class="co"># also uses October 2024</span></span>
+<span><span class="fu"><a href="reference/obr_pin.html">obr_pin</a></span><span class="op">(</span><span class="st">"October 2024"</span><span class="op">)</span>                    <span class="co"># every EFO call in this session</span></span>
+<span><span class="fu"><a href="reference/get_efo_economy.html">get_efo_economy</a></span><span class="op">(</span><span class="st">"inflation"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/obr_unpin.html">obr_unpin</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Find which EFO was current on a given date</span></span>
-<span><span class="fu"><a href="reference/obr_as_of.html">obr_as_of</a></span><span class="op">(</span><span class="st">"2024-12-15"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "October 2024"</span></span></code></pre></div>
-<hr>
+<span><span class="fu"><a href="reference/obr_as_of.html">obr_as_of</a></span><span class="op">(</span><span class="st">"2024-12-15"</span><span class="op">)</span>                    <span class="co"># which edition was current that day?</span></span></code></pre></div>
+<p>If an edition cannot be downloaded you get an error, never a different edition. See <code><a href="articles/vintages.html">vignette("vintages")</a></code>.</p>
 </div>
-<div class="section level3">
-<h3 id="id_6-is-the-uks-incapacity-benefits-bill-rising">6. Is the UK’s incapacity benefits bill rising?<a class="anchor" aria-label="anchor" href="#id_6-is-the-uks-incapacity-benefits-bill-rising"></a>
-</h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">welfare</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_welfare_spending.html">get_welfare_spending</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co"># Working-age incapacity benefits spending, % of GDP (outturn, then forecast)</span></span>
-<span><span class="va">ic</span> <span class="op">&lt;-</span> <span class="va">welfare</span><span class="op">[</span><span class="va">welfare</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Working-age incapacity benefits spending"</span> <span class="op">&amp;</span></span>
-<span>              <span class="va">welfare</span><span class="op">$</span><span class="va">period</span> <span class="op">&gt;=</span> <span class="st">"2018-19"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">ic</span>, n <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # obr_tbl: 11 rows x 3 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Welfare Trends Report, October 2024</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/welfare-trends-report-october-2024-charts-and-tables/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:18 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     c587017c08a1</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   period     value unit</span></span>
-<span><span class="co">#&gt;  2018-19 0.6756497  pct</span></span>
-<span><span class="co">#&gt;  2019-20 0.7386774  pct</span></span>
-<span><span class="co">#&gt;  2020-21 0.8825464  pct</span></span>
-<span><span class="co">#&gt;  2021-22 0.8717820  pct</span></span>
-<span><span class="co">#&gt;  2022-23 0.8423765  pct</span></span>
-<span><span class="co">#&gt;  2023-24 0.9239248  pct</span></span>
-<span><span class="co">#&gt;  2024-25 0.9980306  pct</span></span>
-<span><span class="co">#&gt;  2025-26 1.0051716  pct</span></span>
-<span><span class="co">#&gt;  2026-27 1.0038338  pct</span></span>
-<span><span class="co">#&gt;  2027-28 1.0023592  pct</span></span>
-<span><span class="co">#&gt;  2028-29 1.0056712  pct</span></span>
-<span></span>
-<span><span class="co"># Incapacity benefit claimants (thousands)</span></span>
-<span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_incapacity_caseloads.html">get_incapacity_caseloads</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">cases</span><span class="op">[</span><span class="va">cases</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Claimants"</span> <span class="op">&amp;</span> <span class="va">cases</span><span class="op">$</span><span class="va">period</span> <span class="op">&gt;=</span> <span class="st">"2018-19"</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # obr_tbl: 6 rows x 3 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Welfare Trends Report, October 2024</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/welfare-trends-report-october-2024-charts-and-tables/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-11-01 09:09:18 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     c587017c08a1</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   period    value    unit</span></span>
-<span><span class="co">#&gt;  2018-19 2129.911 count_k</span></span>
-<span><span class="co">#&gt;  2019-20 2257.000 count_k</span></span>
-<span><span class="co">#&gt;  2020-21 2396.000 count_k</span></span>
-<span><span class="co">#&gt;  2021-22 2544.000 count_k</span></span>
-<span><span class="co">#&gt;  2022-23 2744.000 count_k</span></span>
-<span><span class="co">#&gt;  2023-24 2930.000 count_k</span></span></code></pre></div>
-<p>Working-age incapacity benefits spending rose from 0.7% of GDP in 2018-19 to 0.9% in 2023-24, and the October 2024 forecast holds it at about 1.0% to 2028-29. Claimant numbers rose from 2.1 million to 2.9 million over the same five years.</p>
-<hr>
+<div class="section level2">
+<h2 id="columns">Columns<a class="anchor" aria-label="anchor" href="#columns"></a>
+</h2>
+<p>Most functions return the same columns, so tables can be stacked with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Column</th>
+<th>What it holds</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>period</code></td>
+<td>
+<code>"2026-27"</code>, <code>"2026Q4"</code>, <code>"2026"</code> or <code>"2026-10"</code>
+</td>
+</tr>
+<tr>
+<td><code>period_type</code></td>
+<td>
+<code>"fiscal_year"</code>, <code>"quarter"</code>, <code>"calendar_year"</code>, <code>"month"</code> and a few rarer ones</td>
+</tr>
+<tr>
+<td><code>series</code></td>
+<td>The OBR’s name for the series</td>
+</tr>
+<tr>
+<td><code>metric_type</code></td>
+<td>
+<code>"level"</code>, <code>"index"</code>, <code>"yoy_pct"</code>, <code>"pct"</code> or <code>"pct_pts"</code>
+</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>The number</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>
+<code>"gbp_bn"</code>, <code>"pct"</code>, <code>"index"</code>, <code>"count_k"</code> and others</td>
+</tr>
+</tbody>
+</table>
+<p>Some add a column: <code>heading</code> in the EFO tables, <code>is_forecast</code> in the databank, <code>forecast_date</code> in the historical forecasts. The EFO tables often use one name for several series (“CPI” is a rate and an index), so filter on <code>unit</code>, <code>metric_type</code> or <code>heading</code> as well as <code>series</code>. The revisions and policy measures have their own columns, given in their help pages.</p>
 </div>
-<div class="section level3">
-<h3 id="id_7-every-tax-measure-in-a-budget">7. Every tax measure in a Budget<a class="anchor" aria-label="anchor" href="#id_7-every-tax-measure-in-a-budget"></a>
-</h3>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># All tax measures scored from 2025-26 onwards</span></span>
-<span><span class="va">pmd</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span>, since <span class="op">=</span> <span class="st">"2025-26"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Filter to measures from a specific event, ordered by 2025-26 effect</span></span>
-<span><span class="va">oct24</span> <span class="op">&lt;-</span> <span class="va">pmd</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"October 2024"</span>, <span class="va">pmd</span><span class="op">$</span><span class="va">event</span><span class="op">)</span> <span class="op">&amp;</span></span>
-<span>             <span class="va">pmd</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2025-26"</span>, <span class="op">]</span></span>
-<span><span class="va">oct24</span> <span class="op">&lt;-</span> <span class="va">oct24</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">oct24</span><span class="op">$</span><span class="va">value_mn</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">oct24</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"measure"</span>, <span class="st">"head"</span>, <span class="st">"value_mn"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-<p>The PMD covers every measure scored at a UK fiscal event: 1970 onwards for tax, 2010 onwards for spending. Combine <code>search =</code> and <code>since =</code> to pull a thematic time series, e.g. all alcohol-duty measures since 2010.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span>, search <span class="op">=</span> <span class="st">"alcohol"</span>, since <span class="op">=</span> <span class="st">"2010-11"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="id_7a-what-does-the-obr-say-about-the-fiscal-rules">7a. What does the OBR say about the fiscal rules?<a class="anchor" aria-label="anchor" href="#id_7a-what-does-the-obr-say-about-the-fiscal-rules"></a>
-</h3>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/obr_fiscal_rules.html">obr_fiscal_rules</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Returns the three Charter for Budget Responsibility rules in force (stability rule, investment rule, welfare cap), with their target metric, direction of pass, and the source Charter version. Numerical headroom is not shipped as a constant because it changes at every fiscal event; derive it from <code><a href="reference/get_efo_fiscal.html">get_efo_fiscal()</a></code> or consult the EFO press release for the relevant vintage.</p>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="id_8-browsing-the-full-efo-databank">8. Browsing the full EFO databank<a class="anchor" aria-label="anchor" href="#id_8-browsing-the-full-efo-databank"></a>
-</h3>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Every detailed-forecast table the package recognises</span></span>
-<span><span class="va">cat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/obr_efo_catalogue.html">obr_efo_catalogue</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cat</span><span class="op">)</span>  <span class="co"># 39; 6.11 and 6.15 only point at tables in the EFO report</span></span>
-<span></span>
-<span><span class="co"># All Debt-section tables</span></span>
-<span><span class="va">cat</span><span class="op">[</span><span class="va">cat</span><span class="op">$</span><span class="va">section</span> <span class="op">==</span> <span class="st">"Debt"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"table_id"</span>, <span class="st">"title"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;  table_id                                                          title</span></span>
-<span><span class="co">#&gt;      6.11                    Public sector net debt year-on-year changes</span></span>
-<span><span class="co">#&gt;      6.12                                          Total gross financing</span></span>
-<span><span class="co">#&gt;      6.13                          Composition of public sector net debt</span></span>
-<span><span class="co">#&gt;      6.14                         Composition of public sector net worth</span></span>
-<span><span class="co">#&gt;      6.15                              Reconciliation of PSNCR and CGNCR</span></span>
-<span><span class="co">#&gt;      6.16        Central government debt interest by financing component</span></span>
-<span><span class="co">#&gt;      6.17 Outstanding stocks, debt interest payments and effective rates</span></span>
-<span></span>
-<span><span class="co"># Pull any one</span></span>
-<span><span class="fu"><a href="reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.13"</span><span class="op">)</span>             <span class="co"># composition of net debt, % of GDP</span></span>
-<span><span class="fu"><a href="reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"1.19"</span><span class="op">)</span>             <span class="co"># CPI category inflation, quarterly</span></span>
-<span><span class="fu"><a href="reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.16"</span><span class="op">)</span>             <span class="co"># debt interest by financing component</span></span>
-<span><span class="fu"><a href="reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.5"</span>, vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span></span></code></pre></div>
-<p>The <code><a href="reference/get_efo_table.html">get_efo_table()</a></code> dispatcher routes each id to a layout-specific parser and returns the standard v0.4 schema. The headline wrappers (<code><a href="reference/get_efo_fiscal.html">get_efo_fiscal()</a></code>, <code><a href="reference/get_efo_economy.html">get_efo_economy()</a></code>) remain as convenience entry points; under the hood they call the dispatcher.</p>
-<hr>
-</div>
+<div class="section level2">
+<h2 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
+</h2>
+<ul>
+<li>
+<code><a href="articles/efo-forecasts.html">vignette("efo-forecasts")</a></code>: reading the EFO tables</li>
+<li>
+<code><a href="articles/vintages.html">vignette("vintages")</a></code>: fixing the edition, and what is recorded with the data</li>
+<li>
+<code><a href="articles/forecast-revisions.html">vignette("forecast-revisions")</a></code>: why the borrowing forecast changed</li>
+<li>
+<code><a href="articles/policy-measures.html">vignette("policy-measures")</a></code>: tax and spending measures since 1970</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
-<p>A few things <code>obr</code> deliberately does not do, and a few caveats worth knowing.</p>
 <ul>
-<li>
-<strong>Fiscal Risks and Sustainability coverage is thin.</strong> The EFO detailed-forecast tables are complete: <code>obr</code> reaches all 37 that hold data in the Aggregates and Economy workbooks (sheets 6.11 and 6.15 only point at tables in the EFO report), discoverable through <code><a href="reference/obr_efo_catalogue.html">obr_efo_catalogue()</a></code> and fetchable with <code><a href="reference/get_efo_table.html">get_efo_table()</a></code>. The FSR long-run projections are the exception. <code><a href="reference/get_pension_projections.html">get_pension_projections()</a></code> was deprecated in v0.5.1 after the OBR restructured the FSR workbooks in July 2026, and nothing has replaced it yet.</li>
-<li>
-<strong>EFO and PFD use the standard v0.4.0 schema; FRD and PMD do not yet.</strong> <code><a href="reference/get_forecast_revisions.html">get_forecast_revisions()</a></code> and <code><a href="reference/get_policy_measures.html">get_policy_measures()</a></code> return their existing multi-dimensional schemas (forecast date x revision component, fiscal event x measure x head). Migration to the v0.4.0 layout is queued for a later release.</li>
-<li>
-<strong>Vintage table is hardcoded and needs maintenance.</strong> <code><a href="reference/obr_efo_vintages.html">obr_efo_vintages()</a></code> returns a static list of EFOs. When a new EFO publishes, the package needs a release to recognise it as a pinnable vintage. Until then, the dynamic resolver will still find the live file but <code>obr_pin("November 2026")</code> will error.</li>
-<li>
-<strong>The <code>classify_metric_type()</code> heuristic is regex-based.</strong> It correctly handles the OBR’s current naming conventions (Index, deflator, inflation, growth, rate). New series with unusual names may default to <code>metric_type = "level"</code>; the per-measure default supplied by <code><a href="reference/get_efo_economy.html">get_efo_economy()</a></code> corrects this for the inflation sheet but may need tuning if OBR adds a new sheet.</li>
-<li>
-<strong>UK only.</strong> The package wraps OBR publications; it does not cover the US Congressional Budget Office, the Australian Parliamentary Budget Office, or other fiscal-watchdog equivalents.</li>
-<li>
-<strong>No Python equivalent.</strong> A port to Python is not planned; users wanting the same data in Python should use the OBR’s published Excel files directly or contribute a port.</li>
-<li>
-<strong>Network access is required on first use.</strong> Each edition is cached separately and reused for 7 days (<code>options(obr.cache_ttl = )</code> sets the lifetime in hours); <code><a href="reference/clear_cache.html">clear_cache()</a></code> or <code>refresh = TRUE</code> forces a re-download. If a re-download fails, the expired copy is used with a warning. There is no offline mode.</li>
+<li>The detailed fiscal tables can be read from March 2024, the economy tables from March 2020 and the monthly profiles from November 2020. Older editions are laid out differently. <code><a href="reference/get_forecasts.html">get_forecasts()</a></code> covers the main series before that.</li>
+<li>The EFO’s separate workbooks on receipts, expenditure, policy and debt interest are not covered, nor are the long-run projections in the <em>Fiscal risks and sustainability</em> report. <code><a href="reference/get_pension_projections.html">get_pension_projections()</a></code> stopped working when the OBR changed those files in July 2026, and only gives an error.</li>
+<li>The welfare functions read the October 2024 <em>Welfare trends report</em>. Later reports have been on other subjects.</li>
+<li>The numbers are the OBR’s, mistakes included. Where a table is plainly wrong the package says so: it corrects mistyped years with a message, and warns about numbers that cannot be right.</li>
+<li>The first call needs the internet. Files are then kept for seven days (<code>options(obr.cache_ttl = )</code>, in hours). <code>refresh = TRUE</code> downloads again and <code><a href="reference/clear_cache.html">clear_cache()</a></code> deletes the files.</li>
 </ul>
-<hr>
+<p>This is not an official OBR product.</p>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
@@ -888,25 +474,11 @@
 </tr>
 </tbody>
 </table>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="keeping-data-up-to-date">Keeping data up to date<a class="anchor" aria-label="anchor" href="#keeping-data-up-to-date"></a>
-</h2>
-<p>The Public Finances Databank is accessed via a stable URL that the OBR keeps pointed at the latest file. The Historical Official Forecasts Database, EFO, WTR, and FSR functions all use a dynamic URL resolver that probes the OBR’s recent fiscal events (most recent first) and uses whichever URL is live, so the package automatically picks up new editions without a code change.</p>
-<p>If the resolver cannot find a live URL (for example because of a temporary network outage, or because the OBR has moved to an unfamiliar slug pattern), it falls back to the last-known-good URL and emits an explicit warning rather than failing silently. The returned <code>obr_tbl</code> always records the URL that was actually used, so any analysis carries its own audit trail.</p>
-<p>The OBR publishes on a roughly predictable schedule: the EFO twice a year (March and October/November), the FSR each summer, the WTR annually. The package’s fallback URLs are refreshed at each release; check the <a href="https://github.com/charlescoverdale/obr/blob/main/NEWS.md" class="external-link">NEWS</a> for the current fallback edition.</p>
-<hr>
 </div>
 <div class="section level2">
 <h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a>
 </h2>
 <p>Please report bugs or requests at <a href="https://github.com/charlescoverdale/obr/issues" class="external-link uri">https://github.com/charlescoverdale/obr/issues</a>.</p>
-</div>
-<div class="section level2">
-<h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
-</h2>
-<p>Office for Budget Responsibility, OBR, UK fiscal forecasts, economic forecasts, GDP forecast, inflation forecast, public finances, government borrowing, fiscal policy, UK budget, R package</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

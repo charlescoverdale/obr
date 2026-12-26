@@ -2,6 +2,128 @@
 
 ## obr (development version)
 
+Every table was checked against the OBR’s workbooks, in every edition
+the package can read. Several functions returned wrong numbers or wrong
+labels. If you have used the functions below, please run your code
+again.
+
+### Results that change
+
+- [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
+  and
+  [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
+  gave the wrong table for some numbers in October 2024 and March 2024,
+  because the OBR numbered its economy tables differently then. Tables
+  are now found by title, and an id means the same table in every
+  edition.
+
+- Series that share a name can now be told apart. The EFO tables and
+  [`get_monthly_profiles()`](https://charlescoverdale.github.io/obr/reference/get_monthly_profiles.md)
+  have a new `heading` column. In the inflation table, growth rates and
+  index levels were both called “CPI” and both labelled per cent. In
+  Table 6.1, “Consumption” stood for central government, local
+  government and the Bank of England.
+
+- Units are read from the sheet. They were partly guessed from the
+  series name, which gave wrong units for exchange rates, the
+  electricity price, effective interest rates, public sector net worth,
+  the databank’s GDP deflator, and the prices and ratios in the monthly
+  profiles.
+
+- `get_forecasts("GDP")` is nominal GDP in GBP billion. It was described
+  and labelled as growth in per cent. `"real_GDP"` and `"CPI"` are for
+  calendar years and were labelled as fiscal years.
+
+- [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
+  reads the October 2026 database. It had stopped at spring 2026.
+
+- [`obr_actual_vs_forecast()`](https://charlescoverdale.github.io/obr/reference/obr_actual_vs_forecast.md)
+  compared some forecasts in per cent of GDP with outturn in GBP billion
+  (`"PSND"`, for example), and counted the databank’s forecast years as
+  outturn. Units now match, only outturn is used, and a `horizon` column
+  says how far ahead the forecast looked.
+
+- The databank functions have a new `is_forecast` column. The databank
+  runs on to the end of the latest forecast, and nothing marked where
+  outturn stopped. They also find the monthly editions, not only those
+  published with an EFO.
+
+- [`obr_compare_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_compare_vintages.md)
+  matched every series with every other of the same name. It now matches
+  one to one, and says which series are in only one of the editions.
+
+- [`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md)
+  works for every edition from March 2024. It failed for those before
+  March 2026, in which the OBR gives a surplus where it now gives a
+  deficit.
+
+- [`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.md)
+  has a new `parent` column, because the parts of policy and of
+  underlying changes have the same names. Footnote numbers are gone from
+  the names, and the July 2020 forecast has a date like the others.
+
+- [`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.md)
+  returns the same numbers, but the help had the sign of spending
+  measures the wrong way round. Positive reduces borrowing, for spending
+  as for tax. Heads that differed only in capital letters are now the
+  same.
+
+- [`policy_measures_summary()`](https://charlescoverdale.github.io/obr/reference/policy_measures_summary.md)
+  is in date order.
+
+- [`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.md)
+  had the wrong date for March 2026: 3 March, not 26 March. This also
+  changes
+  [`obr_as_of()`](https://charlescoverdale.github.io/obr/reference/obr_as_of.md).
+
+- [`obr_fiscal_rules()`](https://charlescoverdale.github.io/obr/reference/obr_fiscal_rules.md)
+  follows the Charter of Autumn 2025, and names the right Act (2011).
+
+### Downloads
+
+- If the OBR’s website refuses a request or fails, you get an error that
+  says so. Before, the functions could go on to an older edition and
+  return it without a word. An edition you name is never replaced by
+  another. If the site cannot be reached and you asked for the newest
+  data, the newest copy on your computer is used, with a warning.
+
+- A failed, cut-off or empty download never replaces a good cached file.
+
+- [`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.md)
+  says which files can be read for each edition. Many editions were
+  listed that no function could download. The economy tables now go back
+  to March 2020 and the monthly profiles to November 2020.
+
+- An edition newer than the package can be pinned or requested by name,
+  with a warning.
+
+### New
+
+- `period_type` in
+  [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
+  and
+  [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
+  returns the OBR’s own annual figures. They were dropped without a
+  message.
+
+- [`rbind()`](https://rdrr.io/r/base/cbind.html) stacks tables with
+  different columns and keeps the source of each.
+
+- Mistyped years in the OBR’s tables are corrected with a message. A
+  published total that does not equal its parts, or an outturn repeated
+  for two years, gives a warning; the numbers are left as published.
+
+- The guides and the README are now built by running their code. Several
+  examples in them returned nothing, and some of the text did not agree
+  with the data.
+
+### Bug fixes
+
+- [`clear_cache()`](https://charlescoverdale.github.io/obr/reference/clear_cache.md)
+  deletes only files that obr downloaded. If you had pointed
+  `options(obr.cache_dir = )` at a folder that held your own work, it
+  deleted every file in it. The default cache folder was never affected.
+
 - Every request to the OBR now has a 20-second connection timeout and
   aborts a transfer that stalls (under 1 byte per second for 60
   seconds). Previously httr2’s default of no timeout applied, so a

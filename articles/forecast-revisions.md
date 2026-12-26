@@ -1,130 +1,171 @@
 # Anatomy of a forecast revision
 
-Every EFO revises the previous forecast. The OBR’s *Forecast Evaluation
-Report* and IFS Green Budget routinely decompose those revisions into
-three components:
+Each new OBR forecast changes the borrowing forecast that came before
+it. The OBR’s Forecast Revisions Database splits every change since
+November 2010 into three components:
 
-- **Policy** - measures announced at the fiscal event itself.
-- **Classifications and one-offs** - reclassifications by ONS, valuation
-  adjustments, court rulings.
-- **Underlying** - everything else, mostly changes to the macroeconomic
-  determinants (real GDP, inflation, employment).
+- **Policy**: what the government announced, including its effect on the
+  economy.
+- **Classifications and one-offs**: changes in how things are counted.
+- **Underlying**: everything else, such as a different view of the
+  economy, or new data on tax receipts.
 
-The OBR publishes this decomposition as the **Forecast Revisions
-Database (FRD)**. `obr` exposes it through
-[`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.md).
-This vignette walks through how to read it and how it pairs with the
-wide forecast panel for forecast-evaluation work.
-
-The chunks that download data are shown as code only.
-
-## The decomposition
+## The latest revision
 
 ``` r
 
 library(obr)
 
-rev <- get_forecast_revisions(unit = "gbp_bn")
-unique(rev$component)
-# "Total"
-# "Policy"
-# "of which: receipts"
-# "of which: spending"
-# "Classifications and one-offs"
-# "Underlying"
-# "of which: receipts"
-# "of which: debt interest"
-# "of which: non-interest spending"
+revisions <- get_forecast_revisions()
+latest <- revisions$forecast_date[nrow(revisions)]
+latest
+#> [1] "October 2026"
+
+main <- revisions[revisions$forecast_date == latest & is.na(revisions$parent), ]
+main[main$fiscal_year == "2029-30", c("component", "fiscal_year", "value")]
+#> # obr_tbl: 3 rows x 3 cols
+#> # Source:       OBR Forecast Revisions Database, October 2026
+#> # URL:          https://obr.uk/download/forecast-revisions-database-october-2026/
+#> # Retrieved:    2026-12-26 09:37:27 GMT
+#> # File MD5:     402ca3f0af75
+#> # Package:      obr 0.6.3.9000
+#> # Note:         Change in net borrowing from the forecast before, GBP billion. Positive is more borrowing.
+#> 
+#>       component fiscal_year     value
+#> 1626      Total     2029-30 10.377018
+#> 1631     Policy     2029-30 -2.636971
+#> 1649 Underlying     2029-30 13.013988
 ```
 
-`Total` for a given (`forecast_date`, `fiscal_year`) cell equals the sum
-of `Policy` + `Classifications and one-offs` + `Underlying` (up to
-rounding). The `of which:` rows further decompose Policy and Underlying.
+Positive means more borrowing. The database runs in date order, so the
+last row belongs to the newest forecast. `forecast_date` is text, so
+[`max()`](https://rdrr.io/r/base/Extremes.html) would give the last one
+in the alphabet.
 
-## Top-level revisions only
+`"Total"` is the sum of the other components. A component is missing
+when the OBR gives no figure for it, and here there were no
+classification changes.
 
-For the standard “what changed?” chart, filter to top-level components.
+## The parts of each component
+
+Policy and underlying changes are split again. `parent` says which of
+the two a part belongs to: both have one called `"of which: receipts"`.
 
 ``` r
 
-top <- rev[rev$component %in% c(
-  "Total", "Policy",
-  "Classifications and one-offs", "Underlying"
-), ]
-
-# Most recent vintage's revision for each fiscal year
-latest <- max(top$forecast_date)
-top[top$forecast_date == latest, ]
+parts <- revisions[revisions$forecast_date == latest & revisions$fiscal_year == "2029-30" &
+                   !is.na(revisions$parent), ]
+parts[, c("parent", "component", "value")]
+#> # obr_tbl: 5 rows x 3 cols
+#> # Source:       OBR Forecast Revisions Database, October 2026
+#> # URL:          https://obr.uk/download/forecast-revisions-database-october-2026/
+#> # Retrieved:    2026-12-26 09:37:27 GMT
+#> # File MD5:     402ca3f0af75
+#> # Package:      obr 0.6.3.9000
+#> # Note:         Change in net borrowing from the forecast before, GBP billion. Positive is more borrowing.
+#> 
+#>          parent                       component      value
+#> 1637     Policy              of which: receipts  -4.336265
+#> 1643     Policy              of which: spending   1.699295
+#> 1654 Underlying              of which: receipts -16.903861
+#> 1659 Underlying         of which: debt interest  11.988234
+#> 1664 Underlying of which: non-interest spending  17.929615
 ```
 
-Plot this with `ggplot2`’s `geom_col(position = "stack")` and you
-reproduce the OBR’s “drivers of revision” chart.
+Never add up the whole `value` column. It counts each change three
+times: in the parts, in the component and in the total.
 
-## Per cent of GDP
+## A year followed through every forecast
 
-Pass `unit = "pct_gdp"` for the same decomposition expressed as a share
-of GDP. This is the right scaling for comparing revisions across fiscal
-events with materially different nominal-GDP levels.
-
-``` r
-
-rev_pct <- get_forecast_revisions(unit = "pct_gdp")
-```
-
-## Pairing with the forecast panel
-
-For forecast-evaluation work it helps to see the levels alongside the
-revisions.
+How did the forecast for borrowing in 2024-25 change?
 [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/obr_forecast_panel.md)
-pivots the Historical Forecasts Database from long to wide: rows are
-forecast vintages (chronologically ordered), columns are fiscal years.
+has one row for each forecast and one column for each year.
 
 ``` r
 
 panel <- obr_forecast_panel("PSNB")
-# Every PSNB forecast for 2027-28
-panel[, c("forecast_date", "2027-28")]
+path <- panel[!is.na(panel[["2024-25"]]), c("forecast_date", "2024-25")]
+path
+#> # obr_tbl: 13 rows x 2 cols
+#> # Source:       OBR Historical Official Forecasts Database, October 2026
+#> # URL:          https://obr.uk/download/historical-official-forecasts-database-october-2026/
+#> # Retrieved:    2026-12-26 09:40:33 GMT
+#> # File MD5:     0b76f81d7985
+#> # Package:      obr 0.6.3.9000
+#> # Note:         Forecasts of PSNB, one row per forecast and one column per year.
+#> 
+#>     forecast_date   2024-25
+#> 93     March 2020  57.92369
+#> 94  November 2020  99.57407
+#> 95     March 2021  74.43927
+#> 96   October 2021  46.32206
+#> 97     March 2022  36.52329
+#> 98  November 2022  84.32658
+#> 99     March 2023  85.39792
+#> 100 November 2023  84.57033
+#> 101    March 2024  87.22658
+#> 102  October 2024 127.49186
+#> # ... with 3 more rows
 ```
 
-Each row of the panel is one EFO; each column is a fiscal year. Reading
-down a column gives you the time-series of forecasts the OBR made for
-the same target year - exactly the input to a Diebold-Mariano test or a
-forecast-error decomposition.
-
-## Worked example: PSNB 2024-25 across the full vintage history
+The forecast rose from GBP 57.9bn in March 2020 to GBP 152.7bn in March
+2026, an increase of GBP 94.8bn. The revisions say why:
 
 ``` r
 
-panel <- obr_forecast_panel("PSNB")
-
-# Forecast value for FY 2024-25 across every vintage
-psnb_2425 <- panel[, c("forecast_date", "2024-25")]
-psnb_2425 <- psnb_2425[!is.na(psnb_2425[["2024-25"]]), ]
-psnb_2425
+year <- revisions[revisions$fiscal_year == "2024-25" & revisions$forecast_date != "March 2020", ]
+why <- year[is.na(year$parent), ]
+round(tapply(why$value, why$component, sum), 1)
+#> Classifications and one-offs                       Policy                        Total 
+#>                          0.0                         32.7                         94.8 
+#>                   Underlying 
+#>                         46.7
 ```
 
-For each vintage that forecast 2024-25 (March 2022 onward, when 2024-25
-entered the five-year horizon), you get one row. The first vintage
-forecast PSNB at around GBP 37bn; by November 2025, the last forecast
-before the outturn arrives, the projection had reached around GBP 150bn.
-The FRD attributes most of that drift to the underlying component
-(weaker tax base) with a smaller contribution from policy.
+March 2020 is left out because it was the first forecast for that year,
+so its policy figure is not a change from an earlier number. Policy
+added GBP 32.7bn and underlying changes GBP 46.7bn. The rest of the
+total came after the year had ended, when the OBR gives no split.
 
-## Provenance for cited results
-
-For a paper or report, cite the vintage and MD5 of the underlying file
-so readers can reproduce.
+Within the underlying changes, receipts came in better than first
+expected. Higher debt interest and other spending more than offset that:
 
 ``` r
 
-prov <- obr_provenance(rev)
-sprintf("OBR Forecast Revisions Database, vintage %s. File MD5: %s. Retrieved %s.",
-        prov$vintage,
-        prov$file_md5,
-        format(prov$retrieved, "%Y-%m-%d"))
+under <- year[year$parent %in% "Underlying", ]
+round(tapply(under$value, under$component, sum), 1)
+#>         of which: debt interest of which: non-interest spending              of which: receipts 
+#>                            52.1                            72.1                           -77.4
 ```
 
-Two researchers running the same code six months apart on the same
-vintage will see different `retrieved` timestamps but identical
-`file_md5` values - which is the audit-trail property OBR analysts care
-about.
+## Forecast errors
+
+[`obr_actual_vs_forecast()`](https://charlescoverdale.github.io/obr/reference/obr_actual_vs_forecast.md)
+sets every forecast against the outturn. `horizon` is how many years
+ahead the forecast looked.
+
+``` r
+
+errors <- obr_actual_vs_forecast("PSNB_pct")
+obr <- errors[errors$forecast_date %in% obr_efo_vintages()$vintage, ]
+sapply(split(obr$error, obr$horizon),
+       function(e) c(mean = round(mean(e), 1), forecasts = length(e)))
+#>              0    1    2    3    4    5
+#> mean       0.3 -0.4 -1.8 -2.5 -3.3 -4.3
+#> forecasts 33.0 31.0 29.0 27.0 25.0 23.0
+```
+
+The error is the forecast less the outturn, here in per cent of GDP, so
+a negative mean says the OBR expected less borrowing than there was. The
+means at longer horizons include the pandemic year, 2020-21, which no
+forecast before it could have foreseen. Errors at long horizons also
+overlap, so they are not independent observations.
+
+## Citing the source
+
+``` r
+
+from <- obr_provenance(revisions)
+sprintf("OBR Forecast Revisions Database, %s (file MD5 %s)", from$vintage, from$file_md5)
+#> [1] "OBR Forecast Revisions Database, October 2026 (file MD5 402ca3f0af755843cf2d5081e8b1abc4)"
+```

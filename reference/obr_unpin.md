@@ -1,13 +1,8 @@
 # Clear the pinned OBR EFO vintage
 
 Removes any pin set by
-[`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md).
-After unpinning,
-[`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-and
-[`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
-revert to resolving the most recent live EFO via the dynamic URL
-resolver.
+[`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md),
+so that functions use the newest EFO again.
 
 ## Usage
 

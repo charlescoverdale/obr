@@ -1,8 +1,8 @@
 # Get working-age welfare spending
 
-Downloads (and caches) the OBR Welfare Trends Report charts and tables
-workbook and returns annual working-age welfare spending as a share of
-GDP, split into incapacity-related and non-incapacity spending.
+Annual working-age welfare spending as a share of GDP, split into
+incapacity benefits and other spending, from Chart 1.3 of the OBR's
+October 2024 Welfare Trends Report.
 
 ## Usage
 
@@ -19,16 +19,15 @@ get_welfare_spending(refresh = FALSE)
 
 ## Value
 
-An `obr_tbl` with the standard v0.4.0 schema (columns: `period`,
-`period_type`, `series`, `metric_type`, `value`, `unit`). Values are
-spending as a percentage of GDP; `metric_type` is `"pct"`, `unit` is
-`"pct"`.
+An `obr_tbl` with columns `period`, `period_type`, `series`,
+`metric_type`, `value` and `unit`. Values are per cent of GDP
+(`metric_type` and `unit` are `"pct"`).
 
 ## Details
 
-Data cover fiscal years from 1978-79 to 2028-29, from the October 2024
-Welfare Trends Report, the OBR's most recent report on incapacity
-benefits. Later reports cover other themes and do not update this chart.
+The data run from 1978-79 to 2028-29, so the last years are forecasts,
+made in 2024. That report is the OBR's latest on incapacity benefits.
+Later ones cover other subjects and do not update the chart.
 
 ## See also
 
@@ -44,27 +43,28 @@ op <- options(obr.cache_dir = tempdir())
 try({
   welfare <- get_welfare_spending()
   welfare[welfare$series == "Working-age incapacity benefits spending" &
-  welfare$period >= "2000-01", ]
+            welfare$period >= "2000-01", ]
 })
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> # obr_tbl: 29 rows x 6 cols
 #> # Source:       OBR Welfare Trends Report, October 2024
 #> # URL:          https://obr.uk/download/welfare-trends-report-october-2024-charts-and-tables/
-#> # Retrieved:    2026-12-15 20:00:38 UTC
+#> # Retrieved:    2026-12-26 10:15:04 UTC
 #> # File MD5:     c587017c08a1
 #> # Package:      obr 0.6.3.9000
+#> # Note:         Per cent of GDP
 #> 
 #>     period period_type                                   series metric_type
-#> 23 2000-01 fiscal_year Working-age incapacity benefits spending       level
-#> 24 2001-02 fiscal_year Working-age incapacity benefits spending       level
-#> 25 2002-03 fiscal_year Working-age incapacity benefits spending       level
-#> 26 2003-04 fiscal_year Working-age incapacity benefits spending       level
-#> 27 2004-05 fiscal_year Working-age incapacity benefits spending       level
-#> 28 2005-06 fiscal_year Working-age incapacity benefits spending       level
-#> 29 2006-07 fiscal_year Working-age incapacity benefits spending       level
-#> 30 2007-08 fiscal_year Working-age incapacity benefits spending       level
-#> 31 2008-09 fiscal_year Working-age incapacity benefits spending       level
-#> 32 2009-10 fiscal_year Working-age incapacity benefits spending       level
+#> 23 2000-01 fiscal_year Working-age incapacity benefits spending         pct
+#> 24 2001-02 fiscal_year Working-age incapacity benefits spending         pct
+#> 25 2002-03 fiscal_year Working-age incapacity benefits spending         pct
+#> 26 2003-04 fiscal_year Working-age incapacity benefits spending         pct
+#> 27 2004-05 fiscal_year Working-age incapacity benefits spending         pct
+#> 28 2005-06 fiscal_year Working-age incapacity benefits spending         pct
+#> 29 2006-07 fiscal_year Working-age incapacity benefits spending         pct
+#> 30 2007-08 fiscal_year Working-age incapacity benefits spending         pct
+#> 31 2008-09 fiscal_year Working-age incapacity benefits spending         pct
+#> 32 2009-10 fiscal_year Working-age incapacity benefits spending         pct
 #>        value unit
 #> 23 1.0914588  pct
 #> 24 1.0812179  pct

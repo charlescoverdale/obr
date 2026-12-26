@@ -1,8 +1,9 @@
 # Get public sector receipts by tax type
 
-Downloads (and caches) the OBR Public Finances Databank and returns
-public sector current receipts broken down by individual tax type, in
-tidy long format. Coverage begins in 1999-00.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+public sector current receipts by tax in GBP billion, from 1999-00 to
+the end of the forecast. The last two series, "Public sector current
+receipts" and "National accounts taxes", are totals.
 
 ## Usage
 
@@ -14,17 +15,14 @@ get_receipts(refresh = FALSE)
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-An `obr_tbl` with the standard v0.4.0 schema (columns: `period`,
-`period_type`, `series`, `metric_type`, `value`, `unit`). `series` is
-the tax or receipt category, `metric_type` is `"level"`, `unit` is
-`"gbp_bn"`. See
-[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
-for full column docs.
+An `obr_tbl` with the columns described in
+[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
+`unit` is `"gbp_bn"`. Rows with `is_forecast` `TRUE` are OBR forecasts.
 
 ## See also
 
@@ -43,14 +41,12 @@ try({
   receipts <- get_receipts()
   receipts[grepl("income tax", receipts$series, ignore.case = TRUE), ]
 })
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> # obr_tbl: 99 rows x 6 cols
-#> # Source:       OBR Public Finances Databank, October 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-october-2026-efo/
-#> # Retrieved:    2026-12-15 20:00:34 UTC
-#> # File MD5:     22109612e810
+#> # obr_tbl: 99 rows x 7 cols
+#> # Source:       OBR Public Finances Databank, November 2026
+#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
+#> # Retrieved:    2026-12-26 10:15:03 UTC
+#> # File MD5:     810ca33dbad2
 #> # Package:      obr 0.6.3.9000
 #> 
 #>      period period_type                             series metric_type   value
@@ -64,17 +60,17 @@ try({
 #> 470 2006-07 fiscal_year Pay as your earn (PAYE) income tax       level 123.424
 #> 471 2007-08 fiscal_year Pay as your earn (PAYE) income tax       level 131.866
 #> 472 2008-09 fiscal_year Pay as your earn (PAYE) income tax       level 126.418
-#>       unit
-#> 463 gbp_bn
-#> 464 gbp_bn
-#> 465 gbp_bn
-#> 466 gbp_bn
-#> 467 gbp_bn
-#> 468 gbp_bn
-#> 469 gbp_bn
-#> 470 gbp_bn
-#> 471 gbp_bn
-#> 472 gbp_bn
+#>       unit is_forecast
+#> 463 gbp_bn       FALSE
+#> 464 gbp_bn       FALSE
+#> 465 gbp_bn       FALSE
+#> 466 gbp_bn       FALSE
+#> 467 gbp_bn       FALSE
+#> 468 gbp_bn       FALSE
+#> 469 gbp_bn       FALSE
+#> 470 gbp_bn       FALSE
+#> 471 gbp_bn       FALSE
+#> 472 gbp_bn       FALSE
 #> # ... with 89 more rows
 options(op)
 # }

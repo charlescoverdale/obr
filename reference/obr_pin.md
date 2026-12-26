@@ -1,12 +1,16 @@
 # Pin a session-wide OBR EFO vintage
 
-Sets the EFO vintage that
-[`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
+Sets the edition that
+[`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md),
+[`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md),
+[`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md),
+[`get_monthly_profiles()`](https://charlescoverdale.github.io/obr/reference/get_monthly_profiles.md)
 and
-[`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
-will use when called without an explicit `vintage =` argument. The pin
-is stored as the option `obr.efo_vintage` and lasts for the R session
-unless overwritten or removed via
+[`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md)
+use when called without a `vintage`. The databank and the databases have
+one current edition each and are not affected. The pin is stored as the
+option `obr.efo_vintage` and lasts for the R session unless overwritten
+or removed via
 [`obr_unpin()`](https://charlescoverdale.github.io/obr/reference/obr_unpin.md).
 
 ## Usage

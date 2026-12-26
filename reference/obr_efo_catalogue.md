@@ -1,9 +1,11 @@
-# List the EFO detailed-forecast tables this package can fetch
+# List the EFO detailed forecast tables this package can read
 
-Returns a data frame describing every Detailed Forecast Table in the OBR
-Economic and Fiscal Outlook (Aggregates and Economy workbooks) that
+Returns a data frame of the detailed forecast tables in the OBR's
+*Economic and Fiscal Outlook* that
 [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
-knows how to parse.
+can read: 17 from the fiscal (Aggregates) workbook and 22 from the
+Economy workbook. The receipts, expenditure, policy and debt interest
+workbooks are not covered.
 
 ## Usage
 
@@ -17,48 +19,46 @@ A data frame with columns:
 
 - table_id:
 
-  The EFO table identifier (e.g. `"6.5"`, `"1.7"`).
+  The table's identifier, e.g. `"6.5"` or `"1.7"`.
 
 - file:
 
-  Which EFO workbook the table sits in: `"aggregates"` or `"economy"`.
+  The workbook it is in: `"aggregates"` or `"economy"`.
 
 - section:
 
-  Theme tag (e.g. `"GDP"`, `"Labour"`, `"Debt"`).
+  Theme, e.g. `"GDP"`, `"Labour"`, `"Debt"`.
 
 - title:
 
-  Human-readable title taken from the OBR contents page.
+  What the table holds.
 
 - layout:
 
-  Layout family the parser uses: `"quarterly_wide"`,
-  `"quarterly_single"`, `"annual_year_wide"`, `"fiscal_year_wide"`, or
-  `"cross_reference"`.
+  How the sheet is laid out, for the package's own use.
 
-- default_metric_type:
+- default_metric_type,default_unit:
 
-  Default `metric_type` applied to series whose name does not signal
-  otherwise. `NA` lets the heuristic decide per row.
+  What a series gets when the OBR's sheet does not state its unit. `NA`
+  for tables that mix units.
 
-- default_unit:
+- title_pattern:
 
-  Default `unit` for the same.
+  Regular expression that finds the table's title.
 
 ## Details
 
-Use this catalogue to discover which tables are available, what each
-contains, and the default `metric_type` / `unit`
+`table_id` is the OBR's own numbering from March 2025 onwards. Earlier
+editions number some economy tables differently: household disposable
+income is 1.12 here and 1.13 in October 2024.
 [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
-will attach. Pass any `table_id` to
-[`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md).
+finds a table by its title, so `table_id` means the same table in every
+edition, and says so when that edition gives it another number.
 
-Coverage: 17 fiscal aggregates tables (Section 6) plus 22 macro economy
-tables (Section 1). Two sheets (6.11 and 6.15) hold only a pointer to a
-table in the EFO report, so
+Tables 6.11 and 6.15 have numbers only in the March 2024 edition. Since
+then their sheets only refer to a table in the EFO report, and
 [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
-returns `NULL` with a warning rather than data for them.
+returns `NULL` with a warning.
 
 ## See also
 
@@ -78,21 +78,28 @@ head(obr_efo_catalogue())
 #> 2      1.2 economy     GDP       GDP expenditure components (current prices)
 #> 3      1.3 economy     GDP                             GDP income components
 #> 4      1.4 economy     GDP             Nominal GDP (non-seasonally adjusted)
-#> 5      1.5 economy     GDP                              Per capita (age 16+)
+#> 5      1.5 economy     GDP                                        Per person
 #> 6      1.6 economy  Labour                                     Labour market
 #>             layout default_metric_type default_unit
 #> 1   quarterly_wide               level       gbp_bn
 #> 2   quarterly_wide               level       gbp_bn
 #> 3   quarterly_wide               level       gbp_bn
 #> 4 quarterly_single               level       gbp_bn
-#> 5   quarterly_wide               level         <NA>
+#> 5   quarterly_wide                <NA>         <NA>
 #> 6   quarterly_wide                <NA>         <NA>
+#>                          title_pattern
+#> 1  GDP expenditure components .*volume
+#> 2 GDP expenditure components .*current
+#> 3                GDP income components
+#> 4              ^1\\.[0-9]+ Nominal GDP
+#> 5                 Per (capita|person)$
+#> 6                       Labour market$
 
 # All tables in the Debt section
-cat <- obr_efo_catalogue()
-cat[cat$section == "Debt", c("table_id", "title")]
+tables <- obr_efo_catalogue()
+tables[tables$section == "Debt", c("table_id", "title")]
 #>    table_id                                                          title
-#> 33     6.11                    Public sector net debt year-on-year changes
+#> 33     6.11                                 Public sector net debt changes
 #> 34     6.12                                          Total gross financing
 #> 35     6.13                          Composition of public sector net debt
 #> 36     6.14                         Composition of public sector net worth

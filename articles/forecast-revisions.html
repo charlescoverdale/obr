@@ -67,125 +67,162 @@
 
     
     
-<p>Every EFO revises the previous forecast. The OBR’s <em>Forecast
-Evaluation Report</em> and IFS Green Budget routinely decompose those
-revisions into three components:</p>
+<!-- The .Rmd file is made from the .Rmd.orig file by precompute.R. Edit that one. -->
+<p>Each new OBR forecast changes the borrowing forecast that came before
+it. The OBR’s Forecast Revisions Database splits every change since
+November 2010 into three components:</p>
 <ul>
 <li>
-<strong>Policy</strong> - measures announced at the fiscal event
-itself.</li>
+<strong>Policy</strong>: what the government announced, including
+its effect on the economy.</li>
 <li>
-<strong>Classifications and one-offs</strong> - reclassifications by
-ONS, valuation adjustments, court rulings.</li>
+<strong>Classifications and one-offs</strong>: changes in how things
+are counted.</li>
 <li>
-<strong>Underlying</strong> - everything else, mostly changes to the
-macroeconomic determinants (real GDP, inflation, employment).</li>
+<strong>Underlying</strong>: everything else, such as a different
+view of the economy, or new data on tax receipts.</li>
 </ul>
-<p>The OBR publishes this decomposition as the <strong>Forecast
-Revisions Database (FRD)</strong>. <code>obr</code> exposes it through
-<code><a href="../reference/get_forecast_revisions.html">get_forecast_revisions()</a></code>. This vignette walks through how
-to read it and how it pairs with the wide forecast panel for
-forecast-evaluation work.</p>
-<p>The chunks that download data are shown as code only.</p>
 <div class="section level2">
-<h2 id="the-decomposition">The decomposition<a class="anchor" aria-label="anchor" href="#the-decomposition"></a>
+<h2 id="the-latest-revision">The latest revision<a class="anchor" aria-label="anchor" href="#the-latest-revision"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/obr/">obr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">rev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_forecast_revisions.html">get_forecast_revisions</a></span><span class="op">(</span>unit <span class="op">=</span> <span class="st">"gbp_bn"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">rev</span><span class="op">$</span><span class="va">component</span><span class="op">)</span></span>
-<span><span class="co"># "Total"</span></span>
-<span><span class="co"># "Policy"</span></span>
-<span><span class="co"># "of which: receipts"</span></span>
-<span><span class="co"># "of which: spending"</span></span>
-<span><span class="co"># "Classifications and one-offs"</span></span>
-<span><span class="co"># "Underlying"</span></span>
-<span><span class="co"># "of which: receipts"</span></span>
-<span><span class="co"># "of which: debt interest"</span></span>
-<span><span class="co"># "of which: non-interest spending"</span></span></code></pre></div>
-<p><code>Total</code> for a given (<code>forecast_date</code>,
-<code>fiscal_year</code>) cell equals the sum of <code>Policy</code> +
-<code>Classifications and one-offs</code> + <code>Underlying</code> (up
-to rounding). The <code>of which:</code> rows further decompose Policy
-and Underlying.</p>
+<span><span class="va">revisions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_forecast_revisions.html">get_forecast_revisions</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="va">revisions</span><span class="op">$</span><span class="va">forecast_date</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">revisions</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">latest</span></span>
+<span><span class="co">#&gt; [1] "October 2026"</span></span>
+<span></span>
+<span><span class="va">main</span> <span class="op">&lt;-</span> <span class="va">revisions</span><span class="op">[</span><span class="va">revisions</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">==</span> <span class="va">latest</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">revisions</span><span class="op">$</span><span class="va">parent</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">main</span><span class="op">[</span><span class="va">main</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2029-30"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"component"</span>, <span class="st">"fiscal_year"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 3 rows x 3 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Forecast Revisions Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/forecast-revisions-database-october-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     402ca3f0af75</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         Change in net borrowing from the forecast before, GBP billion. Positive is more borrowing.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;       component fiscal_year     value</span></span>
+<span><span class="co">#&gt; 1626      Total     2029-30 10.377018</span></span>
+<span><span class="co">#&gt; 1631     Policy     2029-30 -2.636971</span></span>
+<span><span class="co">#&gt; 1649 Underlying     2029-30 13.013988</span></span></code></pre></div>
+<p>Positive means more borrowing. The database runs in date order, so
+the last row belongs to the newest forecast. <code>forecast_date</code>
+is text, so <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code> would give the last one in the
+alphabet.</p>
+<p><code>"Total"</code> is the sum of the other components. A component
+is missing when the OBR gives no figure for it, and here there were no
+classification changes.</p>
 </div>
 <div class="section level2">
-<h2 id="top-level-revisions-only">Top-level revisions only<a class="anchor" aria-label="anchor" href="#top-level-revisions-only"></a>
+<h2 id="the-parts-of-each-component">The parts of each component<a class="anchor" aria-label="anchor" href="#the-parts-of-each-component"></a>
 </h2>
-<p>For the standard “what changed?” chart, filter to top-level
-components.</p>
+<p>Policy and underlying changes are split again. <code>parent</code>
+says which of the two a part belongs to: both have one called
+<code>"of which: receipts"</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">top</span> <span class="op">&lt;-</span> <span class="va">rev</span><span class="op">[</span><span class="va">rev</span><span class="op">$</span><span class="va">component</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Total"</span>, <span class="st">"Policy"</span>,</span>
-<span>  <span class="st">"Classifications and one-offs"</span>, <span class="st">"Underlying"</span></span>
-<span><span class="op">)</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="co"># Most recent vintage's revision for each fiscal year</span></span>
-<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">top</span><span class="op">$</span><span class="va">forecast_date</span><span class="op">)</span></span>
-<span><span class="va">top</span><span class="op">[</span><span class="va">top</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">==</span> <span class="va">latest</span>, <span class="op">]</span></span></code></pre></div>
-<p>Plot this with <code>ggplot2</code>’s
-<code>geom_col(position = "stack")</code> and you reproduce the OBR’s
-“drivers of revision” chart.</p>
+<code class="sourceCode R"><span><span class="va">parts</span> <span class="op">&lt;-</span> <span class="va">revisions</span><span class="op">[</span><span class="va">revisions</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">==</span> <span class="va">latest</span> <span class="op">&amp;</span> <span class="va">revisions</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2029-30"</span> <span class="op">&amp;</span></span>
+<span>                   <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">revisions</span><span class="op">$</span><span class="va">parent</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">parts</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"parent"</span>, <span class="st">"component"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 5 rows x 3 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Forecast Revisions Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/forecast-revisions-database-october-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     402ca3f0af75</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         Change in net borrowing from the forecast before, GBP billion. Positive is more borrowing.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;          parent                       component      value</span></span>
+<span><span class="co">#&gt; 1637     Policy              of which: receipts  -4.336265</span></span>
+<span><span class="co">#&gt; 1643     Policy              of which: spending   1.699295</span></span>
+<span><span class="co">#&gt; 1654 Underlying              of which: receipts -16.903861</span></span>
+<span><span class="co">#&gt; 1659 Underlying         of which: debt interest  11.988234</span></span>
+<span><span class="co">#&gt; 1664 Underlying of which: non-interest spending  17.929615</span></span></code></pre></div>
+<p>Never add up the whole <code>value</code> column. It counts each
+change three times: in the parts, in the component and in the total.</p>
 </div>
 <div class="section level2">
-<h2 id="per-cent-of-gdp">Per cent of GDP<a class="anchor" aria-label="anchor" href="#per-cent-of-gdp"></a>
+<h2 id="a-year-followed-through-every-forecast">A year followed through every forecast<a class="anchor" aria-label="anchor" href="#a-year-followed-through-every-forecast"></a>
 </h2>
-<p>Pass <code>unit = "pct_gdp"</code> for the same decomposition
-expressed as a share of GDP. This is the right scaling for comparing
-revisions across fiscal events with materially different nominal-GDP
-levels.</p>
+<p>How did the forecast for borrowing in 2024-25 change?
+<code><a href="../reference/obr_forecast_panel.html">obr_forecast_panel()</a></code> has one row for each forecast and one
+column for each year.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rev_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_forecast_revisions.html">get_forecast_revisions</a></span><span class="op">(</span>unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="pairing-with-the-forecast-panel">Pairing with the forecast panel<a class="anchor" aria-label="anchor" href="#pairing-with-the-forecast-panel"></a>
-</h2>
-<p>For forecast-evaluation work it helps to see the levels alongside the
-revisions. <code><a href="../reference/obr_forecast_panel.html">obr_forecast_panel()</a></code> pivots the Historical
-Forecasts Database from long to wide: rows are forecast vintages
-(chronologically ordered), columns are fiscal years.</p>
+<code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_forecast_panel.html">obr_forecast_panel</a></span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span>
+<span><span class="va">path</span> <span class="op">&lt;-</span> <span class="va">panel</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">panel</span><span class="op">[[</span><span class="st">"2024-25"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"2024-25"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">path</span></span>
+<span><span class="co">#&gt; # obr_tbl: 13 rows x 2 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Historical Official Forecasts Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/historical-official-forecasts-database-october-2026/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:40:33 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     0b76f81d7985</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         Forecasts of PSNB, one row per forecast and one column per year.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     forecast_date   2024-25</span></span>
+<span><span class="co">#&gt; 93     March 2020  57.92369</span></span>
+<span><span class="co">#&gt; 94  November 2020  99.57407</span></span>
+<span><span class="co">#&gt; 95     March 2021  74.43927</span></span>
+<span><span class="co">#&gt; 96   October 2021  46.32206</span></span>
+<span><span class="co">#&gt; 97     March 2022  36.52329</span></span>
+<span><span class="co">#&gt; 98  November 2022  84.32658</span></span>
+<span><span class="co">#&gt; 99     March 2023  85.39792</span></span>
+<span><span class="co">#&gt; 100 November 2023  84.57033</span></span>
+<span><span class="co">#&gt; 101    March 2024  87.22658</span></span>
+<span><span class="co">#&gt; 102  October 2024 127.49186</span></span>
+<span><span class="co">#&gt; # ... with 3 more rows</span></span></code></pre></div>
+<p>The forecast rose from GBP 57.9bn in March 2020 to GBP 152.7bn in
+March 2026, an increase of GBP 94.8bn. The revisions say why:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_forecast_panel.html">obr_forecast_panel</a></span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span>
-<span><span class="co"># Every PSNB forecast for 2027-28</span></span>
-<span><span class="va">panel</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"2027-28"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<p>Each row of the panel is one EFO; each column is a fiscal year.
-Reading down a column gives you the time-series of forecasts the OBR
-made for the same target year - exactly the input to a Diebold-Mariano
-test or a forecast-error decomposition.</p>
-</div>
-<div class="section level2">
-<h2 id="worked-example-psnb-2024-25-across-the-full-vintage-history">Worked example: PSNB 2024-25 across the full vintage history<a class="anchor" aria-label="anchor" href="#worked-example-psnb-2024-25-across-the-full-vintage-history"></a>
-</h2>
+<code class="sourceCode R"><span><span class="va">year</span> <span class="op">&lt;-</span> <span class="va">revisions</span><span class="op">[</span><span class="va">revisions</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2024-25"</span> <span class="op">&amp;</span> <span class="va">revisions</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">!=</span> <span class="st">"March 2020"</span>, <span class="op">]</span></span>
+<span><span class="va">why</span> <span class="op">&lt;-</span> <span class="va">year</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">year</span><span class="op">$</span><span class="va">parent</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">why</span><span class="op">$</span><span class="va">value</span>, <span class="va">why</span><span class="op">$</span><span class="va">component</span>, <span class="va">sum</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Classifications and one-offs                       Policy                        Total </span></span>
+<span><span class="co">#&gt;                          0.0                         32.7                         94.8 </span></span>
+<span><span class="co">#&gt;                   Underlying </span></span>
+<span><span class="co">#&gt;                         46.7</span></span></code></pre></div>
+<p>March 2020 is left out because it was the first forecast for that
+year, so its policy figure is not a change from an earlier number.
+Policy added GBP 32.7bn and underlying changes GBP 46.7bn. The rest of
+the total came after the year had ended, when the OBR gives no
+split.</p>
+<p>Within the underlying changes, receipts came in better than first
+expected. Higher debt interest and other spending more than offset
+that:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_forecast_panel.html">obr_forecast_panel</a></span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Forecast value for FY 2024-25 across every vintage</span></span>
-<span><span class="va">psnb_2425</span> <span class="op">&lt;-</span> <span class="va">panel</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"2024-25"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">psnb_2425</span> <span class="op">&lt;-</span> <span class="va">psnb_2425</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">psnb_2425</span><span class="op">[[</span><span class="st">"2024-25"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">psnb_2425</span></span></code></pre></div>
-<p>For each vintage that forecast 2024-25 (March 2022 onward, when
-2024-25 entered the five-year horizon), you get one row. The first
-vintage forecast PSNB at around GBP 37bn; by November 2025, the last
-forecast before the outturn arrives, the projection had reached around
-GBP 150bn. The FRD attributes most of that drift to the underlying
-component (weaker tax base) with a smaller contribution from policy.</p>
+<code class="sourceCode R"><span><span class="va">under</span> <span class="op">&lt;-</span> <span class="va">year</span><span class="op">[</span><span class="va">year</span><span class="op">$</span><span class="va">parent</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Underlying"</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">under</span><span class="op">$</span><span class="va">value</span>, <span class="va">under</span><span class="op">$</span><span class="va">component</span>, <span class="va">sum</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         of which: debt interest of which: non-interest spending              of which: receipts </span></span>
+<span><span class="co">#&gt;                            52.1                            72.1                           -77.4</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="provenance-for-cited-results">Provenance for cited results<a class="anchor" aria-label="anchor" href="#provenance-for-cited-results"></a>
+<h2 id="forecast-errors">Forecast errors<a class="anchor" aria-label="anchor" href="#forecast-errors"></a>
 </h2>
-<p>For a paper or report, cite the vintage and MD5 of the underlying
-file so readers can reproduce.</p>
+<p><code><a href="../reference/obr_actual_vs_forecast.html">obr_actual_vs_forecast()</a></code> sets every forecast against the
+outturn. <code>horizon</code> is how many years ahead the forecast
+looked.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="va">rev</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"OBR Forecast Revisions Database, vintage %s. File MD5: %s. Retrieved %s."</span>,</span>
-<span>        <span class="va">prov</span><span class="op">$</span><span class="va">vintage</span>,</span>
-<span>        <span class="va">prov</span><span class="op">$</span><span class="va">file_md5</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">prov</span><span class="op">$</span><span class="va">retrieved</span>, <span class="st">"%Y-%m-%d"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Two researchers running the same code six months apart on the same
-vintage will see different <code>retrieved</code> timestamps but
-identical <code>file_md5</code> values - which is the audit-trail
-property OBR analysts care about.</p>
+<code class="sourceCode R"><span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_actual_vs_forecast.html">obr_actual_vs_forecast</a></span><span class="op">(</span><span class="st">"PSNB_pct"</span><span class="op">)</span></span>
+<span><span class="va">obr</span> <span class="op">&lt;-</span> <span class="va">errors</span><span class="op">[</span><span class="va">errors</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="../reference/obr_efo_vintages.html">obr_efo_vintages</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">vintage</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">obr</span><span class="op">$</span><span class="va">error</span>, <span class="va">obr</span><span class="op">$</span><span class="va">horizon</span><span class="op">)</span>,</span>
+<span>       <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>, forecasts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              0    1    2    3    4    5</span></span>
+<span><span class="co">#&gt; mean       0.3 -0.4 -1.8 -2.5 -3.3 -4.3</span></span>
+<span><span class="co">#&gt; forecasts 33.0 31.0 29.0 27.0 25.0 23.0</span></span></code></pre></div>
+<p>The error is the forecast less the outturn, here in per cent of GDP,
+so a negative mean says the OBR expected less borrowing than there was.
+The means at longer horizons include the pandemic year, 2020-21, which
+no forecast before it could have foreseen. Errors at long horizons also
+overlap, so they are not independent observations.</p>
+</div>
+<div class="section level2">
+<h2 id="citing-the-source">Citing the source<a class="anchor" aria-label="anchor" href="#citing-the-source"></a>
+</h2>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">from</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="va">revisions</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"OBR Forecast Revisions Database, %s (file MD5 %s)"</span>, <span class="va">from</span><span class="op">$</span><span class="va">vintage</span>, <span class="va">from</span><span class="op">$</span><span class="va">file_md5</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "OBR Forecast Revisions Database, October 2026 (file MD5 402ca3f0af755843cf2d5081e8b1abc4)"</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

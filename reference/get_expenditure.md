@@ -1,8 +1,8 @@
 # Get Total Managed Expenditure
 
-Downloads (and caches) the OBR Public Finances Databank and returns
-annual Total Managed Expenditure (TME) in £ billion. TME is the broadest
-measure of UK government spending.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+annual total managed expenditure (TME), the broadest measure of UK
+government spending, in GBP billion, outturn and forecast.
 
 ## Usage
 
@@ -14,15 +14,15 @@ get_expenditure(refresh = FALSE)
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-An `obr_tbl` with the standard v0.4.0 schema. `series` is `"TME"`,
-`metric_type` is `"level"`, `unit` is `"gbp_bn"`. See
-[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
-for column definitions.
+An `obr_tbl` with the columns described in
+[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
+`series` is `"TME"` and `unit` is `"gbp_bn"`. Rows with `is_forecast`
+`TRUE` are OBR forecasts.
 
 ## See also
 
@@ -39,26 +39,25 @@ Other public finances:
 op <- options(obr.cache_dir = tempdir())
 try({
   tme <- get_expenditure()
-  tail(tme)
+  # Outturn only
+  tail(tme[!tme$is_forecast, ])
 })
-#> ℹ Downloading
-#>   public_finances_databank__public-finances-databank-october-2026-efo.xlsx from
-#>   OBR...
+#> ℹ Downloading the Public Finances Databank from the OBR...
 #> ✔ Saved to cache.
-#> # obr_tbl: 6 rows x 6 cols
-#> # Source:       OBR Public Finances Databank, October 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-october-2026-efo/
-#> # Retrieved:    2026-12-15 20:00:34 UTC
-#> # File MD5:     22109612e810
+#> # obr_tbl: 6 rows x 7 cols
+#> # Source:       OBR Public Finances Databank, November 2026
+#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
+#> # Retrieved:    2026-12-26 10:15:03 UTC
+#> # File MD5:     810ca33dbad2
 #> # Package:      obr 0.6.3.9000
 #> 
-#>     period period_type series metric_type    value   unit
-#> 81 2026-27 fiscal_year    TME       level 1449.167 gbp_bn
-#> 82 2027-28 fiscal_year    TME       level 1504.005 gbp_bn
-#> 83 2028-29 fiscal_year    TME       level 1548.522 gbp_bn
-#> 84 2029-30 fiscal_year    TME       level 1586.965 gbp_bn
-#> 85 2030-31 fiscal_year    TME       level 1638.393 gbp_bn
-#> 86 2031-32 fiscal_year    TME       level 1697.659 gbp_bn
+#>     period period_type series metric_type    value   unit is_forecast
+#> 75 2020-21 fiscal_year    TME       level 1103.793 gbp_bn       FALSE
+#> 76 2021-22 fiscal_year    TME       level 1038.195 gbp_bn       FALSE
+#> 77 2022-23 fiscal_year    TME       level 1158.392 gbp_bn       FALSE
+#> 78 2023-24 fiscal_year    TME       level 1231.793 gbp_bn       FALSE
+#> 79 2024-25 fiscal_year    TME       level 1290.348 gbp_bn       FALSE
+#> 80 2025-26 fiscal_year    TME       level 1365.598 gbp_bn       FALSE
 options(op)
 # }
 ```

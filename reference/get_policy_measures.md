@@ -1,10 +1,8 @@
 # Get OBR policy measures by fiscal event
 
-Downloads (and caches) the OBR Policy Measures Database, a single
-workbook that lists every tax or spending measure scored at a UK fiscal
-event, with the Exchequer effect in GBP million for each year of the
-forecast horizon. Tax measures cover 1970 to date; spending measures
-cover 2010 to date.
+Downloads (and caches) the OBR's Policy Measures Database: the cost or
+saving of every tax measure since Budget 1970 and every spending measure
+since the June 2010 Budget, in GBP million for each year.
 
 ## Usage
 
@@ -26,14 +24,14 @@ get_policy_measures(
 
 - search:
 
-  Optional character. A regular expression used to filter `measure` and
-  `head` (case-insensitive). For example, `search = "alcohol"` keeps any
+  Optional character. A regular expression to look for in `measure` and
+  `head`, ignoring case. For example, `search = "alcohol"` keeps any
   measure whose description or head mentions alcohol.
 
 - since:
 
-  Optional fiscal-year cut-off (e.g. `"2020-21"`). Rows whose
-  `fiscal_year` is earlier are dropped.
+  Optional fiscal year, e.g. `"2020-21"`. Drops the costs in earlier
+  years. It does not drop earlier measures: use `event` for that.
 
 - refresh:
 
@@ -44,32 +42,46 @@ get_policy_measures(
 
 An `obr_tbl` with columns:
 
+- type:
+
+  `"tax"` or `"spending"` (character).
+
 - event:
 
-  Fiscal event that scored the measure, e.g. `"Budget 2024"` (character)
+  The fiscal event, as the OBR names it, e.g. `"Autumn Budget 2024"`. A
+  second Budget in a year is `"Budget 2015 #2"` (character).
 
 - measure:
 
-  Plain-English description of the measure (character)
+  Description of the measure (character).
 
 - head:
 
-  Tax head (for tax measures) or spending head (character)
+  The tax or kind of spending affected (character).
 
 - fiscal_year:
 
-  Fiscal year being scored, e.g. `"2024-25"` (character)
+  Fiscal year, e.g. `"2024-25"` (character).
 
 - value_mn:
 
-  Exchequer effect in GBP million. For tax measures, a positive value
-  raises revenue; for spending measures, a positive value increases
-  spending (numeric)
+  Effect on the public finances in GBP million (numeric). For tax and
+  spending alike, positive is a gain to the Exchequer and reduces
+  borrowing: a tax rise or a spending cut. Negative is a tax cut or
+  higher spending.
 
 ## Details
 
-This is the only programmatic access to the PMD: the OBR otherwise
-distributes it as a single Excel file.
+A measure that affects several taxes or kinds of spending has a row for
+each, and a few have more than one row for the same head, so sum over a
+measure's rows to get its total. Only direct effects are counted;
+[`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.md)
+includes the indirect effects too.
+
+The Treasury costed a measure for the two to five years after it was
+announced. The OBR carries each costing on to the end of its latest
+forecast in line with nominal GDP. For an old measure, most values are
+therefore extrapolations, and the OBR warns that they are uncertain.
 
 ## See also
 
@@ -81,36 +93,24 @@ Other policy measures:
 ``` r
 # \donttest{
 op <- options(obr.cache_dir = tempdir())
+try({
+  measures <- get_policy_measures(since = "2024-25")
+  head(measures[measures$event == "Autumn Budget 2024" &
+                  measures$fiscal_year == "2025-26", ])
 
-# The OBR CDN occasionally rate-limits or returns 403 to repeated
-# requests. tryCatch so the example degrades gracefully if that happens
-# during the CRAN check.
-oct24 <- tryCatch(get_policy_measures(),
-                  error = function(e) NULL)
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> ℹ Downloading policy_measures_database__policy-measures-database.xlsx from
-#>   OBR...
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+  # Alcohol duty measures and their effect since 2010-11
+  get_policy_measures(type = "tax", search = "alcohol", since = "2010-11")
+})
+#> ℹ Downloading the Policy Measures Database from the OBR...
 #> ✔ Saved to cache.
-if (!is.null(oct24)) {
-  head(oct24[grepl("2024", oct24$event) &
-             oct24$fiscal_year == "2025-26", ])
-
-  # All alcohol-duty measures since 2010
-  tryCatch(
-    get_policy_measures(type = "tax", search = "alcohol",
-                        since = "2010-11"),
-    error = function(e) NULL
-  )
-}
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> # obr_tbl: 1228 rows x 6 cols
 #> # Source:       OBR Policy Measures Database, October 2026
 #> # URL:          https://obr.uk/download/policy-measures-database/
-#> # Retrieved:    2026-12-15 20:00:46 UTC
+#> # Retrieved:    2026-12-26 10:15:05 UTC
 #> # File MD5:     5b49628a95d7
 #> # Package:      obr 0.6.3.9000
+#> # Note:         GBP million. Positive reduces borrowing, for tax and spending alike.
 #> 
 #>    type       event                           measure         head fiscal_year
 #> 1   tax Budget 1974 Alterations in rates of beer duty Alcohol duty     2010-11
@@ -135,7 +135,6 @@ if (!is.null(oct24)) {
 #> 9  1919.9157
 #> 10  334.1152
 #> # ... with 1218 more rows
-
 options(op)
 # }
 ```

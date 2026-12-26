@@ -18,19 +18,21 @@ Invisibly returns `NULL`.
 Files are cached in `tools::R_user_dir("obr", "cache")`, or the
 directory set with `options(obr.cache_dir = )`. Each edition of a
 publication is cached separately, and a cached file is used for 7 days
-before it is downloaded again; set `options(obr.cache_ttl = )` to a
-number of hours to change this. If a re-download fails, the expired copy
-is used with a warning.
+before it is downloaded again, because the OBR sometimes corrects an
+edition after publishing it; set `options(obr.cache_ttl = )` to a number
+of hours to change this. If the OBR's website cannot be reached, the
+newest copy you have is used, with a warning that names its edition.
+
+In a folder set with `options(obr.cache_dir = )`, only files that obr
+downloaded are deleted. Anything else there is left alone.
 
 ## Examples
 
 ``` r
 # \donttest{
-op <- options(obr.cache_dir = tempdir())
+op <- options(obr.cache_dir = file.path(tempdir(), "obr"))
 clear_cache()
-#> Warning: cannot remove file '/tmp/RtmpOflu39/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
-#> Warning: cannot remove file '/tmp/RtmpOflu39/downlit', reason 'Directory not empty'
-#> Removed 4 cached files.
+#> Removed 0 cached files.
 options(op)
 # }
 ```

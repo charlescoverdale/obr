@@ -1,8 +1,9 @@
 # Get all Public Finances Databank aggregates
 
-Downloads (and caches) the OBR Public Finances Databank and returns all
-aggregate fiscal series in tidy long format. Covers outturn from 1946-47
-and OBR projections through the current forecast horizon.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+every fiscal aggregate on its GBP billion sheet in tidy long format:
+receipts, spending, deficit and debt measures, nominal GDP, the output
+gap and the GDP deflator. The longest series start in 1946-47.
 
 ## Usage
 
@@ -14,14 +15,14 @@ get_public_finances(refresh = FALSE)
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-An `obr_tbl` (a `data.frame` with attached provenance) with the standard
-v0.4.0 schema (columns: `period`, `period_type`, `series`,
-`metric_type`, `value`, `unit`):
+An `obr_tbl` (a `data.frame` with provenance, see
+[`obr_provenance()`](https://charlescoverdale.github.io/obr/reference/obr_provenance.md))
+with columns:
 
 - period:
 
@@ -29,34 +30,36 @@ v0.4.0 schema (columns: `period`, `period_type`, `series`,
 
 - period_type:
 
-  Always `"fiscal_year"` for this function
+  `"fiscal_year"`
 
 - series:
 
-  Series name (character)
+  Series name as published
 
 - metric_type:
 
-  Usually `"level"`; ratio or index series get a more specific value
-  derived from the series name
+  `"level"`, except `"pct"` for the output gap and `"index"` for the GDP
+  deflator
 
 - value:
 
-  Numeric value in units described by `unit`
+  The value (numeric)
 
 - unit:
 
-  Usually `"gbp_bn"`; ratios and indices override
+  `"gbp_bn"`, except `"pct"` for the output gap (per cent of GDP) and
+  `"index"` for the GDP deflator
 
-Use
-[`obr_provenance()`](https://charlescoverdale.github.io/obr/reference/obr_provenance.md)
-to extract source URL, vintage, and retrieval time.
+- is_forecast:
+
+  `TRUE` for the years the OBR forecasts, `FALSE` for outturn
 
 ## Details
 
-Series include: Public sector net borrowing, Public sector net debt,
-Total managed expenditure, Public sector current receipts, Nominal GDP,
-GDP deflator, and more.
+The databank joins outturn from the Office for National Statistics to
+the forecast in the latest *Economic and Fiscal Outlook*. `is_forecast`
+marks the forecast years, using the OBR's note on the sheet. Leave them
+out for a history: `x[!x$is_forecast, ]`.
 
 ## See also
 
@@ -76,23 +79,21 @@ try({
   unique(pf$series)
   obr_provenance(pf)
 })
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> $publication
 #> [1] "PFD"
 #> 
 #> $vintage
-#> [1] "October 2026"
+#> [1] "November 2026"
 #> 
 #> $source_url
-#> [1] "https://obr.uk/download/public-finances-databank-october-2026-efo/"
+#> [1] "https://obr.uk/download/public-finances-databank-november-2026/"
 #> 
 #> $retrieved
-#> [1] "2026-12-15 20:00:34 UTC"
+#> [1] "2026-12-26 10:15:03 UTC"
 #> 
 #> $file_md5
-#> [1] "22109612e8102833e81f7a474792f3f4"
+#> [1] "810ca33dbad2161724489fb8022429f4"
 #> 
 #> $package_version
 #> [1] "0.6.3.9000"

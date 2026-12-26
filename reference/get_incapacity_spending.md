@@ -1,9 +1,7 @@
 # Get incapacity benefits spending by type
 
-Downloads (and caches) the OBR Welfare Trends Report charts and tables
-workbook and returns annual spending on each incapacity benefit as a
-share of GDP, from 1978-79 to 2028-29, from the October 2024 Welfare
-Trends Report (the OBR's most recent report on incapacity benefits).
+Annual spending on each incapacity benefit as a share of GDP, from Chart
+1.1 of the OBR's October 2024 Welfare Trends Report.
 
 ## Usage
 
@@ -20,17 +18,19 @@ get_incapacity_spending(refresh = FALSE)
 
 ## Value
 
-An `obr_tbl` with the standard v0.4.0 schema. `series` is the benefit
-name, values are spending as a percentage of GDP, `metric_type` is
-`"pct"`, `unit` is `"pct"`. See
-[`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
-for full column docs.
+An `obr_tbl` with columns `period`, `period_type`, `series` (the
+benefit), `metric_type`, `value` and `unit`. Values are per cent of GDP
+(`metric_type` and `unit` are `"pct"`).
 
 ## Details
 
-Series include: Invalidity Benefit, Incapacity Benefit, Employment and
-Support Allowance (ESA), Sickness Benefit, and Severe Disablement
-Allowance.
+The data run from 1978-79 to 2028-29, so the last years are forecasts,
+made in 2024. The seven benefits are sickness benefit, invalidity
+benefit, severe disablement allowance, incapacity benefit, income
+support for incapacity, employment and support allowance, and the health
+part of universal credit. An eighth series,
+`"Incapacity benefits (total)"`, is their sum, so leave it out before
+adding up.
 
 ## See also
 

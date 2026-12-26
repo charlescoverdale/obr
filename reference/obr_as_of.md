@@ -14,7 +14,7 @@ obr_as_of(date, publication = "EFO")
 
 - date:
 
-  A Date, or anything coercible to one (e.g. `"2024-11-15"`).
+  A single Date, or text in the form `"2024-11-15"`.
 
 - publication:
 
@@ -24,6 +24,12 @@ obr_as_of(date, publication = "EFO")
 
 A length-one character vector containing the vintage label, e.g.
 `"October 2024"`.
+
+## Details
+
+The dates are part of the package, so it cannot know an EFO published
+after its own release. If `date` is more than 90 days after the newest
+one it knows, a warning says so.
 
 ## See also
 

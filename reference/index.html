@@ -41,7 +41,7 @@
     <div class="section level2">
       <h2 id="public-finances-databank">Public Finances Databank<a class="anchor" aria-label="anchor" href="#public-finances-databank"></a></h2>
 
-      <div class="section-desc"><p>Outturn data on borrowing, debt, receipts, and expenditure since 1946.</p></div>
+      <div class="section-desc"><p>Borrowing, debt, receipts and spending since 1946, with the latest forecast.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -85,7 +85,7 @@
       </dl></div><div class="section level2">
       <h2 id="historical-official-forecasts">Historical Official Forecasts<a class="anchor" aria-label="anchor" href="#historical-official-forecasts"></a></h2>
 
-      <div class="section-desc"><p>Every OBR forecast since 2010 for key fiscal and economic variables.</p></div>
+      <div class="section-desc"><p>Successive forecasts of ten main series, how they were revised, and how they turned out.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -104,7 +104,7 @@
           <code><a href="get_forecasts.html">get_forecasts()</a></code>
 
         </dt>
-        <dd>Get OBR forecast history for a fiscal series</dd>
+        <dd>Get every official forecast of a series</dd>
 
         <dt>
 
@@ -125,7 +125,7 @@
           <code><a href="obr_actual_vs_forecast.html">obr_actual_vs_forecast()</a></code>
 
         </dt>
-        <dd>Pair OBR forecasts with PFD outturn</dd>
+        <dd>Compare OBR forecasts with outturn</dd>
 
         <dt>
 
@@ -136,7 +136,7 @@
       </dl></div><div class="section level2">
       <h2 id="economic-and-fiscal-outlook">Economic and Fiscal Outlook<a class="anchor" aria-label="anchor" href="#economic-and-fiscal-outlook"></a></h2>
 
-      <div class="section-desc"><p>Five-year projections from the latest Budget. The generic <code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> plus catalogue exposes 35+ detailed-forecast tables; the headline wrappers below remain as convenience entry points.</p></div>
+      <div class="section-desc"><p>The five-year forecast. <code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> reads any table in the catalogue; the other functions are shortcuts to the main ones.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -148,14 +148,14 @@
           <code><a href="get_efo_table.html">get_efo_table()</a></code>
 
         </dt>
-        <dd>Get any EFO detailed-forecast table by id</dd>
+        <dd>Get an EFO detailed forecast table</dd>
 
         <dt>
 
           <code><a href="obr_efo_catalogue.html">obr_efo_catalogue()</a></code>
 
         </dt>
-        <dd>List the EFO detailed-forecast tables this package can fetch</dd>
+        <dd>List the EFO detailed forecast tables this package can read</dd>
 
         <dt>
 
@@ -187,7 +187,7 @@
       </dl></div><div class="section level2">
       <h2 id="welfare-trends-report">Welfare Trends Report<a class="anchor" aria-label="anchor" href="#welfare-trends-report"></a></h2>
 
-      <div class="section-desc"><p>Incapacity benefit spending and caseloads.</p></div>
+      <div class="section-desc"><p>Incapacity benefit spending and caseloads, from the October 2024 report.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -217,7 +217,7 @@
       </dl></div><div class="section level2">
       <h2 id="policy-measures-database">Policy Measures Database<a class="anchor" aria-label="anchor" href="#policy-measures-database"></a></h2>
 
-      <div class="section-desc"><p>Every UK fiscal-event-scored tax measure since 1970 and spending measure since 2010.</p></div>
+      <div class="section-desc"><p>The effect of each tax measure since 1970 and each spending measure since June 2010.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -240,7 +240,7 @@
       </dl></div><div class="section level2">
       <h2 id="fiscal-rules">Fiscal rules<a class="anchor" aria-label="anchor" href="#fiscal-rules"></a></h2>
 
-      <div class="section-desc"><p>Charter for Budget Responsibility rule definitions and the stability-rule margin derived from the latest EFO.</p></div>
+      <div class="section-desc"><p>The rules in the Charter for Budget Responsibility, and the margin against the stability rule in any EFO.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -275,7 +275,7 @@
           <code><a href="obr_efo_vintages.html">obr_efo_vintages()</a></code>
 
         </dt>
-        <dd>List known OBR Economic and Fiscal Outlook vintages</dd>
+        <dd>List OBR Economic and Fiscal Outlooks</dd>
 
         <dt>
 
@@ -341,6 +341,13 @@
 
         </dt>
         <dd>Subset an obr_tbl, preserving provenance</dd>
+
+        <dt>
+
+          <code><a href="rbind.obr_tbl.html">rbind(<i>&lt;obr_tbl&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Bind the rows of several obr_tbls</dd>
 
         <dt>
 

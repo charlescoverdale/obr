@@ -1,9 +1,9 @@
-# Get OBR forecast history for a fiscal series
+# Get every official forecast of a series
 
-Downloads (and caches) the OBR Historical Official Forecasts Database
-and returns a tidy long-format data frame showing every forecast the OBR
-has ever published for a given series. Each row is one forecast for one
-fiscal year, made at one fiscal event.
+Downloads (and caches) the OBR's Historical Official Forecasts Database
+and returns the forecast of one series made at each fiscal event, in
+tidy long format: one row per event and year. The longest series start
+in 1970. Forecasts before June 2010 were made by HM Treasury.
 
 ## Usage
 
@@ -15,21 +15,19 @@ get_forecasts(series = "PSNB", refresh = FALSE)
 
 - series:
 
-  Character. The series to return. Use
+  Character. The series to return, by default `"PSNB"` (public sector
+  net borrowing in GBP billion).
   [`list_forecast_series()`](https://charlescoverdale.github.io/obr/reference/list_forecast_series.md)
-  to see all options. Defaults to `"PSNB"` (Public Sector Net Borrowing
-  in £ billion).
+  lists them.
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-An `obr_tbl` with the standard v0.4.0 schema plus a `forecast_date`
-column (so each row identifies one fiscal-year value at one fiscal
-event):
+An `obr_tbl` with columns:
 
 - forecast_date:
 
@@ -37,36 +35,43 @@ event):
 
 - period:
 
-  Fiscal year being forecast, e.g. `"2024-25"`
+  The year being forecast: a fiscal year such as `"2024-25"`, or a
+  calendar year for `"real_GDP"` and `"CPI"`
 
 - period_type:
 
-  Always `"fiscal_year"`
+  `"fiscal_year"` or `"calendar_year"`
 
 - series:
 
-  Series name as supplied (character)
+  Series name as supplied
 
 - metric_type:
 
-  One of `"level"`, `"pct"`, `"yoy_pct"`, set per series. CPI / GDP /
-  real_GDP are `"yoy_pct"` (rates of change); PSNB / receipts /
-  expenditure are `"level"`; the `_pct` variants and PSND are `"pct"` (%
-  of GDP).
+  `"level"` for amounts, `"pct"` for shares of GDP and `"yoy_pct"` for
+  real GDP growth and CPI inflation
 
 - value:
 
-  Numeric forecast value in the unit described by `unit`
+  The forecast (numeric)
 
 - unit:
 
-  `"gbp_bn"` for level series, `"pct"` for percentage series
+  `"gbp_bn"` or `"pct"`
 
 ## Details
 
-This is useful for visualising how OBR forecasts have evolved over time,
-and for comparing forecasts against outturns. The vintage of the
-underlying database is recorded in the returned object's provenance.
+Each forecast is on the definitions of its day, so a change between two
+events can be a reclassification rather than a new judgement.
+
+The first year or two of a forecast are often already over when it is
+published, and hold the outturn or estimate of the time.
+[`obr_actual_vs_forecast()`](https://charlescoverdale.github.io/obr/reference/obr_actual_vs_forecast.md)
+leaves these out.
+
+The OBR also lists a restated March 2019 forecast and a supplementary
+March 2020 one as memo items under some series. They are not returned.
+The database labels the July 1997 Budget "July 1996"; this is corrected.
 
 ## See also
 
@@ -83,33 +88,35 @@ Other forecasts:
 # \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  get_forecasts("PSNB")
-
   psnb <- get_forecasts("PSNB")
+
+  # Every forecast of borrowing in 2024-25
   psnb[psnb$period == "2024-25", ]
 })
-#> ℹ Downloading historical_forecasts__historical-official-forecasts-database.xlsx
-#>   from OBR...
+#> ℹ Downloading the Historical Official Forecasts Database from the OBR...
 #> ✔ Saved to cache.
-#> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
+#> Warning: The October 2026 forecasts database gives PSNB for 2025-26 the same value as
+#> 2024-25 (149.8).
+#> ℹ That is a mistake in the OBR's file. It affects the 2025-26 value of the
+#>   newest forecast, which is outturn. `get_public_finances()` has the outturn.
 #> # obr_tbl: 13 rows x 7 cols
-#> # Source:       OBR Historical Official Forecasts Database, Spring 2026
-#> # URL:          https://obr.uk/download/historical-official-forecasts-database/
-#> # Retrieved:    2026-12-15 20:00:37 UTC
-#> # File MD5:     4312a0cf5075
+#> # Source:       OBR Historical Official Forecasts Database, October 2026
+#> # URL:          https://obr.uk/download/historical-official-forecasts-database-october-2026/
+#> # Retrieved:    2026-12-26 10:15:04 UTC
+#> # File MD5:     0b76f81d7985
 #> # Package:      obr 0.6.3.9000
 #> 
 #>     forecast_date  period period_type series metric_type     value   unit
-#> 499    March 2020 2024-25 fiscal_year   PSNB       level  57.92369 gbp_bn
-#> 500 November 2020 2024-25 fiscal_year   PSNB       level  99.57407 gbp_bn
-#> 501    March 2021 2024-25 fiscal_year   PSNB       level  74.43927 gbp_bn
-#> 502  October 2021 2024-25 fiscal_year   PSNB       level  46.32206 gbp_bn
-#> 503    March 2022 2024-25 fiscal_year   PSNB       level  36.52329 gbp_bn
-#> 504 November 2022 2024-25 fiscal_year   PSNB       level  84.32658 gbp_bn
-#> 505    March 2023 2024-25 fiscal_year   PSNB       level  85.39792 gbp_bn
-#> 506 November 2023 2024-25 fiscal_year   PSNB       level  84.57033 gbp_bn
-#> 507    March 2024 2024-25 fiscal_year   PSNB       level  87.22658 gbp_bn
-#> 508  October 2024 2024-25 fiscal_year   PSNB       level 127.49186 gbp_bn
+#> 469    March 2020 2024-25 fiscal_year   PSNB       level  57.92369 gbp_bn
+#> 475 November 2020 2024-25 fiscal_year   PSNB       level  99.57407 gbp_bn
+#> 482    March 2021 2024-25 fiscal_year   PSNB       level  74.43927 gbp_bn
+#> 488  October 2021 2024-25 fiscal_year   PSNB       level  46.32206 gbp_bn
+#> 495    March 2022 2024-25 fiscal_year   PSNB       level  36.52329 gbp_bn
+#> 501 November 2022 2024-25 fiscal_year   PSNB       level  84.32658 gbp_bn
+#> 508    March 2023 2024-25 fiscal_year   PSNB       level  85.39792 gbp_bn
+#> 514 November 2023 2024-25 fiscal_year   PSNB       level  84.57033 gbp_bn
+#> 521    March 2024 2024-25 fiscal_year   PSNB       level  87.22658 gbp_bn
+#> 527  October 2024 2024-25 fiscal_year   PSNB       level 127.49186 gbp_bn
 #> # ... with 3 more rows
 options(op)
 # }

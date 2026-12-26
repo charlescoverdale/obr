@@ -1,9 +1,8 @@
 # Get incapacity benefit caseloads
 
-Downloads (and caches) the OBR Welfare Trends Report charts and tables
-workbook and returns the combined incapacity benefit caseload since
-2008-09, in both absolute terms (thousands of claimants) and as a share
-of the working-age population.
+How many people claim an incapacity benefit, in thousands and as a share
+of the working-age population, for 2008-09 to 2023-24. From Chart 3.1 of
+the OBR's October 2024 Welfare Trends Report.
 
 ## Usage
 
@@ -20,12 +19,10 @@ get_incapacity_caseloads(refresh = FALSE)
 
 ## Value
 
-An `obr_tbl` with the standard v0.4.0 schema. The two series
-(`"Claimants"` and `"Share of working age population"`) carry different
-units: claimants are in thousands and the share is a percentage. After
-calling, the caller may want to overwrite `unit` to `"count_k"` for the
-claimants series, since the heuristic classifier cannot infer the
-"thousands" denomination from the series name alone.
+An `obr_tbl` with columns `period`, `period_type`, `series`,
+`metric_type`, `value` and `unit`. `"Claimants"` is in thousands (`unit`
+is `"count_k"`) and `"Share of working age population"` is a percentage
+(`"pct"`).
 
 ## See also
 
@@ -42,14 +39,12 @@ try({
   cases <- get_incapacity_caseloads()
   cases[cases$series == "Claimants", ]
 })
-#> ℹ Downloading
-#>   welfare_trends_october_2024__welfare-trends-report-october-2024-charts-and-tables.xlsx
-#>   from OBR...
+#> ℹ Downloading the Welfare Trends Report (October 2024) from the OBR...
 #> ✔ Saved to cache.
 #> # obr_tbl: 16 rows x 6 cols
 #> # Source:       OBR Welfare Trends Report, October 2024
 #> # URL:          https://obr.uk/download/welfare-trends-report-october-2024-charts-and-tables/
-#> # Retrieved:    2026-12-15 20:00:38 UTC
+#> # Retrieved:    2026-12-26 10:15:04 UTC
 #> # File MD5:     c587017c08a1
 #> # Package:      obr 0.6.3.9000
 #> 

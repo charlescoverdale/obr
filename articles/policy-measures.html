@@ -67,98 +67,151 @@
 
     
     
-<p>The OBR’s Policy Measures Database (PMD) lists every individual tax
-measure scored at a UK fiscal event since 1970, and every spending
-measure since 2010, with the Exchequer effect in GBP million for each
-year of the forecast horizon. It is the dataset behind virtually every
-“Chancellor’s Budget worth GBP X” headline in the financial press.</p>
-<p>The OBR distributes the PMD as a single Excel workbook with a
-non-trivial layout. <code>obr</code> is the only programmatic wrapper
-for it that exists.</p>
-<p>The chunks below that download data are shown as code only; for a
-quick offline preview, run any chunk in an R session with internet
-access.</p>
-<div class="section level2">
-<h2 id="pulling-the-database">Pulling the database<a class="anchor" aria-label="anchor" href="#pulling-the-database"></a>
-</h2>
+<!-- The .Rmd file is made from the .Rmd.orig file by precompute.R. Edit that one. -->
+<p>The OBR’s Policy Measures Database lists the tax measures announced
+at each Budget or similar event since 1970, and the spending measures
+since June 2010, with the effect of each on the public finances in every
+year.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/obr/">obr</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">pmd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span><span class="op">)</span>      <span class="co"># tax + spending, all years</span></span>
-<span><span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="va">pmd</span><span class="op">)</span><span class="op">$</span><span class="va">vintage</span>       <span class="co"># which PMD vintage was downloaded</span></span></code></pre></div>
-<p>Returned columns are <code>type</code>, <code>event</code>,
-<code>measure</code>, <code>head</code>, <code>fiscal_year</code>,
-<code>value_mn</code>. Positive values are revenue-raising for tax
-measures and spending-increasing for spending measures.</p>
+<span><span class="va">measures</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">measures</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "type"        "event"       "measure"     "head"        "fiscal_year" "value_mn"</span></span>
+<span><span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="va">measures</span><span class="op">)</span><span class="op">$</span><span class="va">vintage</span></span>
+<span><span class="co">#&gt; [1] "October 2026"</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="the-sign">The sign<a class="anchor" aria-label="anchor" href="#the-sign"></a>
+</h2>
+<p>Positive numbers reduce borrowing and negative numbers add to it, for
+tax and spending alike. A tax rise is positive. More spending is
+negative. So the net effect of a Budget is the plain sum.</p>
 </div>
 <div class="section level2">
-<h2 id="filtering-by-fiscal-event">Filtering by fiscal event<a class="anchor" aria-label="anchor" href="#filtering-by-fiscal-event"></a>
+<h2 id="one-event">One event<a class="anchor" aria-label="anchor" href="#one-event"></a>
 </h2>
-<p><code>type</code>, <code>search</code>, and <code>since</code> filter
-at the source so you don’t have to subset a 100k-row data frame
-manually.</p>
+<p>Events have the names the OBR gives them. These are the latest:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Every tax measure scored at the October 2024 Budget,</span></span>
-<span><span class="co"># ordered by 2025-26 effect</span></span>
-<span><span class="va">oct24</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span>, since <span class="op">=</span> <span class="st">"2025-26"</span><span class="op">)</span></span>
-<span><span class="va">oct24</span> <span class="op">&lt;-</span> <span class="va">oct24</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"October 2024"</span>, <span class="va">oct24</span><span class="op">$</span><span class="va">event</span><span class="op">)</span> <span class="op">&amp;</span></span>
-<span>               <span class="va">oct24</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2025-26"</span>, <span class="op">]</span></span>
-<span><span class="va">oct24</span> <span class="op">&lt;-</span> <span class="va">oct24</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">oct24</span><span class="op">$</span><span class="va">value_mn</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">oct24</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"measure"</span>, <span class="st">"head"</span>, <span class="st">"value_mn"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="searching-by-theme">Searching by theme<a class="anchor" aria-label="anchor" href="#searching-by-theme"></a>
-</h2>
-<p><code>search</code> is a regular expression (case-insensitive)
-applied to both the measure description and the Treasury head.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="../reference/policy_measures_summary.html">policy_measures_summary</a></span><span class="op">(</span><span class="va">measures</span><span class="op">)</span><span class="op">$</span><span class="va">event</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Spring Budget 2024"    "Autumn Budget 2024"    "Spring Statement 2025" "Autumn Budget 2025"   </span></span>
+<span><span class="co">#&gt; [5] "Spring Forecast 2026"  "Budget 2026"</span></span></code></pre></div>
+<p><code><a href="../reference/policy_measures_summary.html">policy_measures_summary()</a></code> adds up the measures by event
+and year.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Every alcohol-duty measure since 2010</span></span>
-<span><span class="va">alc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span>, search <span class="op">=</span> <span class="st">"alcohol"</span>, since <span class="op">=</span> <span class="st">"2010-11"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">alc</span><span class="op">$</span><span class="va">event</span><span class="op">)</span></span></code></pre></div>
-<p>This lets you build thematic time series for empirical work:
-e.g. cumulative tax raised from energy measures over a Parliament, or
-the share of personal-tax revenue from threshold freezes.</p>
+<code class="sourceCode R"><span><span class="va">totals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/policy_measures_summary.html">policy_measures_summary</a></span><span class="op">(</span><span class="va">measures</span><span class="op">)</span></span>
+<span><span class="va">totals</span><span class="op">[</span><span class="va">totals</span><span class="op">$</span><span class="va">event</span> <span class="op">==</span> <span class="st">"Autumn Budget 2024"</span> <span class="op">&amp;</span> <span class="va">totals</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2029-30"</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 2 rows x 4 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Policy Measures Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/policy-measures-database/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 10:06:09 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     5b49628a95d7</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         Summed by event and year, GBP million. Positive reduces borrowing.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;          type              event fiscal_year  value_mn</span></span>
+<span><span class="co">#&gt; 2951 spending Autumn Budget 2024     2029-30 -71596.33</span></span>
+<span><span class="co">#&gt; 2952      tax Autumn Budget 2024     2029-30  41538.20</span></span></code></pre></div>
+<p>The tax measures in the Autumn 2024 Budget were due to raise GBP
+41.5bn in 2029-30, and its spending measures to cost GBP 71.6bn.</p>
 </div>
 <div class="section level2">
-<h2 id="aggregating-to-the-budget-scorecard">Aggregating to the Budget scorecard<a class="anchor" aria-label="anchor" href="#aggregating-to-the-budget-scorecard"></a>
+<h2 id="the-largest-measures">The largest measures<a class="anchor" aria-label="anchor" href="#the-largest-measures"></a>
 </h2>
-<p><code><a href="../reference/policy_measures_summary.html">policy_measures_summary()</a></code> collapses the long format to
-net Exchequer effect by event and fiscal year. This is what fits in an
-IFS Green Budget chart.</p>
+<p>One measure can have several rows, because the database splits its
+effect by the tax or budget it falls on. Add them up before ranking
+measures.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pm</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span>, since <span class="op">=</span> <span class="st">"2024-25"</span><span class="op">)</span></span>
-<span><span class="va">agg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/policy_measures_summary.html">policy_measures_summary</a></span><span class="op">(</span><span class="va">pm</span><span class="op">)</span></span>
-<span><span class="va">agg</span><span class="op">[</span><span class="va">agg</span><span class="op">$</span><span class="va">event</span> <span class="op">==</span> <span class="st">"Budget October 2024"</span>, <span class="op">]</span></span></code></pre></div>
-<p>Provenance is preserved through aggregation: the returned
-<code>obr_tbl</code> still records which PMD vintage produced the
-numbers.</p>
+<code class="sourceCode R"><span><span class="va">budget</span> <span class="op">&lt;-</span> <span class="va">measures</span><span class="op">[</span><span class="va">measures</span><span class="op">$</span><span class="va">event</span> <span class="op">==</span> <span class="st">"Autumn Budget 2024"</span> <span class="op">&amp;</span> <span class="va">measures</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"tax"</span> <span class="op">&amp;</span></span>
+<span>                   <span class="va">measures</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2029-30"</span>, <span class="op">]</span></span>
+<span><span class="va">by_measure</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">value_mn</span> <span class="op">~</span> <span class="va">measure</span>, <span class="va">budget</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="va">by_measure</span> <span class="op">&lt;-</span> <span class="va">by_measure</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">by_measure</span><span class="op">$</span><span class="va">value_mn</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>measure  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">by_measure</span><span class="op">$</span><span class="va">measure</span>, <span class="fl">1</span>, <span class="fl">60</span><span class="op">)</span>,</span>
+<span>           value_mn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">by_measure</span><span class="op">$</span><span class="va">value_mn</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;                                                        measure value_mn</span></span>
+<span><span class="co">#&gt; 1 Employer National Insurance contributions: Increase rate by     25726</span></span>
+<span><span class="co">#&gt; 2 Increased collection of tax due supported by investment in 5     2652</span></span>
+<span><span class="co">#&gt; 3 Capital Gains Tax: Increase the main rates of CGT to 18% and     2398</span></span>
+<span><span class="co">#&gt; 4 VAT: Applying the standard rate (20%) to education and board     2210</span></span>
+<span><span class="co">#&gt; 5 Increased collection of overdue tax debt by additional inves     1917</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="one-theme">One theme<a class="anchor" aria-label="anchor" href="#one-theme"></a>
+</h2>
+<p><code>search</code> looks for a pattern in the description of a
+measure and in the tax or budget it affects, ignoring case.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/obr_provenance.html">obr_provenance</a></span><span class="op">(</span><span class="va">agg</span><span class="op">)</span><span class="op">$</span><span class="va">vintage</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">alcohol</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span>, search <span class="op">=</span> <span class="st">"alcohol"</span><span class="op">)</span></span>
+<span><span class="va">recent</span> <span class="op">&lt;-</span> <span class="va">alcohol</span><span class="op">[</span><span class="va">alcohol</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2026-27"</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"202[0-9]"</span>, <span class="va">alcohol</span><span class="op">$</span><span class="va">event</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/policy_measures_summary.html">policy_measures_summary</a></span><span class="op">(</span><span class="va">recent</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"event"</span>, <span class="st">"value_mn"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 13 rows x 2 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Policy Measures Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/policy-measures-database/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 10:06:09 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     5b49628a95d7</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         Summed by event and year, GBP million. Positive reduces borrowing.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;                    event   value_mn</span></span>
+<span><span class="co">#&gt; 1            Budget 2020 -346.92223</span></span>
+<span><span class="co">#&gt; 2   Spending Review 2020  -89.47084</span></span>
+<span><span class="co">#&gt; 3     Spring Budget 2021 -277.46270</span></span>
+<span><span class="co">#&gt; 4     Autumn Budget 2021 -772.66859</span></span>
+<span><span class="co">#&gt; 5  Spring Statement 2022   15.72000</span></span>
+<span><span class="co">#&gt; 6  Autumn Statement 2022   -5.00000</span></span>
+<span><span class="co">#&gt; 7     Spring Budget 2023  -81.55710</span></span>
+<span><span class="co">#&gt; 8  Autumn Statement 2023    0.00000</span></span>
+<span><span class="co">#&gt; 9     Spring Budget 2024 -364.77328</span></span>
+<span><span class="co">#&gt; 10    Autumn Budget 2024  -81.51838</span></span>
+<span><span class="co">#&gt; # ... with 3 more rows</span></span></code></pre></div>
+<p><code>since</code> drops the early years of each costing. It does not
+drop early measures: a 1974 measure still has a value for 2026-27. To
+choose by date, filter on <code>event</code>, as here.</p>
 </div>
 <div class="section level2">
-<h2 id="worked-example-contribution-of-each-fiscal-event">Worked example: contribution of each fiscal event<a class="anchor" aria-label="anchor" href="#worked-example-contribution-of-each-fiscal-event"></a>
+<h2 id="several-budgets-in-one-year">Several Budgets in one year<a class="anchor" aria-label="anchor" href="#several-budgets-in-one-year"></a>
 </h2>
-<p>For attribution work (“which Budget did most of the lifting?”),
-aggregate by event for a fixed target year.</p>
+<p>To see which Budgets moved the public finances in a given year, fix
+the year and compare events.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pm</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_policy_measures.html">get_policy_measures</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"tax"</span><span class="op">)</span></span>
-<span><span class="va">parl</span> <span class="op">&lt;-</span> <span class="va">pm</span><span class="op">[</span><span class="va">pm</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2027-28"</span> <span class="op">&amp;</span></span>
-<span>           <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"(October 2024|2025|2026)"</span>, <span class="va">pm</span><span class="op">$</span><span class="va">event</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">agg</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/policy_measures_summary.html">policy_measures_summary</a></span><span class="op">(</span><span class="va">parl</span><span class="op">)</span></span>
-<span><span class="va">agg</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">agg</span><span class="op">$</span><span class="va">event</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"event"</span>, <span class="st">"value_mn"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<p>The pattern - filter once, summarise once - mirrors how analysts read
-the OBR’s own scorecard tables in the EFO.</p>
+<code class="sourceCode R"><span><span class="va">events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Autumn Budget 2024"</span>, <span class="st">"Spring Statement 2025"</span>, <span class="st">"Autumn Budget 2025"</span>,</span>
+<span>            <span class="st">"Spring Forecast 2026"</span>, <span class="st">"Budget 2026"</span><span class="op">)</span></span>
+<span><span class="va">later</span> <span class="op">&lt;-</span> <span class="va">totals</span><span class="op">[</span><span class="va">totals</span><span class="op">$</span><span class="va">fiscal_year</span> <span class="op">==</span> <span class="st">"2029-30"</span> <span class="op">&amp;</span> <span class="va">totals</span><span class="op">$</span><span class="va">event</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">events</span>, <span class="op">]</span></span>
+<span><span class="va">later</span><span class="op">$</span><span class="va">gbp_bn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">later</span><span class="op">$</span><span class="va">value_mn</span> <span class="op">/</span> <span class="fl">1000</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">later</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"event"</span>, <span class="st">"type"</span>, <span class="st">"gbp_bn"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # obr_tbl: 10 rows x 3 cols</span></span>
+<span><span class="co">#&gt; # Source:       OBR Policy Measures Database, October 2026</span></span>
+<span><span class="co">#&gt; # URL:          https://obr.uk/download/policy-measures-database/</span></span>
+<span><span class="co">#&gt; # Retrieved:    2026-12-26 10:06:09 GMT</span></span>
+<span><span class="co">#&gt; # File MD5:     5b49628a95d7</span></span>
+<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Note:         Summed by event and year, GBP million. Positive reduces borrowing.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;                      event     type gbp_bn</span></span>
+<span><span class="co">#&gt; 2951    Autumn Budget 2024 spending  -71.6</span></span>
+<span><span class="co">#&gt; 2952    Autumn Budget 2024      tax   41.5</span></span>
+<span><span class="co">#&gt; 2967 Spring Statement 2025 spending    4.0</span></span>
+<span><span class="co">#&gt; 2968 Spring Statement 2025      tax    2.2</span></span>
+<span><span class="co">#&gt; 2981    Autumn Budget 2025 spending   -9.2</span></span>
+<span><span class="co">#&gt; 2982    Autumn Budget 2025      tax   26.1</span></span>
+<span><span class="co">#&gt; 2995  Spring Forecast 2026 spending   -4.9</span></span>
+<span><span class="co">#&gt; 2996  Spring Forecast 2026      tax   -0.5</span></span>
+<span><span class="co">#&gt; 3007           Budget 2026 spending   -1.7</span></span>
+<span><span class="co">#&gt; 3008           Budget 2026      tax    5.8</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="cross-vintage-comparison">Cross-vintage comparison<a class="anchor" aria-label="anchor" href="#cross-vintage-comparison"></a>
+<h2 id="limits-of-the-data">Limits of the data<a class="anchor" aria-label="anchor" href="#limits-of-the-data"></a>
 </h2>
-<p>Because each PMD release re-prints the full history with any
-reclassifications, you can compare measure-level numbers across PMD
-vintages by downloading two and joining on <code>event</code> +
-<code>measure</code>. (At the time of writing, the OBR re-uses the
-<code>march-2025</code> slug across vintages for the PMD; the package’s
-URL resolver finds whichever file is currently live and records its MD5
-fingerprint, so cross-vintage comparison is hash-verifiable.)</p>
+<ul>
+<li>The Treasury costed each measure for the two to five years after it
+was announced. The OBR carries the numbers forward in line with the size
+of the economy, so the later years of an old measure are extrapolations,
+and the OBR calls them uncertain.</li>
+<li>Costings are the estimates made at the time, not what the measure
+turned out to raise.</li>
+<li>The database has direct effects only.
+<code><a href="../reference/get_forecast_revisions.html">get_forecast_revisions()</a></code> also counts the indirect effects
+of policy, so its policy figures differ.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,11 +1,11 @@
 # Build a wide real-time panel of OBR forecasts
 
-Takes the long-format Historical Forecasts Database output of
+Turns the output of
 [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-and pivots it to a wide panel with one row per forecast vintage (e.g.
-`"March 2024"`) and one column per fiscal year being forecast (e.g.
-`"2024-25"`). The first column is the forecast vintage; remaining
-columns are numeric forecast values.
+into a table with one row per forecast (e.g. `"March 2024"`) and one
+column per year being forecast (e.g. `"2024-25"`). This is how the OBR's
+own database is laid out: read down a column to see how the forecast for
+one year changed.
 
 ## Usage
 
@@ -27,31 +27,19 @@ obr_forecast_panel(
 
 - refresh:
 
-  Logical. If `TRUE`, re-download the underlying database.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 - order_chronologically:
 
-  Logical. If `TRUE` (the default), rows are ordered from earliest to
-  latest forecast vintage. If `FALSE`, rows appear in the order returned
-  by
-  [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md).
+  Logical. If `TRUE` (the default), rows run from the earliest forecast
+  to the latest. If `FALSE`, they are in the order of the OBR's sheet.
 
 ## Value
 
-An `obr_tbl` whose first column (`forecast_date`) is character and whose
-remaining columns are numeric forecast values, one per fiscal year.
-Provenance is inherited from the underlying call to
-[`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-and a `notes` field describes the panel.
-
-## Details
-
-This format mirrors how the OBR's own Historical Forecasts Database is
-laid out and how forecast-error studies (e.g. the OBR's own Forecast
-Evaluation Report) decompose performance: each row is one forecast
-published at a fiscal event, each column is the target year being
-forecast, and the diagonal-like structure lets you read the h-step ahead
-forecast for any vintage.
+An `obr_tbl` whose first column, `forecast_date`, is character and whose
+other columns are numeric, one per year. `NA` means that forecast did
+not cover that year.
 
 ## See also
 
@@ -69,17 +57,21 @@ Other forecasts:
 op <- options(obr.cache_dir = tempdir())
 try({
   panel <- obr_forecast_panel("PSNB")
-  # PSNB forecast for 2024-25 across every vintage
+  # Every forecast of borrowing in 2024-25
   panel[, c("forecast_date", "2024-25")]
 })
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> # obr_tbl: 105 rows x 2 cols
-#> # Source:       OBR Historical Official Forecasts Database, Spring 2026
-#> # URL:          https://obr.uk/download/historical-official-forecasts-database/
-#> # Retrieved:    2026-12-15 20:00:37 UTC
-#> # File MD5:     4312a0cf5075
+#> Warning: The October 2026 forecasts database gives PSNB for 2025-26 the same value as
+#> 2024-25 (149.8).
+#> ℹ That is a mistake in the OBR's file. It affects the 2025-26 value of the
+#>   newest forecast, which is outturn. `get_public_finances()` has the outturn.
+#> # obr_tbl: 106 rows x 2 cols
+#> # Source:       OBR Historical Official Forecasts Database, October 2026
+#> # URL:          https://obr.uk/download/historical-official-forecasts-database-october-2026/
+#> # Retrieved:    2026-12-26 10:15:04 UTC
+#> # File MD5:     0b76f81d7985
 #> # Package:      obr 0.6.3.9000
-#> # Note:         Wide real-time panel for PSNB: rows = forecast vintage, columns = fiscal year.
+#> # Note:         Forecasts of PSNB, one row per forecast and one column per year.
 #> 
 #>    forecast_date 2024-25
 #> 1     April 1970      NA
@@ -92,7 +84,7 @@ try({
 #> 8   January 1977      NA
 #> 9     March 1977      NA
 #> 10 November 1977      NA
-#> # ... with 95 more rows
+#> # ... with 96 more rows
 options(op)
 # }
 ```
