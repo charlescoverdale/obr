@@ -11,21 +11,21 @@ get_incapacity_spending(refresh = FALSE)
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema. \code{series} is the
-benefit name, values are spending as a percentage of GDP, \code{metric_type}
-is \code{"pct"}, \code{unit} is \code{"pct"}. See \code{\link[=get_public_finances]{get_public_finances()}} for full
-column docs.
+An \code{obr_tbl} with columns \code{period}, \code{period_type}, \code{series} (the
+benefit), \code{metric_type}, \code{value} and \code{unit}. Values are per cent of GDP
+(\code{metric_type} and \code{unit} are \code{"pct"}).
 }
 \description{
-Downloads (and caches) the OBR Welfare Trends Report charts and tables
-workbook and returns annual spending on each incapacity benefit as a
-share of GDP, from 1978-79 to 2028-29, from the October 2024 Welfare
-Trends Report (the OBR's most recent report on incapacity benefits).
+Annual spending on each incapacity benefit as a share of GDP, from Chart
+1.1 of the OBR's October 2024 Welfare Trends Report.
 }
 \details{
-Series include: Invalidity Benefit, Incapacity Benefit, Employment and
-Support Allowance (ESA), Sickness Benefit, and Severe Disablement
-Allowance.
+The data run from 1978-79 to 2028-29, so the last years are forecasts, made
+in 2024. The seven benefits are sickness benefit, invalidity benefit,
+severe disablement allowance, incapacity benefit, income support for
+incapacity, employment and support allowance, and the health part of
+universal credit. An eighth series, \code{"Incapacity benefits (total)"}, is
+their sum, so leave it out before adding up.
 }
 \examples{
 \donttest{

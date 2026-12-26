@@ -2,29 +2,41 @@
 % Please edit documentation in R/vintages.R
 \name{obr_efo_vintages}
 \alias{obr_efo_vintages}
-\title{List known OBR Economic and Fiscal Outlook vintages}
+\title{List OBR Economic and Fiscal Outlooks}
 \usage{
 obr_efo_vintages()
 }
 \value{
-A data frame with columns:
+A data frame with one row per edition, oldest first, and columns:
 \describe{
 \item{publication}{Always \code{"EFO"}.}
-\item{vintage}{Vintage label, e.g. \code{"March 2026"}.}
-\item{date}{Publication date of the EFO (Date).}
-\item{slug}{URL slug used by the OBR for that vintage's download pages.}
+\item{vintage}{Label of the edition, e.g. \code{"March 2026"}.}
+\item{date}{Publication date (Date).}
+\item{slug}{The edition's name in the OBR's download addresses.}
+\item{fiscal_tables}{\code{TRUE} if the package can read the fiscal tables
+(numbers starting 6), from March 2024.}
+\item{economy_tables}{\code{TRUE} if it can read the economy tables (numbers
+starting 1), from March 2020.}
+\item{monthly_profiles}{\code{TRUE} if it can read the monthly profiles, from
+November 2020.}
 }
 }
 \description{
-Returns a data frame of every EFO published since the OBR was created in
-June 2010, with publication dates and the URL slug used in the OBR's
-download links. Use this to look up which vintages can be pinned via
-\code{\link[=obr_pin]{obr_pin()}} or passed to \verb{vintage =} arguments on \code{\link[=get_efo_fiscal]{get_efo_fiscal()}} and
-\code{\link[=get_efo_economy]{get_efo_economy()}}.
+Every Economic and Fiscal Outlook (EFO) from the first, in June 2010, to
+the newest this version of the package knows, with its publication date and
+which of its workbooks the package can read.
+}
+\details{
+Pass a \code{vintage} to \code{\link[=obr_pin]{obr_pin()}}, \code{\link[=get_efo_fiscal]{get_efo_fiscal()}}, \code{\link[=get_efo_economy]{get_efo_economy()}},
+\code{\link[=get_efo_table]{get_efo_table()}}, \code{\link[=get_monthly_profiles]{get_monthly_profiles()}}, \code{\link[=obr_headroom]{obr_headroom()}} or
+\code{\link[=obr_compare_vintages]{obr_compare_vintages()}}. Headline figures from every edition are in
+\code{\link[=get_forecasts]{get_forecasts()}}, whatever the last three columns say.
 }
 \examples{
-head(obr_efo_vintages())
 tail(obr_efo_vintages(), 5)
+
+# Editions with the detailed fiscal tables
+with(obr_efo_vintages(), vintage[fiscal_tables])
 
 }
 \seealso{

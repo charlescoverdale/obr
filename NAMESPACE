@@ -3,6 +3,7 @@
 S3method("[",obr_tbl)
 S3method(as.data.frame,obr_tbl)
 S3method(print,obr_tbl)
+S3method(rbind,obr_tbl)
 S3method(summary,obr_tbl)
 export(clear_cache)
 export(get_efo_economy)
@@ -36,8 +37,3 @@ export(obr_pinned)
 export(obr_provenance)
 export(obr_unpin)
 export(policy_measures_summary)
-importFrom(stats,aggregate)
-importFrom(utils,
-  head,
-  packageVersion
-)

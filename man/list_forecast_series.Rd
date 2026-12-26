@@ -10,9 +10,10 @@ list_forecast_series()
 A data frame with columns \code{series}, \code{sheet}, and \code{description}.
 }
 \description{
-Returns a data frame showing the series names accepted by
-\code{\link[=get_forecasts]{get_forecasts()}}, the corresponding Excel sheet in the OBR
-Historical Official Forecasts Database, and a plain-English description.
+Returns a data frame of the series names \code{\link[=get_forecasts]{get_forecasts()}} accepts, the
+sheet of the OBR's Historical Official Forecasts Database each comes from,
+and what it is. The database has about a hundred more sheets, mostly
+individual taxes, spending lines and economic variables since 2010.
 }
 \examples{
 list_forecast_series()

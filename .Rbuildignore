@@ -5,7 +5,9 @@
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
-^V0_3_PLAN\.md$
 ^llms.*\.txt$
 ^CITATION\.cff$
 ^\.[^/]+$
+^README\.Rmd$
+^vignettes/.*\.orig$
+^vignettes/(precompute|setup)\.R$

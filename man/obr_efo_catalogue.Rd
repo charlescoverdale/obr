@@ -2,48 +2,47 @@
 % Please edit documentation in R/efo_catalogue.R
 \name{obr_efo_catalogue}
 \alias{obr_efo_catalogue}
-\title{List the EFO detailed-forecast tables this package can fetch}
+\title{List the EFO detailed forecast tables this package can read}
 \usage{
 obr_efo_catalogue()
 }
 \value{
 A data frame with columns:
 \describe{
-\item{table_id}{The EFO table identifier (e.g. \code{"6.5"}, \code{"1.7"}).}
-\item{file}{Which EFO workbook the table sits in: \code{"aggregates"} or
-\code{"economy"}.}
-\item{section}{Theme tag (e.g. \code{"GDP"}, \code{"Labour"}, \code{"Debt"}).}
-\item{title}{Human-readable title taken from the OBR contents page.}
-\item{layout}{Layout family the parser uses: \code{"quarterly_wide"},
-\code{"quarterly_single"}, \code{"annual_year_wide"}, \code{"fiscal_year_wide"},
-or \code{"cross_reference"}.}
-\item{default_metric_type}{Default \code{metric_type} applied to series
-whose name does not signal otherwise. \code{NA} lets the heuristic decide
-per row.}
-\item{default_unit}{Default \code{unit} for the same.}
+\item{table_id}{The table's identifier, e.g. \code{"6.5"} or \code{"1.7"}.}
+\item{file}{The workbook it is in: \code{"aggregates"} or \code{"economy"}.}
+\item{section}{Theme, e.g. \code{"GDP"}, \code{"Labour"}, \code{"Debt"}.}
+\item{title}{What the table holds.}
+\item{layout}{How the sheet is laid out, for the package's own use.}
+\item{default_metric_type,default_unit}{What a series gets when the
+OBR's sheet does not state its unit. \code{NA} for tables that mix units.}
+\item{title_pattern}{Regular expression that finds the table's title.}
 }
 }
 \description{
-Returns a data frame describing every Detailed Forecast Table in the OBR
-Economic and Fiscal Outlook (Aggregates and Economy workbooks) that
-\code{\link[=get_efo_table]{get_efo_table()}} knows how to parse.
+Returns a data frame of the detailed forecast tables in the OBR's
+\emph{Economic and Fiscal Outlook} that \code{\link[=get_efo_table]{get_efo_table()}} can read: 17
+from the fiscal (Aggregates) workbook and 22 from the Economy workbook.
+The receipts, expenditure, policy and debt interest workbooks are not
+covered.
 }
 \details{
-Use this catalogue to discover which tables are available, what each
-contains, and the default \code{metric_type} / \code{unit} \code{get_efo_table()} will
-attach. Pass any \code{table_id} to \code{\link[=get_efo_table]{get_efo_table()}}.
+\code{table_id} is the OBR's own numbering from March 2025 onwards. Earlier
+editions number some economy tables differently: household disposable
+income is 1.12 here and 1.13 in October 2024. \code{\link[=get_efo_table]{get_efo_table()}} finds a
+table by its title, so \code{table_id} means the same table in every edition,
+and says so when that edition gives it another number.
 
-Coverage: 17 fiscal aggregates tables (Section 6) plus 22 macro economy
-tables (Section 1). Two sheets (6.11 and 6.15) hold only a pointer to
-a table in the EFO report, so \code{\link[=get_efo_table]{get_efo_table()}} returns \code{NULL} with a
-warning rather than data for them.
+Tables 6.11 and 6.15 have numbers only in the March 2024 edition. Since
+then their sheets only refer to a table in the EFO report, and
+\code{\link[=get_efo_table]{get_efo_table()}} returns \code{NULL} with a warning.
 }
 \examples{
 head(obr_efo_catalogue())
 
 # All tables in the Debt section
-cat <- obr_efo_catalogue()
-cat[cat$section == "Debt", c("table_id", "title")]
+tables <- obr_efo_catalogue()
+tables[tables$section == "Debt", c("table_id", "title")]
 
 }
 \seealso{

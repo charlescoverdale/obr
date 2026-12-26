@@ -2,62 +2,86 @@
 % Please edit documentation in R/efo_dispatcher.R
 \name{get_efo_table}
 \alias{get_efo_table}
-\title{Get any EFO detailed-forecast table by id}
+\title{Get an EFO detailed forecast table}
 \usage{
-get_efo_table(table_id, vintage = NULL, refresh = FALSE)
+get_efo_table(table_id, vintage = NULL, refresh = FALSE, period_type = NULL)
 }
 \arguments{
-\item{table_id}{Character. The EFO table identifier, e.g. \code{"6.5"},
-\code{"1.7"}, \code{"6.13"}. See \code{\link[=obr_efo_catalogue]{obr_efo_catalogue()}} for the full list.}
+\item{table_id}{Character. The table, e.g. \code{"6.5"} or \code{"1.7"}. See
+\code{\link[=obr_efo_catalogue]{obr_efo_catalogue()}}.}
 
-\item{vintage}{Optional EFO vintage label (e.g. \code{"October 2024"}). If
-\code{NULL}, uses any pin set via \code{\link[=obr_pin]{obr_pin()}} or falls back to the latest
-live EFO.}
+\item{vintage}{Optional EFO edition, e.g. \code{"October 2024"}. If \code{NULL},
+the edition set with \code{\link[=obr_pin]{obr_pin()}} or, without one, the newest.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
+
+\item{period_type}{Which rows to return: \code{"quarter"}, \code{"calendar_year"},
+\code{"fiscal_year"} or \code{"all"}. The default, \code{NULL}, returns the quarterly
+rows if the table has any and every row if not.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema columns
-(\code{period}, \code{period_type}, \code{series}, \code{metric_type}, \code{value}, \code{unit}).
-Returns \code{NULL} (with a warning) for cross-reference sheets.
+An \code{obr_tbl} with columns \code{period}, \code{period_type}, \code{series},
+\code{metric_type}, \code{value}, \code{unit} and \code{heading}. Table 6.4 also has
+\code{sub_sector}. \code{period_type} is \code{"academic_year"} or
+\code{"october_september_year"} in the few tables on those years. The sheet's
+own title is in the \code{notes} of \code{\link[=obr_provenance]{obr_provenance()}}.
+
+\code{NULL}, with a warning, if the edition does not have the table or its
+sheet holds only a reference to the EFO report.
 }
 \description{
-Generic fetcher that takes an EFO table identifier (e.g. \code{"6.5"},
-\code{"1.7"}, \code{"4.1"}) and returns the parsed contents in the standard
-v0.4.0 schema. Use \code{\link[=obr_efo_catalogue]{obr_efo_catalogue()}} to discover which tables
-are available.
+Downloads (and caches) the workbook that holds a table of the OBR's
+\emph{Economic and Fiscal Outlook} (EFO) detailed forecast tables and
+returns the table in tidy long format. \code{\link[=obr_efo_catalogue]{obr_efo_catalogue()}} lists the
+tables.
 }
 \details{
-Internally, this function looks up \code{table_id} in the catalogue, fetches
-the right workbook (Aggregates or Economy), dispatches to a layout-
-specific parser, and tags every row with \code{metric_type} and \code{unit}
-according to the catalogue's defaults plus per-row classification.
+\strong{Which series a row belongs to.} Many tables repeat the same row or
+column name under several headings: Table 6.1 has "Consumption" for
+central government, local government and the Bank of England, and Table
+1.7 has "CPI" twice, as a growth rate and as an index. \code{heading} holds
+the headings a row sits under, outermost first and joined by \code{" > "}, or
+\code{""} if it has none. Use \code{heading} and \code{series} together, or \code{series}
+with \code{unit}, to pick one series.
 
-Coverage today: 17 fiscal Aggregates tables + 22 macro Economy tables.
-Two of the Aggregates sheets, 6.11 (net debt year-on-year changes) and
-6.15 (reconciliation of PSNCR and CGNCR), hold no data, only a pointer
-to a table in the EFO report; for these \code{get_efo_table()} returns \code{NULL}
-with a warning that quotes the pointer.
+\strong{Units.} \code{unit} and \code{metric_type} come from the sheet: the label if it
+states a unit, otherwise the nearest heading, the unit line or the title.
+For the few series whose unit the OBR leaves to the reader (hours worked,
+oil prices) the package supplies it.
 
-Headline functions \code{\link[=get_efo_fiscal]{get_efo_fiscal()}} and \code{\link[=get_efo_economy]{get_efo_economy()}} are kept
-as thin wrappers over this dispatcher.
+\strong{Quarters and years.} Most economy tables have quarterly, calendar-year
+and fiscal-year rows. The default is the quarterly rows where there are
+any, and every row otherwise. Use \code{period_type} for the others. The
+annual rows are the OBR's own, not sums or averages made here.
+
+\strong{Editions.} The economy tables can be read from March 2020 and the
+fiscal tables from March 2024 (\code{\link[=obr_efo_vintages]{obr_efo_vintages()}} shows which edition
+has which). \code{table_id} means the same table in every edition, even where
+the OBR numbered it differently. Labels are kept as published, so a
+series can change its name between editions.
+
+\strong{Corrections.} Where the OBR has plainly mistyped a year, as in the
+rent growth table of October 2026 ("2028-29", "2023-30", "2030-31"), it is
+put right with a message. The electricity price is in pounds per
+megawatt-hour in every edition, although editions before October 2026
+head it "Pence per MWh".
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-
-  # Net borrowing components (same data as get_efo_fiscal())
+  # Components of net borrowing
   get_efo_table("6.5")
 
-  # CPI category inflation by year
-  get_efo_table("1.19")
+  # CPI inflation by category, by calendar year
+  get_efo_table("1.19", period_type = "calendar_year")
 
-  # Composition of public sector net debt
-  get_efo_table("6.13")
+  # Table 6.1 has the same rows for each part of the public sector
+  spending <- get_efo_table("6.1")
+  spending[spending$series == "Consumption", ]
 
-  # Pin to a specific vintage
+  # An earlier edition
   get_efo_table("6.5", vintage = "October 2024")
 })
 options(op)

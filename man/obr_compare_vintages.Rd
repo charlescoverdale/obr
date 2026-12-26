@@ -4,59 +4,64 @@
 \alias{obr_compare_vintages}
 \title{Compare two EFO vintages}
 \usage{
-obr_compare_vintages(vintage_a, vintage_b, what = "fiscal", refresh = FALSE)
+obr_compare_vintages(
+  vintage_a,
+  vintage_b,
+  what = "fiscal",
+  refresh = FALSE,
+  period_type = NULL
+)
 }
 \arguments{
-\item{vintage_a, vintage_b}{EFO vintage labels (e.g. \code{"October 2024"},
-\code{"March 2026"}). Use \code{\link[=obr_efo_vintages]{obr_efo_vintages()}} to see all valid labels.}
+\item{vintage_a, vintage_b}{EFO editions, e.g. \code{"October 2024"} and
+\code{"March 2026"}. \code{\link[=obr_efo_vintages]{obr_efo_vintages()}} shows which edition has which
+tables.}
 
-\item{what}{Which EFO table to compare. Either one of the named
-shortcuts \code{"fiscal"} (Table 6.5, the default), \code{"inflation"} (sheet
-1.7), \code{"labour"} (sheet 1.6), \code{"output_gap"} (sheet 1.14), or any
-table id from \code{\link[=obr_efo_catalogue]{obr_efo_catalogue()}} (e.g. \code{"6.13"}, \code{"1.19"}), so all
-detailed-forecast tables can be diffed across vintages.}
+\item{what}{The table to compare: \code{"fiscal"} (Table 6.5, the default),
+\code{"inflation"} (1.7), \code{"labour"} (1.6), \code{"output_gap"} (1.14), or any
+\code{table_id} from \code{\link[=obr_efo_catalogue]{obr_efo_catalogue()}}, e.g. \code{"6.13"}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if cached files
+\item{refresh}{Logical. If \code{TRUE}, download again even if cached copies
 exist. Defaults to \code{FALSE}.}
+
+\item{period_type}{Which rows to compare, as in \code{\link[=get_efo_table]{get_efo_table()}}. By
+default the quarterly rows if the table has any and every row if not.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema columns
-(\code{period}, \code{period_type}, \code{series}, \code{metric_type}, \code{unit}) plus
-\code{value_a}, \code{value_b}, and \code{revision} (\code{value_b - value_a}).
-Provenance points at the second vintage; the first vintage URL is
-recorded in the \code{notes} field.
+An \code{obr_tbl} with columns \code{period}, \code{period_type}, \code{series},
+\code{metric_type}, \code{unit}, \code{heading}, \code{value_a}, \code{value_b} and \code{revision}
+(\code{value_b - value_a}), plus \code{sub_sector} for Table 6.4. Labels are those
+of \code{vintage_b}. The provenance is that of \code{vintage_b}, with the other
+edition in the \code{notes}.
 }
 \description{
-Pulls the same EFO table from two vintages and returns a tidy diff with
-a revision column (\code{value_b - value_a}). Useful for quantifying how the
-OBR's view changed between fiscal events.
+Gets the same EFO table from two editions and returns the values side by
+side with the revision, \code{value_b - value_a}.
 }
 \details{
-Rows are the \strong{inner join} of the two vintages on the schema keys
-(\code{period}, \code{period_type}, \code{series}, \code{metric_type}, \code{unit}). Periods or
-series that are present in only one vintage are silently dropped. If
-you need to see what was added or removed between vintages, compare
-\code{obr_efo_vintages()} row counts or call the underlying functions
-directly with each vintage and \code{setdiff()} on the keys.
+Rows are matched on period, series, heading and unit, ignoring capitals.
+Only rows in both editions are returned. Series that are in one edition
+and not the other, because the OBR added, dropped or renamed them, are
+counted in a message. For instance the current budget balance is "Surplus
+on current budget" up to November 2025 and "Current budget deficit" since;
+\code{\link[=obr_headroom]{obr_headroom()}} gives it on one basis.
 
-Calling the function with \code{vintage_a == vintage_b} is allowed and
-returns an all-zero \code{revision} column. There is no special handling
-beyond that.
+An index is only matched with an index on the same base. When the OBR
+moves its base year, compare the growth rates.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  diff <- obr_compare_vintages("October 2024", "March 2026")
-  diff[diff$series == "Net borrowing", ]
+  change <- obr_compare_vintages("March 2026", "October 2026")
+  change[change$series == "Net borrowing", ]
 
-  # Compare the inflation forecast across two vintages
-  inf_diff <- obr_compare_vintages("October 2024", "March 2026",
-  what = "inflation")
+  # Annual inflation forecasts
+  obr_compare_vintages("March 2026", "October 2026",
+                       what = "inflation", period_type = "calendar_year")
 
-  # Any catalogue table works too, e.g. debt interest (Table 6.16)
-  di_diff <- obr_compare_vintages("November 2025", "March 2026",
-  what = "6.16")
+  # Any other table, here debt interest
+  obr_compare_vintages("March 2026", "October 2026", what = "6.16")
 })
 options(op)
 }

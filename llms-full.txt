@@ -1,28 +1,10 @@
-# obr — full API reference
+# obr: full API reference
 
-> Tidy access to Office for Budget Responsibility data: the Public Finances Databank, Historical Official Forecasts Database, Economic and Fiscal Outlook detailed forecast tables (39 tables via a generic dispatcher), EFO monthly profiles, Welfare Trends Report, Policy Measures Database, fiscal rules, and a vintage layer for reproducibility. Every returned object is an `obr_tbl`: a data.frame with provenance (source URL, vintage, retrieval time, file MD5) attached.
+> Provides clean, tidy access to data published by the 'Office for Budget Responsibility' ('OBR'), the UK's independent fiscal watchdog. Covers the Public Finances Databank (borrowing, debt, receipts, and expenditure since 1946, with the latest forecast), the Historical Official Forecasts Database (successive 'OBR' forecasts since 2010 and earlier 'HM Treasury' ones), the Economic and Fiscal Outlook detailed forecast tables for the public finances and the economy, the monthly profiles for the public finances, the Forecast Revisions Database (changes in the borrowing forecast by cause), the Policy Measures Database (the cost or yield of tax and spending measures), and the October 2024 Welfare Trends Report (incapacity benefit spending and caseloads). All returned objects carry provenance metadata recording the source URL, publication vintage, retrieval time, and file fingerprint, so analyses can be audited and reproduced. Data is downloaded from the 'OBR' on first use and cached locally for subsequent calls. Data is sourced from the 'OBR' website <https://obr.uk>.
 
-Version: 0.6.3. License: MIT. Author: Charles Coverdale.
+Version: 0.6.3.9000. License: MIT. Author: Charles Coverdale.
 
-Standard schema (v0.4.0+): most data functions return columns `period`, `period_type` (fiscal_year / quarter / calendar_year / month), `series`, `metric_type` (level / yoy_pct / index / pct / pct_pts), `value`, `unit` (gbp_bn, pct, ...). Extra identifying columns are documented per function.
-
-## `[.obr_tbl`
-
-**Subset an obr_tbl, preserving provenance**
-
-Standard data.frame subsetting drops the `obr_tbl` class. This method preserves it (and the provenance attributes) when the result is still a data.frame.
-
-**Usage**
-
-```r
-x[i, j]  # standard data.frame subsetting, provenance preserved
-```
-
-**Returns**
-
-An `obr_tbl` if the subset is two-dimensional, otherwise the underlying vector.
-
----
+Most data functions return an `obr_tbl`, a data frame that records its source, with the columns `period`, `period_type` (fiscal_year, quarter, calendar_year, month, ...), `series`, `metric_type` (level, index, yoy_pct, pct, pct_pts), `value` and `unit` (gbp_bn, pct, index, count_k, ...). EFO tables add `heading`, because the OBR uses one name for several series: "CPI" is a rate and an index. Filter on `unit`, `metric_type` or `heading` as well as `series`. The databank functions add `is_forecast`, and `get_forecasts()` adds `forecast_date`.
 
 ## `as.data.frame.obr_tbl`
 
@@ -36,6 +18,11 @@ Strips the provenance attributes and the `obr_tbl` class so the result interacts
 as.data.frame(x, ...)
 ```
 
+**Arguments**
+
+- `x`: An `obr_tbl`.
+- `...`: Unused.
+
 **Returns**
 
 A plain `data.frame` with no provenance.
@@ -46,7 +33,9 @@ A plain `data.frame` with no provenance.
 
 **Clear cached OBR files**
 
-Deletes all files downloaded and cached by the obr package. The next function call will re-download fresh data from the OBR website. Each edition of a publication is cached separately, and a cached file is used for 7 days before it is downloaded again (`options(obr.cache_ttl = )`, in hours); if a re-download fails, the expired copy is used with a warning.
+Deletes all files downloaded and cached by the obr package. The next function call will re-download fresh data from the OBR website.
+
+Files are cached in `tools::R_user_dir("obr", "cache")`, or the directory set with `options(obr.cache_dir = )`. Each edition of a publication is cached separately, and a cached file is used for 7 days before it is downloaded again, because the OBR sometimes corrects an edition after publishing it; set `options(obr.cache_ttl = )` to a number of hours to change this. If the OBR's website cannot be reached, the newest copy you have is used, with a warning that names its edition. In a folder set with `options(obr.cache_dir = )`, only files that obr downloaded are deleted. Anything else there is left alone.
 
 **Usage**
 
@@ -58,13 +47,23 @@ clear_cache()
 
 Invisibly returns `NULL`.
 
+**Example**
+
+```r
+op <- options(obr.cache_dir = file.path(tempdir(), "obr"))
+clear_cache()
+options(op)
+```
+
 ---
 
 ## `get_efo_economy()`
 
 **Get EFO economy projections**
 
-Downloads (and caches) the OBR Economic and Fiscal Outlook Detailed Forecast Tables - Economy file and returns quarterly economic projections for a chosen measure in tidy long format.
+Downloads (and caches) the economy workbook of the OBR's Economic and Fiscal Outlook and returns one of its headline tables in tidy long format: inflation (Table 1.7), the labour market (Table 1.6) or the output gap (Table 1.14). Inflation and the labour market run from 2008 to the end of the forecast. The output gap runs from 1972 to the newest quarter with data; for the forecast of it, by fiscal year, see `get_public_finances()`.
+
+The inflation table holds each price measure twice, as a rate of growth on a year earlier and as an index. Choose with `metric_type` (`"yoy_pct"` or `"index"`), or with `heading`.
 
 **Usage**
 
@@ -72,13 +71,38 @@ Downloads (and caches) the OBR Economic and Fiscal Outlook Detailed Forecast Tab
 get_efo_economy(
   measure = c("inflation", "labour", "output_gap"),
   refresh = FALSE,
-  vintage = NULL
+  vintage = NULL,
+  period_type = "quarter"
 )
 ```
 
+**Arguments**
+
+- `measure`: Character. `"inflation"` (the default), `"labour"` or `"output_gap"`. See `list_efo_economy_measures()`.
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `vintage`: Optional EFO edition, e.g. `"October 2024"`. If `NULL`, the edition set with `obr_pin()` or, without one, the newest.
+- `period_type`: `"quarter"` (the default), `"calendar_year"`, `"fiscal_year"` or `"all"`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema (columns: `period`, `period_type`, `series`, `metric_type`, `value`, `unit`): periodCalendar quarter, e.g. `"2025Q1"` (character) period_typeAlways `"quarter"` for this function (character) seriesVariable name, e.g. `"CPI"` (character) metric_typeOne of `"index"`, `"yoy_pct"`, `"pct"`, `"level"`, classified from the series name. This is the v0.4.0 fix for the v0.3.x issue where, e.g., CPI Index values and CPI YoY values shared a single `value` column with no machine-readable distinction. valueNumeric value in units described by `unit` unitOne of `"i ...
+An `obr_tbl` with the columns described in `get_efo_table()`.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  inf <- get_efo_economy("inflation")
+  inf[inf$series == "CPI" & inf$metric_type == "yoy_pct", ]
+
+  # Annual unemployment
+  get_efo_economy("labour", period_type = "calendar_year")
+
+  # An earlier edition
+  get_efo_economy("inflation", vintage = "October 2024")
+})
+options(op)
+```
 
 ---
 
@@ -86,7 +110,9 @@ An `obr_tbl` with the standard v0.4.0 schema (columns: `period`, `period_type`, 
 
 **Get EFO fiscal projections (net borrowing components)**
 
-Downloads (and caches) the OBR Economic and Fiscal Outlook Detailed Forecast Tables - Aggregates file and returns the components of net borrowing (Table 6.5) in tidy long format.
+Downloads (and caches) the fiscal workbook of the OBR's Economic and Fiscal Outlook and returns the components of net borrowing (Table 6.5) in tidy long format: current receipts, current expenditure, depreciation, the current budget balance, investment and net borrowing.
+
+Up to November 2025 the OBR published the current budget balance as "Surplus on current budget" (a surplus is positive). From March 2026 it is "Current budget deficit" (a deficit is positive). Labels and signs are returned as published; `obr_headroom()` gives the surplus in every edition.
 
 **Usage**
 
@@ -94,27 +120,77 @@ Downloads (and caches) the OBR Economic and Fiscal Outlook Detailed Forecast Tab
 get_efo_fiscal(refresh = FALSE, vintage = NULL)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `vintage`: Optional EFO edition, e.g. `"October 2024"`. If `NULL`, the edition set with `obr_pin()` or, without one, the newest.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema (columns: `period`, `period_type`, `series`, `metric_type`, `value`, `unit`): periodFiscal year being forecast, e.g. `"2025-26"` (character) period_typeAlways `"fiscal_year"` for this function (character) seriesComponent name, e.g. `"Net borrowing"` (character) metric_typeAlways `"level"` for this function (character) valueProjected value (numeric) unitAlways `"gbp_bn"` for this function (character)
+An `obr_tbl` in GBP billion, one row per fiscal year and series, with the columns described in `get_efo_table()`. `heading` is `"Current budget"`, `"Capital budget"` or `""`; depreciation appears under both.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  efo <- get_efo_fiscal()
+  efo[efo$series == "Net borrowing", ]
+  obr_provenance(efo)$vintage
+
+  # An earlier edition
+  get_efo_fiscal(vintage = "October 2024")
+})
+options(op)
+```
 
 ---
 
 ## `get_efo_table()`
 
-**Get any EFO detailed-forecast table by id**
+**Get an EFO detailed forecast table**
 
-Generic fetcher that takes an EFO table identifier (e.g. `"6.5"`, `"1.7"`, `"4.1"`) and returns the parsed contents in the standard v0.4.0 schema. Use `` to discover which tables are available.
+Downloads (and caches) the workbook that holds a table of the OBR's Economic and Fiscal Outlook (EFO) detailed forecast tables and returns the table in tidy long format. `obr_efo_catalogue()` lists the tables.
+
+Which series a row belongs to. Many tables repeat the same row or column name under several headings: Table 6.1 has "Consumption" for central government, local government and the Bank of England, and Table 1.7 has "CPI" twice, as a growth rate and as an index. `heading` holds the headings a row sits under, outermost first and joined by `" > "`, or `""` if it has none. Use `heading` and `series` together, or `series` with `unit`, to pick one series. Units. `unit` and `metric_type` come from the sheet: the label if it states a unit, otherwise the nearest heading, the unit line or the title. For the few series whose unit the OBR leaves to the reader (hours worked, oil prices) the package supplies it. Quarters and years. Most economy tables have quarterly, calendar-year and fiscal-year rows. The default is the quarterly rows where there are any, and every row otherwise. Use `period_type` for the others. The annual rows are the OBR's own, not sums or averages made here. Editions. The economy tables can be read from March 2020 and the fiscal tables from March 2024 (`obr_efo_vintages()` shows which edition has which). `table_id` means the same table in every edition, even where the OBR numbered it differently. Labels are kept as published, so a series can change its name between editions. Corrections. Where the OBR has plainly mistyped a year, as in the rent growth table of October 2026 ("2028-29", "2023-30", "2030-31"), it is put right with a message. The electricity price is in pounds per megawatt-hour in every edition, although editions before October 2026 head it "Pence per MWh".
 
 **Usage**
 
 ```r
-get_efo_table(table_id, vintage = NULL, refresh = FALSE)
+get_efo_table(table_id, vintage = NULL, refresh = FALSE, period_type = NULL)
 ```
+
+**Arguments**
+
+- `table_id`: Character. The table, e.g. `"6.5"` or `"1.7"`. See `obr_efo_catalogue()`.
+- `vintage`: Optional EFO edition, e.g. `"October 2024"`. If `NULL`, the edition set with `obr_pin()` or, without one, the newest.
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `period_type`: Which rows to return: `"quarter"`, `"calendar_year"`, `"fiscal_year"` or `"all"`. The default, `NULL`, returns the quarterly rows if the table has any and every row if not.
 
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema columns (`period`, `period_type`, `series`, `metric_type`, `value`, `unit`). Returns `NULL` (with a warning) for cross-reference sheets.
+An `obr_tbl` with columns `period`, `period_type`, `series`, `metric_type`, `value`, `unit` and `heading`. Table 6.4 also has `sub_sector`. `period_type` is `"academic_year"` or `"october_september_year"` in the few tables on those years. The sheet's own title is in the `notes` of `obr_provenance()`. `NULL`, with a warning, if the edition does not have the table or its sheet holds only a reference to the EFO report.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  # Components of net borrowing
+  get_efo_table("6.5")
+
+  # CPI inflation by category, by calendar year
+  get_efo_table("1.19", period_type = "calendar_year")
+
+  # Table 6.1 has the same rows for each part of the public sector
+  spending <- get_efo_table("6.1")
+  spending[spending$series == "Consumption", ]
+
+  # An earlier edition
+  get_efo_table("6.5", vintage = "October 2024")
+})
+options(op)
+```
 
 ---
 
@@ -122,7 +198,7 @@ An `obr_tbl` with the standard v0.4.0 schema columns (`period`, `period_type`, `
 
 **Get Total Managed Expenditure**
 
-Downloads (and caches) the OBR Public Finances Databank and returns annual Total Managed Expenditure (TME) in £GBP billion. TME is the broadest measure of UK government spending.
+Downloads (and caches) the OBR's Public Finances Databank and returns annual total managed expenditure (TME), the broadest measure of UK government spending, in GBP billion, outturn and forecast.
 
 **Usage**
 
@@ -130,9 +206,25 @@ Downloads (and caches) the OBR Public Finances Databank and returns annual Total
 get_expenditure(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema. `series` is `"TME"`, `metric_type` is `"level"`, `unit` is `"gbp_bn"`. See `` for column definitions.
+An `obr_tbl` with the columns described in `get_public_finances()`. `series` is `"TME"` and `unit` is `"gbp_bn"`. Rows with `is_forecast` `TRUE` are OBR forecasts.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  tme <- get_expenditure()
+  # Outturn only
+  tail(tme[!tme$is_forecast, ])
+})
+options(op)
+```
 
 ---
 
@@ -140,7 +232,9 @@ An `obr_tbl` with the standard v0.4.0 schema. `series` is `"TME"`, `metric_type`
 
 **Get OBR forecast revisions**
 
-Downloads (and caches) the OBR Forecast Revisions Database, which decomposes each EFO-to-EFO revision in the headline Public Sector Net Borrowing forecast into three top-level components - policy, classifications and one-offs, and underlying (economic determinants) - with sub-components for each.
+Downloads (and caches) the OBR's Forecast Revisions Database. For every forecast since November 2010, it splits the change in public sector net borrowing from the forecast before into policy measures, classification changes and one-offs, and everything else ("underlying": the economy, new outturn data and the OBR's own judgements).
+
+The policy rows include the indirect effects of policy that the OBR has identified, so they differ from the sums in `get_policy_measures()`, which has only the direct cost of each measure. The first year of a revision is sometimes the one that has just ended, with a total and no components. The last often has policy rows and no total, because no earlier forecast went that far; the OBR measures those policy changes against departmental spending that keeps its share of GDP. `"July 2020"` is the forecast in that month's Fiscal sustainability report, updated for the Summer Economic Update. The database calls it "FSR+SEU 2020". It is not an Economic and fiscal outlook, so `obr_efo_vintages()` does not list it.
 
 **Usage**
 
@@ -148,17 +242,46 @@ Downloads (and caches) the OBR Forecast Revisions Database, which decomposes eac
 get_forecast_revisions(unit = c("gbp_bn", "pct_gdp"), refresh = FALSE)
 ```
 
+**Arguments**
+
+- `unit`: Character. Either `"gbp_bn"` (GBP billion, the default) or `"pct_gdp"` (per cent of GDP).
+- `refresh`: Logical. If `TRUE`, re-download even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with columns: forecast_dateForecast vintage, e.g. `"November 2024"` (character). componentRevision component. Top-level rows are `"Total"`, `"Policy"`, `"Classifications and one-offs"`, and `"Underlying"`. Sub-components carry the OBR's `"of which: ..."` labels (character). fiscal_yearFiscal year being revised, e.g. `"2024-25"` (character). valueRevision value, in GBP billion or per cent of GDP per `unit` (numeric). A positive value indicates an upward revision to PSNB.
+An `obr_tbl` with columns:
+
+- `forecast_date`: The forecast that made the change, e.g. `"November 2025"` (character).
+- `component`: `"Total"`, `"Policy"`, `"Classifications and one-offs"` or `"Underlying"`, or a part of one of these, such as `"of which: receipts"` (character).
+- `parent`: For a part, the component it belongs to: `"Policy"` or `"Underlying"`. `NA` for the four components (character).
+- `fiscal_year`: The year whose forecast changed, e.g. `"2024-25"` (character).
+- `value`: The change, in GBP billion or per cent of GDP (numeric). Positive means more borrowing: higher spending or lower receipts.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  rev <- get_forecast_revisions()
+  # The components, without their parts
+  rev[rev$forecast_date == "November 2025" & is.na(rev$parent), ]
+  # How much underlying changes in receipts added to borrowing
+  rev[rev$forecast_date == "November 2025" &
+        rev$component == "of which: receipts" &
+        rev$parent %in% "Underlying", ]
+})
+options(op)
+```
 
 ---
 
 ## `get_forecasts()`
 
-**Get OBR forecast history for a fiscal series**
+**Get every official forecast of a series**
 
-Downloads (and caches) the OBR Historical Official Forecasts Database and returns a tidy long-format data frame showing every forecast the OBR has ever published for a given series. Each row is one forecast for one fiscal year, made at one fiscal event.
+Downloads (and caches) the OBR's Historical Official Forecasts Database and returns the forecast of one series made at each fiscal event, in tidy long format: one row per event and year. The longest series start in 1970. Forecasts before June 2010 were made by HM Treasury.
+
+Each forecast is on the definitions of its day, so a change between two events can be a reclassification rather than a new judgement. The first year or two of a forecast are often already over when it is published, and hold the outturn or estimate of the time. `obr_actual_vs_forecast()` leaves these out. The OBR also lists a restated March 2019 forecast and a supplementary March 2020 one as memo items under some series. They are not returned. The database labels the July 1997 Budget "July 1996"; this is corrected.
 
 **Usage**
 
@@ -166,9 +289,35 @@ Downloads (and caches) the OBR Historical Official Forecasts Database and return
 get_forecasts(series = "PSNB", refresh = FALSE)
 ```
 
+**Arguments**
+
+- `series`: Character. The series to return, by default `"PSNB"` (public sector net borrowing in GBP billion). `list_forecast_series()` lists them.
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema plus a `forecast_date` column (so each row identifies one fiscal-year value at one fiscal event): forecast_dateWhen the forecast was published, e.g. `"March 2024"` periodFiscal year being forecast, e.g. `"2024-25"` period_typeAlways `"fiscal_year"` seriesSeries name as supplied (character) metric_typeOne of `"level"`, `"pct"`, `"yoy_pct"`, set per series. CPI / GDP / real_GDP are `"yoy_pct"` (rates of change); PSNB / receipts / expenditure are `"level"`; the _pct variants and PSND are `"pct"` (% of GDP). valueNumeric forecast value in the unit descr ...
+An `obr_tbl` with columns:
+
+- `forecast_date`: When the forecast was published, e.g. `"March 2024"`
+- `period`: The year being forecast: a fiscal year such as `"2024-25"`, or a calendar year for `"real_GDP"` and `"CPI"`
+- `period_type`: `"fiscal_year"` or `"calendar_year"`
+- `series`: Series name as supplied
+- `metric_type`: `"level"` for amounts, `"pct"` for shares of GDP and `"yoy_pct"` for real GDP growth and CPI inflation
+- `value`: The forecast (numeric)
+- `unit`: `"gbp_bn"` or `"pct"`
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  psnb <- get_forecasts("PSNB")
+
+  # Every forecast of borrowing in 2024-25
+  psnb[psnb$period == "2024-25", ]
+})
+options(op)
+```
 
 ---
 
@@ -176,7 +325,7 @@ An `obr_tbl` with the standard v0.4.0 schema plus a `forecast_date` column (so e
 
 **Get incapacity benefit caseloads**
 
-Downloads (and caches) the OBR Welfare Trends Report charts and tables workbook and returns the combined incapacity benefit caseload since 2008-09, in both absolute terms (thousands of claimants) and as a share of the working-age population.
+How many people claim an incapacity benefit, in thousands and as a share of the working-age population, for 2008-09 to 2023-24. From Chart 3.1 of the OBR's October 2024 Welfare Trends Report.
 
 **Usage**
 
@@ -184,9 +333,24 @@ Downloads (and caches) the OBR Welfare Trends Report charts and tables workbook 
 get_incapacity_caseloads(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, re-download even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema. The two series (`"Claimants"` and `"Share of working age population"`) carry different units: claimants are in thousands and the share is a percentage. After calling, the caller may want to overwrite `unit` to `"count_k"` for the claimants series, since the heuristic classifier cannot infer the "thousands" denomination from the series name alone.
+An `obr_tbl` with columns `period`, `period_type`, `series`, `metric_type`, `value` and `unit`. `"Claimants"` is in thousands (`unit` is `"count_k"`) and `"Share of working age population"` is a percentage (`"pct"`).
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  cases <- get_incapacity_caseloads()
+  cases[cases$series == "Claimants", ]
+})
+options(op)
+```
 
 ---
 
@@ -194,7 +358,9 @@ An `obr_tbl` with the standard v0.4.0 schema. The two series (`"Claimants"` and 
 
 **Get incapacity benefits spending by type**
 
-Downloads (and caches) the OBR Welfare Trends Report charts and tables workbook and returns annual spending on each incapacity benefit as a share of GDP, from 1978-79 to the current forecast horizon.
+Annual spending on each incapacity benefit as a share of GDP, from Chart 1.1 of the OBR's October 2024 Welfare Trends Report.
+
+The data run from 1978-79 to 2028-29, so the last years are forecasts, made in 2024. The seven benefits are sickness benefit, invalidity benefit, severe disablement allowance, incapacity benefit, income support for incapacity, employment and support allowance, and the health part of universal credit. An eighth series, `"Incapacity benefits (total)"`, is their sum, so leave it out before adding up.
 
 **Usage**
 
@@ -202,9 +368,24 @@ Downloads (and caches) the OBR Welfare Trends Report charts and tables workbook 
 get_incapacity_spending(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, re-download even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema. `series` is the benefit name, values are spending as a percentage of GDP, `metric_type` is `"pct"`, `unit` is `"pct"`. See `` for full column docs.
+An `obr_tbl` with columns `period`, `period_type`, `series` (the benefit), `metric_type`, `value` and `unit`. Values are per cent of GDP (`metric_type` and `unit` are `"pct"`).
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  ib <- get_incapacity_spending()
+  unique(ib$series)
+})
+options(op)
+```
 
 ---
 
@@ -212,7 +393,9 @@ An `obr_tbl` with the standard v0.4.0 schema. `series` is the benefit name, valu
 
 **Get the OBR monthly profiles for the public finances**
 
-Downloads (and caches) the monthly profiles workbook the OBR publishes alongside each Economic and Fiscal Outlook. The profiles apportion the full-year EFO forecast for receipts, spending, and the central government net cash requirement (CGNCR) across the twelve months of the fiscal year, so that each month's ONS/HMT public sector finances outturn can be judged against the path implied by the OBR's forecast.
+Downloads (and caches) the monthly profiles the OBR publishes a few weeks after each Economic and Fiscal Outlook (EFO). They spread the EFO's forecast for the current fiscal year over its twelve months, for receipts, spending, borrowing, debt and the central government net cash requirement (CGNCR), so that each month's public sector finances from the ONS can be compared with the forecast.
+
+The OBR calls the profiles broad-brush and illustrative; see the Notes sheet of its workbook. Labels are kept as published, spelling included.
 
 **Usage**
 
@@ -224,9 +407,34 @@ get_monthly_profiles(
 )
 ```
 
+**Arguments**
+
+- `sheet`: `"profiles"` (the default) for receipts, spending, borrowing and debt, or `"cgncr"` for the breakdown of the CGNCR, which starts with the October 2024 edition.
+- `vintage`: Optional EFO edition, e.g. `"March 2026"`, from November 2020. If `NULL`, the edition set with `obr_pin()` or, without one, the newest.
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard schema columns (`period`, `period_type`, `series`, `metric_type`, `value`, `unit`). Monthly rows have `period_type = "month"` and `period` in `"YYYY-MM"` format; each series also carries one `period_type = "fiscal_year"` row holding the full-year EFO forecast the profile sums to. All values are GBP billion.
+An `obr_tbl` with columns `period`, `period_type`, `series`, `metric_type`, `value`, `unit` and `heading`. Each series has twelve rows with `period_type` `"month"` (`period` is `"YYYY-MM"`) and one with `"fiscal_year"` for the full year, apart from a few the OBR gives only by month or only for the year. Values are in GBP billion except four memo items: net borrowing and net debt as a per cent of GDP, RPI inflation, and in March 2022 an index of real GDP. `unit` tells them apart. Some rows appear twice, such as "VAT", which is under both "HMRC cash receipts" and "Central government current receipts" (accrued). `heading` holds the rows a series is part of, outermost first and joined by `" > "`, or `""`.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  mp <- get_monthly_profiles()
+
+  # Net borrowing by month
+  mp[mp$series == "Public sector net borrowing" & mp$period_type == "month", ]
+
+  # VAT, as cash and as accrued
+  mp[mp$series == "VAT" & mp$period_type == "fiscal_year", ]
+
+  # What makes up the central government net cash requirement
+  get_monthly_profiles("cgncr")
+})
+options(op)
+```
 
 ---
 
@@ -242,9 +450,20 @@ Deprecated since obr 0.5.1. In July 2026 the OBR restructured the Fiscal Risks a
 get_pension_projections(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Ignored. Retained so existing calls do not error.
+
 **Returns**
 
 `NULL`, invisibly.
+
+**Example**
+
+```r
+# Deprecated since 0.5.1: emits a warning and returns NULL.
+suppressWarnings(get_pension_projections())
+```
 
 ---
 
@@ -252,7 +471,9 @@ get_pension_projections(refresh = FALSE)
 
 **Get OBR policy measures by fiscal event**
 
-Downloads (and caches) the OBR Policy Measures Database, a single workbook that lists every tax or spending measure scored at a UK fiscal event, with the Exchequer effect in GBP million for each year of the forecast horizon. Tax measures cover 1970 to date; spending measures cover 2010 to date.
+Downloads (and caches) the OBR's Policy Measures Database: the cost or saving of every tax measure since Budget 1970 and every spending measure since the June 2010 Budget, in GBP million for each year.
+
+A measure that affects several taxes or kinds of spending has a row for each, and a few have more than one row for the same head, so sum over a measure's rows to get its total. Only direct effects are counted; `get_forecast_revisions()` includes the indirect effects too. The Treasury costed a measure for the two to five years after it was announced. The OBR carries each costing on to the end of its latest forecast in line with nominal GDP. For an old measure, most values are therefore extrapolations, and the OBR warns that they are uncertain.
 
 **Usage**
 
@@ -265,9 +486,38 @@ get_policy_measures(
 )
 ```
 
+**Arguments**
+
+- `type`: Character vector. Which measures to return: `"tax"`, `"spending"`, or both (the default).
+- `search`: Optional character. A regular expression to look for in `measure` and `head`, ignoring case. For example, `search = "alcohol"` keeps any measure whose description or head mentions alcohol.
+- `since`: Optional fiscal year, e.g. `"2020-21"`. Drops the costs in earlier years. It does not drop earlier measures: use `event` for that.
+- `refresh`: Logical. If `TRUE`, re-download even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with columns: eventFiscal event that scored the measure, e.g. `"Budget 2024"` (character) measurePlain-English description of the measure (character) headTax head (for tax measures) or spending head (character) fiscal_yearFiscal year being scored, e.g. `"2024-25"` (character) value_mnExchequer effect in GBP million. For tax measures, a positive value raises revenue; for spending measures, a positive value increases spending (numeric)
+An `obr_tbl` with columns:
+
+- `type`: `"tax"` or `"spending"` (character).
+- `event`: The fiscal event, as the OBR names it, e.g. `"Autumn Budget 2024"`. A second Budget in a year is `"Budget 2015 #2"` (character).
+- `measure`: Description of the measure (character).
+- `head`: The tax or kind of spending affected (character).
+- `fiscal_year`: Fiscal year, e.g. `"2024-25"` (character).
+- `value_mn`: Effect on the public finances in GBP million (numeric). For tax and spending alike, positive is a gain to the Exchequer and reduces borrowing: a tax rise or a spending cut. Negative is a tax cut or higher spending.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  measures <- get_policy_measures(since = "2024-25")
+  head(measures[measures$event == "Autumn Budget 2024" &
+                  measures$fiscal_year == "2025-26", ])
+
+  # Alcohol duty measures and their effect since 2010-11
+  get_policy_measures(type = "tax", search = "alcohol", since = "2010-11")
+})
+options(op)
+```
 
 ---
 
@@ -275,7 +525,7 @@ An `obr_tbl` with columns: eventFiscal event that scored the measure, e.g. `"Bud
 
 **Get Public Sector Net Borrowing (PSNB)**
 
-Downloads (and caches) the OBR Public Finances Databank and returns annual Public Sector Net Borrowing in £GBP billion. A positive value means the government is borrowing (deficit); a negative value means a surplus.
+Downloads (and caches) the OBR's Public Finances Databank and returns annual public sector net borrowing in GBP billion, outturn and forecast. A positive value is a deficit and a negative value a surplus.
 
 **Usage**
 
@@ -283,9 +533,25 @@ Downloads (and caches) the OBR Public Finances Databank and returns annual Publi
 get_psnb(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema. `series` is `"PSNB"`, `metric_type` is `"level"`, `unit` is `"gbp_bn"`. See `` for column definitions.
+An `obr_tbl` with the columns described in `get_public_finances()`. `series` is `"PSNB"` and `unit` is `"gbp_bn"`. Rows with `is_forecast` `TRUE` are OBR forecasts.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  psnb <- get_psnb()
+  # Outturn only
+  tail(psnb[!psnb$is_forecast, ])
+})
+options(op)
+```
 
 ---
 
@@ -293,7 +559,7 @@ An `obr_tbl` with the standard v0.4.0 schema. `series` is `"PSNB"`, `metric_type
 
 **Get Public Sector Net Debt (PSND)**
 
-Downloads (and caches) the OBR Public Finances Databank and returns annual Public Sector Net Debt in £GBP billion.
+Downloads (and caches) the OBR's Public Finances Databank and returns annual public sector net debt at the end of March in GBP billion, outturn and forecast.
 
 **Usage**
 
@@ -301,9 +567,25 @@ Downloads (and caches) the OBR Public Finances Databank and returns annual Publi
 get_psnd(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema. `series` is `"PSND"`, `metric_type` is `"level"`, `unit` is `"gbp_bn"`. See `` for column definitions.
+An `obr_tbl` with the columns described in `get_public_finances()`. `series` is `"PSND"` and `unit` is `"gbp_bn"`. Rows with `is_forecast` `TRUE` are OBR forecasts.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  psnd <- get_psnd()
+  # Outturn only
+  tail(psnd[!psnd$is_forecast, ])
+})
+options(op)
+```
 
 ---
 
@@ -311,7 +593,9 @@ An `obr_tbl` with the standard v0.4.0 schema. `series` is `"PSND"`, `metric_type
 
 **Get all Public Finances Databank aggregates**
 
-Downloads (and caches) the OBR Public Finances Databank and returns all aggregate fiscal series in tidy long format. Covers outturn from 1946-47 and OBR projections through the current forecast horizon.
+Downloads (and caches) the OBR's Public Finances Databank and returns every fiscal aggregate on its GBP billion sheet in tidy long format: receipts, spending, deficit and debt measures, nominal GDP, the output gap and the GDP deflator. The longest series start in 1946-47.
+
+The databank joins outturn from the Office for National Statistics to the forecast in the latest Economic and Fiscal Outlook. `is_forecast` marks the forecast years, using the OBR's note on the sheet. Leave them out for a history: `x[!x$is_forecast, ]`.
 
 **Usage**
 
@@ -319,9 +603,33 @@ Downloads (and caches) the OBR Public Finances Databank and returns all aggregat
 get_public_finances(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` (a `data.frame` with attached provenance) with the standard v0.4.0 schema (columns: `period`, `period_type`, `series`, `metric_type`, `value`, `unit`): periodFiscal year (character, e.g. `"2024-25"`) period_typeAlways `"fiscal_year"` for this function seriesSeries name (character) metric_typeUsually `"level"`; ratio or index series get a more specific value derived from the series name valueNumeric value in units described by `unit` unitUsually `"gbp_bn"`; ratios and indices override Use `` to extract source URL, vintage, and retrieval time.
+An `obr_tbl` (a `data.frame` with provenance, see `obr_provenance()`) with columns:
+
+- `period`: Fiscal year (character, e.g. `"2024-25"`)
+- `period_type`: `"fiscal_year"`
+- `series`: Series name as published
+- `metric_type`: `"level"`, except `"pct"` for the output gap and `"index"` for the GDP deflator
+- `value`: The value (numeric)
+- `unit`: `"gbp_bn"`, except `"pct"` for the output gap (per cent of GDP) and `"index"` for the GDP deflator
+- `is_forecast`: `TRUE` for the years the OBR forecasts, `FALSE` for outturn
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  pf <- get_public_finances()
+  unique(pf$series)
+  obr_provenance(pf)
+})
+options(op)
+```
 
 ---
 
@@ -329,7 +637,7 @@ An `obr_tbl` (a `data.frame` with attached provenance) with the standard v0.4.0 
 
 **Get public sector receipts by tax type**
 
-Downloads (and caches) the OBR Public Finances Databank and returns public sector current receipts broken down by individual tax type, in tidy long format. Coverage begins in 1999-00.
+Downloads (and caches) the OBR's Public Finances Databank and returns public sector current receipts by tax in GBP billion, from 1999-00 to the end of the forecast. The last two series, "Public sector current receipts" and "National accounts taxes", are totals.
 
 **Usage**
 
@@ -337,9 +645,24 @@ Downloads (and caches) the OBR Public Finances Databank and returns public secto
 get_receipts(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema (columns: `period`, `period_type`, `series`, `metric_type`, `value`, `unit`). `series` is the tax or receipt category, `metric_type` is `"level"`, `unit` is `"gbp_bn"`. See `` for full column docs.
+An `obr_tbl` with the columns described in `get_public_finances()`. `unit` is `"gbp_bn"`. Rows with `is_forecast` `TRUE` are OBR forecasts.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  receipts <- get_receipts()
+  receipts[grepl("income tax", receipts$series, ignore.case = TRUE), ]
+})
+options(op)
+```
 
 ---
 
@@ -347,7 +670,9 @@ An `obr_tbl` with the standard v0.4.0 schema (columns: `period`, `period_type`, 
 
 **Get working-age welfare spending**
 
-Downloads (and caches) the OBR Welfare Trends Report charts and tables workbook and returns annual working-age welfare spending as a share of GDP, split into incapacity-related and non-incapacity spending.
+Annual working-age welfare spending as a share of GDP, split into incapacity benefits and other spending, from Chart 1.3 of the OBR's October 2024 Welfare Trends Report.
+
+The data run from 1978-79 to 2028-29, so the last years are forecasts, made in 2024. That report is the OBR's latest on incapacity benefits. Later ones cover other subjects and do not update the chart.
 
 **Usage**
 
@@ -355,9 +680,25 @@ Downloads (and caches) the OBR Welfare Trends Report charts and tables workbook 
 get_welfare_spending(refresh = FALSE)
 ```
 
+**Arguments**
+
+- `refresh`: Logical. If `TRUE`, re-download even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema (columns: `period`, `period_type`, `series`, `metric_type`, `value`, `unit`). Values are spending as a percentage of GDP; `metric_type` is `"pct"`, `unit` is `"pct"`.
+An `obr_tbl` with columns `period`, `period_type`, `series`, `metric_type`, `value` and `unit`. Values are per cent of GDP (`metric_type` and `unit` are `"pct"`).
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  welfare <- get_welfare_spending()
+  welfare[welfare$series == "Working-age incapacity benefits spending" &
+            welfare$period >= "2000-01", ]
+})
+options(op)
+```
 
 ---
 
@@ -365,7 +706,7 @@ An `obr_tbl` with the standard v0.4.0 schema (columns: `period`, `period_type`, 
 
 **List available EFO economy measures**
 
-Returns a data frame of the economy measures available via ``, showing the `measure` name to pass and a short description of what each covers.
+Returns a data frame of the measures `get_efo_economy()` takes. Every other economy table is available from `get_efo_table()`.
 
 **Usage**
 
@@ -375,7 +716,13 @@ list_efo_economy_measures()
 
 **Returns**
 
-A data frame with columns `measure`, `sheet`, and `description`.
+A data frame with columns `measure`, `sheet` (the table's identifier in `obr_efo_catalogue()`) and `description`.
+
+**Example**
+
+```r
+list_efo_economy_measures()
+```
 
 ---
 
@@ -383,7 +730,7 @@ A data frame with columns `measure`, `sheet`, and `description`.
 
 **List available forecast series**
 
-Returns a data frame showing the series names accepted by ``, the corresponding Excel sheet in the OBR Historical Official Forecasts Database, and a plain-English description.
+Returns a data frame of the series names `get_forecasts()` accepts, the sheet of the OBR's Historical Official Forecasts Database each comes from, and what it is. The database has about a hundred more sheets, mostly individual taxes, spending lines and economic variables since 2010.
 
 **Usage**
 
@@ -395,26 +742,66 @@ list_forecast_series()
 
 A data frame with columns `series`, `sheet`, and `description`.
 
+**Example**
+
+```r
+list_forecast_series()
+```
+
 ---
 
 ## `obr_actual_vs_forecast()`
 
-**Pair OBR forecasts with PFD outturn**
+**Compare OBR forecasts with outturn**
 
-Joins the long-format Historical Forecasts Database for a given series against the Public Finances Databank outturn for the same series. Returns one row per (forecast vintage, fiscal year) where both an OBR forecast value and an ONS outturn value exist, with the forecast error (`value_forecast - value_actual`) computed.
+Matches every forecast of a fiscal series (`get_forecasts()`) with what happened, from the OBR's Public Finances Databank (`get_public_finances()`), and works out the error.
+
+Only real forecasts of years that have since ended are returned. A forecast for a year that was already over when it was published is left out, because the database holds the outturn of the time there. So are years the databank still marks as forecast. `horizon` counts fiscal years from the one the forecast was made in: 0 is the year in progress, 1 the next. A March 2024 forecast of 2024-25 has horizon 1 and an October 2024 one horizon 0. Outturn is on today's definitions and each forecast on those of its day. For a series that has been redefined, part of the error is reclassification.
 
 **Usage**
 
 ```r
 obr_actual_vs_forecast(
-  series = c("PSNB", "PSND", "expenditure"),
+  series = c("PSNB", "PSNB_pct", "PSND", "receipts", "receipts_pct", "expenditure",
+    "expenditure_pct", "GDP"),
   refresh = FALSE
 )
 ```
 
+**Arguments**
+
+- `series`: The series: `"PSNB"` (the default), `"PSNB_pct"`, `"PSND"`, `"receipts"`, `"receipts_pct"`, `"expenditure"`, `"expenditure_pct"` or `"GDP"` (nominal). `list_forecast_series()` says what each is. The databank has no outturn for `"real_GDP"` and `"CPI"`.
+- `refresh`: Logical. If `TRUE`, download again even if cached copies exist. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with columns `forecast_date`, `period` (fiscal year being forecast), `period_type`, `series`, `unit`, `value_forecast` (from HFD), `value_actual` (from PFD outturn), and `error` (`value_forecast - value_actual`). Provenance points at the HFD; the PFD source URL is recorded in `notes`.
+An `obr_tbl`, earliest forecast first, with columns:
+
+- `forecast_date`: When the forecast was published
+- `period,period_type`: The fiscal year forecast
+- `series,unit`: The series, and `"gbp_bn"` or `"pct"` (of GDP)
+- `horizon`: Fiscal years between the forecast and the year
+- `value_forecast,value_actual`: Forecast and outturn
+- `error`: `value_forecast - value_actual`
+
+The provenance is that of the forecasts, with the databank in the `notes`.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  errors <- obr_actual_vs_forecast("PSNB")
+
+  # How the forecast for 2024-25 moved towards the outturn
+  errors[errors$period == "2024-25", ]
+
+  # Average size of the year-ahead error since 2010
+  ahead <- errors[errors$horizon == 1 & errors$period >= "2010-11", ]
+  mean(abs(ahead$error))
+})
+options(op)
+```
 
 ---
 
@@ -424,15 +811,29 @@ An `obr_tbl` with columns `forecast_date`, `period` (fiscal year being forecast)
 
 Returns the most recent EFO that had been published on or before `date`. Useful for reproducing analyses as they would have looked at a given point in time, before subsequent forecast revisions.
 
+The dates are part of the package, so it cannot know an EFO published after its own release. If `date` is more than 90 days after the newest one it knows, a warning says so.
+
 **Usage**
 
 ```r
 obr_as_of(date, publication = "EFO")
 ```
 
+**Arguments**
+
+- `date`: A single Date, or text in the form `"2024-11-15"`.
+- `publication`: Currently only `"EFO"` is supported.
+
 **Returns**
 
 A length-one character vector containing the vintage label, e.g. `"October 2024"`.
+
+**Example**
+
+```r
+obr_as_of("2024-11-15")
+obr_as_of(Sys.Date())
+```
 
 ---
 
@@ -440,25 +841,60 @@ A length-one character vector containing the vintage label, e.g. `"October 2024"
 
 **Compare two EFO vintages**
 
-Pulls the same EFO table from two vintages and returns a tidy diff with a revision column (`value_b - value_a`). Useful for quantifying how the OBR's view changed between fiscal events.
+Gets the same EFO table from two editions and returns the values side by side with the revision, `value_b - value_a`.
+
+Rows are matched on period, series, heading and unit, ignoring capitals. Only rows in both editions are returned. Series that are in one edition and not the other, because the OBR added, dropped or renamed them, are counted in a message. For instance the current budget balance is "Surplus on current budget" up to November 2025 and "Current budget deficit" since; `obr_headroom()` gives it on one basis. An index is only matched with an index on the same base. When the OBR moves its base year, compare the growth rates.
 
 **Usage**
 
 ```r
-obr_compare_vintages(vintage_a, vintage_b, what = "fiscal", refresh = FALSE)
+obr_compare_vintages(
+  vintage_a,
+  vintage_b,
+  what = "fiscal",
+  refresh = FALSE,
+  period_type = NULL
+)
 ```
+
+**Arguments**
+
+- `vintage_a, vintage_b`: EFO editions, e.g. `"October 2024"` and `"March 2026"`. `obr_efo_vintages()` shows which edition has which tables.
+- `what`: The table to compare: `"fiscal"` (Table 6.5, the default), `"inflation"` (1.7), `"labour"` (1.6), `"output_gap"` (1.14), or any `table_id` from `obr_efo_catalogue()`, e.g. `"6.13"`.
+- `refresh`: Logical. If `TRUE`, download again even if cached copies exist. Defaults to `FALSE`.
+- `period_type`: Which rows to compare, as in `get_efo_table()`. By default the quarterly rows if the table has any and every row if not.
 
 **Returns**
 
-An `obr_tbl` with the standard v0.4.0 schema columns (`period`, `period_type`, `series`, `metric_type`, `unit`) plus `value_a`, `value_b`, and `revision` (`value_b - value_a`). Provenance points at the second vintage; the first vintage URL is recorded in the `notes` field.
+An `obr_tbl` with columns `period`, `period_type`, `series`, `metric_type`, `unit`, `heading`, `value_a`, `value_b` and `revision` (`value_b - value_a`), plus `sub_sector` for Table 6.4. Labels are those of `vintage_b`. The provenance is that of `vintage_b`, with the other edition in the `notes`.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  change <- obr_compare_vintages("March 2026", "October 2026")
+  change[change$series == "Net borrowing", ]
+
+  # Annual inflation forecasts
+  obr_compare_vintages("March 2026", "October 2026",
+                       what = "inflation", period_type = "calendar_year")
+
+  # Any other table, here debt interest
+  obr_compare_vintages("March 2026", "October 2026", what = "6.16")
+})
+options(op)
+```
 
 ---
 
 ## `obr_efo_catalogue()`
 
-**List the EFO detailed-forecast tables this package can fetch**
+**List the EFO detailed forecast tables this package can read**
 
-Returns a data frame describing every Detailed Forecast Table in the OBR Economic and Fiscal Outlook (Aggregates and Economy workbooks) that `` knows how to parse.
+Returns a data frame of the detailed forecast tables in the OBR's Economic and Fiscal Outlook that `get_efo_table()` can read: 17 from the fiscal (Aggregates) workbook and 22 from the Economy workbook. The receipts, expenditure, policy and debt interest workbooks are not covered.
+
+`table_id` is the OBR's own numbering from March 2025 onwards. Earlier editions number some economy tables differently: household disposable income is 1.12 here and 1.13 in October 2024. `get_efo_table()` finds a table by its title, so `table_id` means the same table in every edition, and says so when that edition gives it another number. Tables 6.11 and 6.15 have numbers only in the March 2024 edition. Since then their sheets only refer to a table in the EFO report, and `get_efo_table()` returns `NULL` with a warning.
 
 **Usage**
 
@@ -468,15 +904,35 @@ obr_efo_catalogue()
 
 **Returns**
 
-A data frame with columns: table_idThe EFO table identifier (e.g. `"6.5"`, `"1.7"`). fileWhich EFO workbook the table sits in: `"aggregates"` or `"economy"`. sectionTheme tag (e.g. `"GDP"`, `"Labour"`, `"Debt"`). titleHuman-readable title taken from the OBR contents page. layoutLayout family the parser uses: `"quarterly_wide"`, `"quarterly_single"`, `"annual_year_wide"`, `"fiscal_year_wide"`, or `"cross_reference"`. default_metric_typeDefault `metric_type` applied to series whose name does not signal otherwise. `NA` lets the heuristic decide per row. default_unitDefault `unit` for the same.
+A data frame with columns:
+
+- `table_id`: The table's identifier, e.g. `"6.5"` or `"1.7"`.
+- `file`: The workbook it is in: `"aggregates"` or `"economy"`.
+- `section`: Theme, e.g. `"GDP"`, `"Labour"`, `"Debt"`.
+- `title`: What the table holds.
+- `layout`: How the sheet is laid out, for the package's own use.
+- `default_metric_type,default_unit`: What a series gets when the OBR's sheet does not state its unit. `NA` for tables that mix units.
+- `title_pattern`: Regular expression that finds the table's title.
+
+**Example**
+
+```r
+head(obr_efo_catalogue())
+
+# All tables in the Debt section
+tables <- obr_efo_catalogue()
+tables[tables$section == "Debt", c("table_id", "title")]
+```
 
 ---
 
 ## `obr_efo_vintages()`
 
-**List known OBR Economic and Fiscal Outlook vintages**
+**List OBR Economic and Fiscal Outlooks**
 
-Returns a data frame of every EFO published since the OBR was created in June 2010, with publication dates and the URL slug used in the OBR's download links. Use this to look up which vintages can be pinned via `` or passed to vintage = arguments on `` and ``.
+Every Economic and Fiscal Outlook (EFO) from the first, in June 2010, to the newest this version of the package knows, with its publication date and which of its workbooks the package can read.
+
+Pass a `vintage` to `obr_pin()`, `get_efo_fiscal()`, `get_efo_economy()`, `get_efo_table()`, `get_monthly_profiles()`, `obr_headroom()` or `obr_compare_vintages()`. Headline figures from every edition are in `get_forecasts()`, whatever the last three columns say.
 
 **Usage**
 
@@ -486,7 +942,24 @@ obr_efo_vintages()
 
 **Returns**
 
-A data frame with columns: publicationAlways `"EFO"`. vintageVintage label, e.g. `"March 2026"`. datePublication date of the EFO (Date). slugURL slug used by the OBR for that vintage's download pages.
+A data frame with one row per edition, oldest first, and columns:
+
+- `publication`: Always `"EFO"`.
+- `vintage`: Label of the edition, e.g. `"March 2026"`.
+- `date`: Publication date (Date).
+- `slug`: The edition's name in the OBR's download addresses.
+- `fiscal_tables`: `TRUE` if the package can read the fiscal tables (numbers starting 6), from March 2024.
+- `economy_tables`: `TRUE` if it can read the economy tables (numbers starting 1), from March 2020.
+- `monthly_profiles`: `TRUE` if it can read the monthly profiles, from November 2020.
+
+**Example**
+
+```r
+tail(obr_efo_vintages(), 5)
+
+# Editions with the detailed fiscal tables
+with(obr_efo_vintages(), vintage[fiscal_tables])
+```
 
 ---
 
@@ -494,7 +967,13 @@ A data frame with columns: publicationAlways `"EFO"`. vintageVintage label, e.g.
 
 **Get the current UK fiscal rules**
 
-Returns a data frame describing the Charter for Budget Responsibility fiscal rules currently in force, as encoded in the package at the time of release. Numerical headroom against each rule is not shipped as a constant because it is updated at every fiscal event and would go stale within months; users should derive headroom from the current EFO output of ``, or consult the OBR's EFO press release for the relevant vintage.
+Returns the three numerical fiscal rules in the Charter for Budget Responsibility, Autumn 2025, published in February 2026. They are written into the package, so check for a newer Charter if the package is old. For the margin against the stability rule see `obr_headroom()`.
+
+- Stability rule: the current budget must be in surplus in 2029-30, until 2029-30 is the third year of the forecast. From then on it must be in balance or surplus from the third year of each forecast.
+- Investment rule: debt, measured by public sector net financial liabilities (PSNFL), must be falling as a share of the economy by the same year.
+- Welfare cap: welfare spending must be within a cap and margin set by the Treasury. The OBR assesses it formally at the first Budget of each Parliament.
+
+The Charter is made under the Budget Responsibility and National Audit Act 2011. The Budget Responsibility Act 2024 added the fiscal lock to it: the OBR must report on any fiscally significant measure, meaning one that costs or raises at least 1% of GDP in a year, announced without a forecast.
 
 **Usage**
 
@@ -504,7 +983,21 @@ obr_fiscal_rules()
 
 **Returns**
 
-A data frame with columns: ruleShort rule code: `"stability"`, `"investment"`, `"welfare_cap"`. metricThe metric the rule binds on. target_descriptionPlain-English target. target_year_ruleHow the target year is set under the Charter. direction_of_passSign convention for headroom. source_charterCharter version that defines the rule. source_actAct of Parliament backing the rule.
+A data frame with one row per rule and columns:
+
+- `rule`: `"stability"`, `"investment"` or `"welfare_cap"`
+- `metric`: What is measured
+- `target_description`: What the rule asks for
+- `target_year_rule`: How the target year is set
+- `direction_of_pass`: Which direction is more headroom
+- `source_charter`: The Charter that sets the rule
+- `source_act`: The Act the Charter is made under
+
+**Example**
+
+```r
+obr_fiscal_rules()[, c("rule", "target_description", "target_year_rule")]
+```
 
 ---
 
@@ -512,7 +1005,7 @@ A data frame with columns: ruleShort rule code: `"stability"`, `"investment"`, `
 
 **Build a wide real-time panel of OBR forecasts**
 
-Takes the long-format Historical Forecasts Database output of `` and pivots it to a wide panel with one row per forecast vintage (e.g. `"March 2024"`) and one column per fiscal year being forecast (e.g. `"2024-25"`). The first column is the forecast vintage; remaining columns are numeric forecast values.
+Turns the output of `get_forecasts()` into a table with one row per forecast (e.g. `"March 2024"`) and one column per year being forecast (e.g. `"2024-25"`). This is how the OBR's own database is laid out: read down a column to see how the forecast for one year changed.
 
 **Usage**
 
@@ -524,9 +1017,27 @@ obr_forecast_panel(
 )
 ```
 
+**Arguments**
+
+- `series`: Character. Series to return; see `list_forecast_series()`. Defaults to `"PSNB"`.
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `order_chronologically`: Logical. If `TRUE` (the default), rows run from the earliest forecast to the latest. If `FALSE`, they are in the order of the OBR's sheet.
+
 **Returns**
 
-An `obr_tbl` whose first column (`forecast_date`) is character and whose remaining columns are numeric forecast values, one per fiscal year. Provenance is inherited from the underlying call to `` and a `notes` field describes the panel.
+An `obr_tbl` whose first column, `forecast_date`, is character and whose other columns are numeric, one per year. `NA` means that forecast did not cover that year.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  panel <- obr_forecast_panel("PSNB")
+  # Every forecast of borrowing in 2024-25
+  panel[, c("forecast_date", "2024-25")]
+})
+options(op)
+```
 
 ---
 
@@ -534,7 +1045,9 @@ An `obr_tbl` whose first column (`forecast_date`) is character and whose remaini
 
 **Compute the stability-rule margin from the EFO forecast**
 
-Returns the current budget surplus for every year of an EFO forecast, derived from Table 6.5 (Components of net borrowing). Under the Charter for Budget Responsibility's stability rule the current budget must be in balance or surplus by the target year, so the value in the target year is the margin, or "headroom", against the rule: positive means the rule is met with room to spare, negative means it is missed.
+Returns the current budget surplus in every year of an EFO forecast, from Table 6.5 (Components of net borrowing). The Charter for Budget Responsibility's stability rule is that the current budget must be in surplus in the target year, so the value in that year is the margin, or "headroom", against the rule: positive means the rule is met with room to spare, negative that it is missed.
+
+The OBR publishes a surplus up to November 2025 and a deficit from March 2026. The result here is a surplus in every edition. The target year is 2029-30, until that is the third year of the forecast; after that it is the third year of each forecast (see `obr_fiscal_rules()`). The function does not choose the year for you, since earlier editions were judged against other rules. Pass `target_year` to mark one.
 
 **Usage**
 
@@ -542,9 +1055,26 @@ Returns the current budget surplus for every year of an EFO forecast, derived fr
 obr_headroom(vintage = NULL, target_year = NULL, refresh = FALSE)
 ```
 
+**Arguments**
+
+- `vintage`: Optional EFO edition from March 2024 on, e.g. `"March 2026"`. If `NULL`, the edition set with `obr_pin()` or, without one, the newest.
+- `target_year`: Optional fiscal year (e.g. `"2029-30"`). If supplied, the column `is_target_year` marks it.
+- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+
 **Returns**
 
-An `obr_tbl` with the standard schema columns (`period`, `period_type`, `series`, `metric_type`, `value`, `unit`), where `series` is `"Current budget surplus"` and `value` is in GBP billion (positive = surplus = headroom under the stability rule). If `target_year` is supplied, an additional logical `is_target_year` column is included.
+An `obr_tbl` with one row per fiscal year and columns `period`, `period_type`, `series` (`"Current budget surplus"`), `metric_type`, `value` (GBP billion, positive for a surplus), `unit` and, if `target_year` is supplied, `is_target_year`.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  margin <- obr_headroom(target_year = "2029-30")
+  margin[margin$is_target_year, ]
+})
+options(op)
+```
 
 ---
 
@@ -552,7 +1082,7 @@ An `obr_tbl` with the standard schema columns (`period`, `period_type`, `series`
 
 **Pin a session-wide OBR EFO vintage**
 
-Sets the EFO vintage that `` and `` will use when called without an explicit vintage = argument. The pin is stored as the option `obr.efo_vintage` and lasts for the R session unless overwritten or removed via ``.
+Sets the edition that `get_efo_fiscal()`, `get_efo_economy()`, `get_efo_table()`, `get_monthly_profiles()` and `obr_headroom()` use when called without a `vintage`. The databank and the databases have one current edition each and are not affected. The pin is stored as the option `obr.efo_vintage` and lasts for the R session unless overwritten or removed via `obr_unpin()`.
 
 **Usage**
 
@@ -560,9 +1090,25 @@ Sets the EFO vintage that `` and `` will use when called without an explicit vin
 obr_pin(vintage = NULL)
 ```
 
+**Arguments**
+
+- `vintage`: Vintage label such as `"October 2024"`. See `obr_efo_vintages()` for the full list. A well-formed label that is not yet in the package's EFO calendar (e.g. a brand-new EFO published after this package version was released) is accepted with a warning: download URLs are then constructed from the OBR's slug convention, so a new EFO can be pinned on publication day. If `NULL`, this function clears the pin (equivalent to calling `obr_unpin()`).
+
 **Returns**
 
 Invisibly returns the pinned vintage string, or `NULL` after clearing.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  obr_pin("October 2024")
+  obr_pinned()
+  obr_unpin()
+})
+options(op)
+```
 
 ---
 
@@ -570,7 +1116,7 @@ Invisibly returns the pinned vintage string, or `NULL` after clearing.
 
 **Show the currently pinned OBR EFO vintage**
 
-Returns the vintage string currently active via ``, or `NULL` if no pin is set.
+Returns the vintage string currently active via `obr_pin()`, or `NULL` if no pin is set.
 
 **Usage**
 
@@ -581,6 +1127,12 @@ obr_pinned()
 **Returns**
 
 Either a length-one character vector or `NULL`.
+
+**Example**
+
+```r
+obr_pinned()
+```
 
 ---
 
@@ -596,9 +1148,32 @@ Returns the provenance list attached to an `obr_tbl`: the OBR publication it cam
 obr_provenance(x)
 ```
 
+**Arguments**
+
+- `x`: An `obr_tbl` (or any object; returns `NULL` if none attached).
+
 **Returns**
 
-A named list of provenance fields, or `NULL` if no provenance is attached. Fields: publicationShort code: `"PFD"`, `"HFD"`, `"EFO"`, `"WTR"`, `"FSR"`, `"PMD"`. vintagePublication vintage label, e.g. `"March 2026"`. source_urlCanonical OBR download URL the data came from. retrieved`POSIXct` timestamp of when the file was downloaded or last validated in the cache. file_md5MD5 fingerprint of the underlying spreadsheet. package_version`obr` package version that produced the object. notesOptional free-text notes, or `NULL`.
+A named list of provenance fields, or `NULL` if no provenance is attached. Fields:
+
+- `publication`: Short code: `"EFO"`, `"EFO-MP"` (monthly profiles), `"PFD"` (databank), `"HFD"` (historical forecasts), `"FRD"` (forecast revisions), `"PMD"` (policy measures) or `"WTR"` (welfare trends).
+- `vintage`: Publication vintage label, e.g. `"March 2026"`.
+- `source_url`: Canonical OBR download URL the data came from.
+- `retrieved`: `POSIXct` time the file was downloaded.
+- `file_md5`: MD5 fingerprint of the underlying spreadsheet.
+- `package_version`: `obr` package version that produced the object.
+- `notes`: Optional free-text notes, or `NULL`.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  psnb <- get_psnb()
+  obr_provenance(psnb)
+})
+options(op)
+```
 
 ---
 
@@ -606,7 +1181,7 @@ A named list of provenance fields, or `NULL` if no provenance is attached. Field
 
 **Clear the pinned OBR EFO vintage**
 
-Removes any pin set by ``. After unpinning, `` and `` revert to resolving the most recent live EFO via the dynamic URL resolver.
+Removes any pin set by `obr_pin()`, so that functions use the newest EFO again.
 
 **Usage**
 
@@ -618,13 +1193,24 @@ obr_unpin()
 
 Invisibly returns the previously pinned vintage (or `NULL` if no pin was set).
 
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  obr_pin("March 2025")
+  obr_unpin()
+})
+options(op)
+```
+
 ---
 
 ## `policy_measures_summary()`
 
 **Summarise policy measures by fiscal event**
 
-Aggregates the measures returned by `` to give the net Exchequer effect (positive = revenue-raising / spending-reducing for tax, spending-increasing for spending) by fiscal event and fiscal year.
+Adds up the measures from `get_policy_measures()` by fiscal event and year. As there, a positive value is a gain to the Exchequer and reduces borrowing, for tax and spending alike.
 
 **Usage**
 
@@ -632,9 +1218,31 @@ Aggregates the measures returned by `` to give the net Exchequer effect (positiv
 policy_measures_summary(x)
 ```
 
+**Arguments**
+
+- `x`: An `obr_tbl` returned by `get_policy_measures()`.
+
 **Returns**
 
-An `obr_tbl` with columns: type`"tax"` or `"spending"` eventFiscal event fiscal_yearFiscal year value_mnSum of the Exchequer effect across all measures scored at that event, in GBP million Provenance is preserved.
+An `obr_tbl` in date order, with columns:
+
+- `type`: `"tax"` or `"spending"`.
+- `event`: Fiscal event.
+- `fiscal_year`: Fiscal year.
+- `value_mn`: Total effect of the measures in `x`, in GBP million.
+
+Provenance is preserved.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  pm <- get_policy_measures(type = "tax", since = "2024-25")
+  tail(policy_measures_summary(pm))
+})
+options(op)
+```
 
 ---
 
@@ -650,9 +1258,84 @@ Prints the data with a provenance header that names the OBR publication, vintage
 print(x, n = 10L, ...)
 ```
 
+**Arguments**
+
+- `x`: An `obr_tbl` object.
+- `n`: Number of rows to display (default 10).
+- `...`: Further arguments passed to `print.data.frame()`.
+
 **Returns**
 
 The input, returned invisibly.
+
+---
+
+## `rbind.obr_tbl`
+
+**Bind the rows of several obr_tbls**
+
+Stacks tables from different functions or editions. They need not have the same columns: one that a table lacks is filled with `""` for `heading` and `NA` otherwise. The provenance of the result names every source.
+
+Stacking two editions does not say which row came from which. Add a column first, as in the example.
+
+**Usage**
+
+```r
+rbind(
+  ...,
+  deparse.level = 1,
+  make.row.names = TRUE,
+  stringsAsFactors = FALSE,
+  factor.exclude = TRUE
+)
+```
+
+**Arguments**
+
+- `...`: `obr_tbl`s. `NULL`s are skipped. If one is a plain data frame, R uses its own method for data frames, which needs the same columns in all.
+- `deparse.level, make.row.names, stringsAsFactors, factor.exclude`: Ignored. They are here because `rbind()` passes them.
+
+**Returns**
+
+An `obr_tbl`.
+
+**Example**
+
+```r
+op <- options(obr.cache_dir = tempdir())
+try({
+  march   <- get_efo_fiscal(vintage = "March 2026")
+  october <- get_efo_fiscal(vintage = "October 2026")
+  march$edition   <- "March 2026"
+  october$edition <- "October 2026"
+  both <- rbind(march, october)
+  both[both$series == "Net borrowing", c("edition", "period", "value")]
+})
+options(op)
+```
+
+---
+
+## `[.obr_tbl`
+
+**Subset an obr_tbl, preserving provenance**
+
+Standard data.frame subsetting drops the `obr_tbl` class. This method preserves it (and the provenance attributes) when the result is still a data.frame.
+
+**Usage**
+
+```r
+[obr_tbl(x, ...)
+```
+
+**Arguments**
+
+- `x`: An `obr_tbl`.
+- `...`: Subsetting arguments passed to [[.data.frame].
+
+**Returns**
+
+An `obr_tbl` if the subset is two-dimensional, otherwise the underlying vector.
 
 ---
 
@@ -667,6 +1350,11 @@ Returns the full provenance card and a structural summary of the data.
 ```r
 summary(object, ...)
 ```
+
+**Arguments**
+
+- `object`: An `obr_tbl` object.
+- `...`: Unused.
 
 **Returns**
 

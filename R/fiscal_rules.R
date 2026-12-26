@@ -1,78 +1,76 @@
-# UK fiscal rules per the Charter for Budget Responsibility (Autumn 2024,
-# updated Autumn 2025) and the Budget Responsibility Act 2024. The rules
-# themselves are encoded statically; numerical headroom is intentionally
-# not hardcoded because the value changes at every fiscal event and any
-# value shipped in the package would go stale within months. Users should
-# derive headroom from the current EFO via get_efo_fiscal() or consult the
-# OBR's press release for the relevant vintage.
+# The UK fiscal rules, from chapter 3 of the Charter for Budget
+# Responsibility, Autumn 2025. The amounts of headroom are not here because
+# they change with every forecast; see obr_headroom().
 
 fiscal_rules_table <- function() {
   data.frame(
     rule = c("stability", "investment", "welfare_cap"),
     metric = c(
-      "Current budget balance, % of GDP",
-      "Public Sector Net Financial Liabilities (PSNFL), % of GDP, year-on-year change",
-      "AME-capped welfare spending, GBP bn (cash)"
+      "Current budget balance",
+      "Public sector net financial liabilities (PSNFL), % of GDP, change on the year before",
+      "Welfare spending within the scope of the cap, GBP billion"
     ),
     target_description = c(
-      "Current budget in balance or surplus by the target year",
-      "PSNFL as a share of GDP falling year-on-year by the target year",
-      "AME-capped welfare spending below the cap level by the target year"
+      "Current budget in surplus in the target year",
+      "PSNFL falling as a share of GDP by the target year",
+      "Spending within the cap and margin set by the Treasury"
     ),
     target_year_rule = c(
-      "5th forecast year (rolls to 3rd from 2026-27 onwards)",
-      "5th forecast year (rolls to 3rd from 2026-27 onwards)",
-      "Set in nominal terms for a specific fiscal year by the Treasury"
+      "2029-30, until that is the third year of the forecast; then the third year of each forecast",
+      "2029-30, until that is the third year of the forecast; then the third year of each forecast",
+      "Set by the Treasury in each Parliament; 2029-30 in this one"
     ),
     direction_of_pass = c(
-      "current budget surplus larger -> pass",
-      "PSNFL/GDP falling more steeply -> pass",
-      "AME-capped spending further below cap -> pass"
+      "A larger current budget surplus is more headroom",
+      "A larger fall in PSNFL as a share of GDP is more headroom",
+      "Spending further below the cap plus margin is more headroom"
     ),
-    source_charter = "Charter for Budget Responsibility, Autumn 2024 (updated Autumn 2025)",
-    source_act     = "Budget Responsibility Act 2024 (fiscal lock)",
+    source_charter = "Charter for Budget Responsibility, Autumn 2025",
+    source_act     = "Budget Responsibility and National Audit Act 2011",
     stringsAsFactors = FALSE
   )
 }
 
 #' Get the current UK fiscal rules
 #'
-#' Returns a data frame describing the Charter for Budget Responsibility
-#' fiscal rules currently in force, as encoded in the package at the time
-#' of release. Numerical headroom against each rule is *not* shipped as a
-#' constant because it is updated at every fiscal event and would go stale
-#' within months; use [obr_headroom()] to derive the stability-rule margin
-#' from the current EFO, or consult the OBR's EFO press release for the
-#' relevant vintage.
+#' Returns the three numerical fiscal rules in the Charter for Budget
+#' Responsibility, Autumn 2025, published in February 2026. They are written
+#' into the package, so check for a newer Charter if the package is old. For
+#' the margin against the stability rule see [obr_headroom()].
 #'
-#' The current Charter (Autumn 2024, with an Autumn 2025 update) sets three
-#' numerical rules:
 #' \itemize{
-#'   \item \strong{Stability rule}: current budget in balance or surplus by
-#'     the target year. The target year is the 5th forecast year and rolls
-#'     to the 3rd forecast year from 2026-27 onwards.
-#'   \item \strong{Investment rule}: Public Sector Net Financial Liabilities
-#'     (PSNFL) as a share of GDP falling year-on-year by the target year.
-#'   \item \strong{Welfare cap}: AME-capped welfare spending below the
-#'     statutory cap level by the target year.
+#'   \item \strong{Stability rule}: the current budget must be in surplus in
+#'     2029-30, until 2029-30 is the third year of the forecast. From then on
+#'     it must be in balance or surplus from the third year of each forecast.
+#'   \item \strong{Investment rule}: debt, measured by public sector net
+#'     financial liabilities (PSNFL), must be falling as a share of the
+#'     economy by the same year.
+#'   \item \strong{Welfare cap}: welfare spending must be within a cap and
+#'     margin set by the Treasury. The OBR assesses it formally at the first
+#'     Budget of each Parliament.
 #' }
-#' The Budget Responsibility Act 2024 also adds a non-numerical
-#' \strong{fiscal lock} requiring an OBR forecast for any fiscally
-#' significant measure.
+#' The Charter is made under the Budget Responsibility and National Audit Act
+#' 2011. The Budget Responsibility Act 2024 added the \strong{fiscal lock} to
+#' it: the OBR must report on any fiscally significant measure, meaning one
+#' that costs or raises at least 1% of GDP in a year, announced without a
+#' forecast.
 #'
-#' @return A data frame with columns:
+#' @return A data frame with one row per rule and columns:
 #' \describe{
-#'   \item{rule}{Short rule code: `"stability"`, `"investment"`, `"welfare_cap"`.}
-#'   \item{metric}{The metric the rule binds on.}
-#'   \item{target_description}{Plain-English target.}
-#'   \item{target_year_rule}{How the target year is set under the Charter.}
-#'   \item{direction_of_pass}{Sign convention for headroom.}
-#'   \item{source_charter}{Charter version that defines the rule.}
-#'   \item{source_act}{Act of Parliament backing the rule.}
+#'   \item{rule}{`"stability"`, `"investment"` or `"welfare_cap"`}
+#'   \item{metric}{What is measured}
+#'   \item{target_description}{What the rule asks for}
+#'   \item{target_year_rule}{How the target year is set}
+#'   \item{direction_of_pass}{Which direction is more headroom}
+#'   \item{source_charter}{The Charter that sets the rule}
+#'   \item{source_act}{The Act the Charter is made under}
 #' }
+#'
+#' @source HM Treasury, \emph{Charter for Budget Responsibility: Autumn
+#'   2025}, paragraphs 3.6 to 3.8 and 3.33 to 3.51.
 #'
 #' @examples
-#' obr_fiscal_rules()
+#' obr_fiscal_rules()[, c("rule", "target_description", "target_year_rule")]
 #'
 #' @family fiscal rules
 #' @export

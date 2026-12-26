@@ -7,26 +7,26 @@
 get_psnb(refresh = FALSE)
 }
 \arguments{
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy exists.
-Defaults to \code{FALSE}.}
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
+exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema. \code{series} is
-\code{"PSNB"}, \code{metric_type} is \code{"level"}, \code{unit} is \code{"gbp_bn"}. See
-\code{\link[=get_public_finances]{get_public_finances()}} for column definitions.
+An \code{obr_tbl} with the columns described in
+\code{\link[=get_public_finances]{get_public_finances()}}. \code{series} is \code{"PSNB"} and \code{unit} is \code{"gbp_bn"}.
+Rows with \code{is_forecast} \code{TRUE} are OBR forecasts.
 }
 \description{
-Downloads (and caches) the OBR Public Finances Databank and returns
-annual Public Sector Net Borrowing in \enc{£}{GBP} billion. A positive
-value means the government is borrowing (deficit); a negative value means
-a surplus.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+annual public sector net borrowing in GBP billion, outturn and forecast.
+A positive value is a deficit and a negative value a surplus.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
   psnb <- get_psnb()
-  tail(psnb)
+  # Outturn only
+  tail(psnb[!psnb$is_forecast, ])
 })
 options(op)
 }

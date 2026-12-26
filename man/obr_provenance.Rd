@@ -13,11 +13,13 @@ obr_provenance(x)
 A named list of provenance fields, or \code{NULL} if no provenance is
 attached. Fields:
 \describe{
-\item{publication}{Short code: \code{"PFD"}, \code{"HFD"}, \code{"EFO"}, \code{"WTR"}, \code{"FSR"}, \code{"PMD"}.}
+\item{publication}{Short code: \code{"EFO"}, \code{"EFO-MP"} (monthly
+profiles), \code{"PFD"} (databank), \code{"HFD"} (historical forecasts), \code{"FRD"}
+(forecast revisions), \code{"PMD"} (policy measures) or \code{"WTR"} (welfare
+trends).}
 \item{vintage}{Publication vintage label, e.g. \code{"March 2026"}.}
 \item{source_url}{Canonical OBR download URL the data came from.}
-\item{retrieved}{\code{POSIXct} timestamp of when the file was downloaded or
-last validated in the cache.}
+\item{retrieved}{\code{POSIXct} time the file was downloaded.}
 \item{file_md5}{MD5 fingerprint of the underlying spreadsheet.}
 \item{package_version}{\code{obr} package version that produced the object.}
 \item{notes}{Optional free-text notes, or \code{NULL}.}

@@ -4,110 +4,72 @@
 # June 2026 report is on fraud and error and has no spending or caseload
 # charts at all. Resolving "the latest WTR" therefore returned the wrong
 # charts under the right names. The incapacity functions are pinned to the
-# October 2024 edition, and parse_wtr_chart() checks each chart title.
+# October 2024 edition, and read_welfare_chart() checks each chart title.
 WTR_INCAPACITY_URL      <- "https://obr.uk/download/welfare-trends-report-october-2024-charts-and-tables/"
 WTR_INCAPACITY_FILENAME <- "welfare_trends_october_2024.xlsx"
 
 wtr_source <- function(refresh = FALSE) {
-  obr_get_xlsx(
-    candidates = WTR_INCAPACITY_URL,
-    fallback   = WTR_INCAPACITY_URL,
-    filename   = WTR_INCAPACITY_FILENAME,
-    refresh    = refresh,
-    label      = "Welfare Trends Report (October 2024)"
-  )
+  obr_fetch(WTR_INCAPACITY_URL, WTR_INCAPACITY_FILENAME, refresh,
+            label = "the Welfare Trends Report (October 2024)")
 }
 
-wtr_obr_tbl <- function(data, src) {
-  new_obr_tbl(
-    data        = data,
-    publication = "WTR",
-    vintage     = obr_url_vintage(src$final_url %||% src$url),
-    source_url  = src$url,
-    retrieved   = src$retrieved,
-    file_md5    = src$file_md5
-  )
-}
+# The data behind one chart. The title is in row 2 of column 2, and below the
+# picture come a row of years and a row for each series. The sheets do not
+# state units, so each function gives them: `units` is a named list of
+# c(metric_type, unit), and `other` covers the rest.
+read_welfare_chart <- function(path, sheet, title_pattern, units) {
+  cells <- read_sheet_cells(path, resolve_sheet_name(path, sheet))
+  file_issue <- "The OBR may have changed the workbook. Please file an issue at https://github.com/charlescoverdale/obr/issues."
 
-# Generic parser for WTR chart data sheets.
-# Layout: col 1 = NA (except "Back to contents" in row 1),
-#         col 2 = chart title (row 2) then series names in last data rows,
-#         cols 3+ = fiscal year labels (year_row) then values (data rows).
-#
-# Returns the v0.4.0 schema: period, period_type, series, metric_type, value, unit.
-# Most WTR data is denominated as a percentage of GDP; the unit defaults to
-# "pct" when the heuristic classifier cannot assign a more specific unit.
-# Caller can override by post-processing the returned frame (e.g. caseload
-# series that are denominated in thousands of claimants).
-parse_wtr_chart <- function(path, sheet, title_pattern, unit_default = "pct") {
-  raw <- readxl::read_excel(path, sheet = sheet,
-                            col_names = FALSE, .name_repair = "minimal")
-  col2 <- as.character(unlist(raw[, 2]))
-
-  # Guard against the OBR renumbering charts: the sheet must carry the
-  # chart we expect, otherwise a different series would be returned under
-  # this function's name.
-  title <- if (length(col2) >= 2L) col2[2L] else NA_character_
+  # The OBR numbers charts by their place in the report, so make sure this is
+  # the right one.
+  title <- if (all(dim(cells) >= 2L)) cells[2L, 2L] else NA_character_
   if (is.na(title) || !grepl(title_pattern, title, ignore.case = TRUE)) {
     cli::cli_abort(c(
       "Sheet {.val {sheet}} of the Welfare Trends Report does not hold the expected chart.",
       "i" = "Expected a title matching {.val {title_pattern}}; found {.val {title}}.",
-      "!" = "The OBR may have restructured the workbook. Please file an issue at https://github.com/charlescoverdale/obr/issues."
-    ))
+      "i" = file_issue
+    ), call = NULL)
   }
 
-  non_na    <- which(!is.na(col2) & col2 != "")
-  data_rows <- non_na[non_na > 2L]
-  if (length(data_rows) == 0L) return(NULL)
-
-  year_row_idx <- data_rows[1L] - 1L
-  all_yr       <- as.character(unlist(raw[year_row_idx, ]))
-  year_cols    <- which(grepl("^[0-9]{4}-[0-9]{2}$", all_yr))
-  fiscal_years <- all_yr[year_cols]
-  if (length(year_cols) == 0L) return(NULL)
-
-  series_names <- col2[data_rows]
-
-  result_list <- vector("list", length(data_rows))
-  for (j in seq_along(data_rows)) {
-    vals <- suppressWarnings(
-      as.numeric(as.character(unlist(raw[data_rows[j], year_cols])))
-    )
-    metric <- classify_metric_type(series_names[j])
-    derived_unit <- default_unit_for_metric(metric)
-    unit <- if (is.na(derived_unit)) unit_default else derived_unit
-    result_list[[j]] <- obr_long(
-      period      = fiscal_years,
-      period_type = "fiscal_year",
-      series      = series_names[j],
-      value       = vals,
-      unit        = unit,
-      metric_type = metric
-    )
+  fiscal   <- lapply(seq_len(nrow(cells)), function(i) as_periods(cells[i, ]))
+  n_years  <- vapply(fiscal, function(p) sum(p$period_type %in% "fiscal_year"), 1L)
+  year_row <- which.max(n_years)
+  pcols    <- which(fiscal[[year_row]]$period_type %in% "fiscal_year")
+  rows     <- which(!is.na(cells[, 2L]) & seq_len(nrow(cells)) > year_row)
+  out <- bind_long(lapply(rows, function(i) {
+    value  <- cell_number(cells[i, pcols])
+    keep   <- !is.na(value)
+    series <- strip_footnotes(cells[i, 2L])
+    unit   <- units[[series]] %||% units[["other"]]
+    obr_long(fiscal[[year_row]]$period[pcols][keep], "fiscal_year", series,
+             value[keep], unit[[2L]], unit[[1L]])
+  }))
+  if (is.null(out) || nrow(out) == 0L) {
+    cli::cli_abort(c("Sheet {.val {sheet}} of the Welfare Trends Report has no data.",
+                     "i" = file_issue), call = NULL)
   }
-
-  result <- do.call(rbind, result_list)
-  result[!is.na(result$value), ]
+  out
 }
+
+PCT_GDP <- list(other = c("pct", "pct"))
 
 #' Get working-age welfare spending
 #'
-#' Downloads (and caches) the OBR Welfare Trends Report charts and tables
-#' workbook and returns annual working-age welfare spending as a share of
-#' GDP, split into incapacity-related and non-incapacity spending.
+#' Annual working-age welfare spending as a share of GDP, split into
+#' incapacity benefits and other spending, from Chart 1.3 of the OBR's October
+#' 2024 Welfare Trends Report.
 #'
-#' Data cover fiscal years from 1978-79 to 2028-29, from the October 2024
-#' Welfare Trends Report, the OBR's most recent report on incapacity
-#' benefits. Later reports cover other themes and do not update this
-#' chart.
+#' The data run from 1978-79 to 2028-29, so the last years are forecasts, made
+#' in 2024. That report is the OBR's latest on incapacity benefits. Later ones
+#' cover other subjects and do not update the chart.
 #'
 #' @param refresh Logical. If `TRUE`, re-download even if a cached copy
 #'   exists. Defaults to `FALSE`.
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema (columns:
-#' `period`, `period_type`, `series`, `metric_type`, `value`, `unit`).
-#' Values are spending as a percentage of GDP; `metric_type` is `"pct"`,
-#' `unit` is `"pct"`.
+#' @return An `obr_tbl` with columns `period`, `period_type`, `series`,
+#'   `metric_type`, `value` and `unit`. Values are per cent of GDP
+#'   (`metric_type` and `unit` are `"pct"`).
 #'
 #' @examples
 #' \donttest{
@@ -115,7 +77,7 @@ parse_wtr_chart <- function(path, sheet, title_pattern, unit_default = "pct") {
 #' try({
 #'   welfare <- get_welfare_spending()
 #'   welfare[welfare$series == "Working-age incapacity benefits spending" &
-#'   welfare$period >= "2000-01", ]
+#'             welfare$period >= "2000-01", ]
 #' })
 #' options(op)
 #' }
@@ -124,27 +86,27 @@ parse_wtr_chart <- function(path, sheet, title_pattern, unit_default = "pct") {
 #' @export
 get_welfare_spending <- function(refresh = FALSE) {
   src <- wtr_source(refresh)
-  wtr_obr_tbl(parse_wtr_chart(src$path, "C1.3", "working-age spending"), src)
+  obr_result(read_welfare_chart(src$path, "C1.3", "working-age spending", PCT_GDP),
+             "WTR", src, notes = "Per cent of GDP")
 }
 
 #' Get incapacity benefits spending by type
 #'
-#' Downloads (and caches) the OBR Welfare Trends Report charts and tables
-#' workbook and returns annual spending on each incapacity benefit as a
-#' share of GDP, from 1978-79 to 2028-29, from the October 2024 Welfare
-#' Trends Report (the OBR's most recent report on incapacity benefits).
+#' Annual spending on each incapacity benefit as a share of GDP, from Chart
+#' 1.1 of the OBR's October 2024 Welfare Trends Report.
 #'
-#' Series include: Invalidity Benefit, Incapacity Benefit, Employment and
-#' Support Allowance (ESA), Sickness Benefit, and Severe Disablement
-#' Allowance.
+#' The data run from 1978-79 to 2028-29, so the last years are forecasts, made
+#' in 2024. The seven benefits are sickness benefit, invalidity benefit,
+#' severe disablement allowance, incapacity benefit, income support for
+#' incapacity, employment and support allowance, and the health part of
+#' universal credit. An eighth series, `"Incapacity benefits (total)"`, is
+#' their sum, so leave it out before adding up.
 #'
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy
-#'   exists. Defaults to `FALSE`.
+#' @inheritParams get_welfare_spending
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema. `series` is the
-#' benefit name, values are spending as a percentage of GDP, `metric_type`
-#' is `"pct"`, `unit` is `"pct"`. See [get_public_finances()] for full
-#' column docs.
+#' @return An `obr_tbl` with columns `period`, `period_type`, `series` (the
+#'   benefit), `metric_type`, `value` and `unit`. Values are per cent of GDP
+#'   (`metric_type` and `unit` are `"pct"`).
 #'
 #' @examples
 #' \donttest{
@@ -160,25 +122,22 @@ get_welfare_spending <- function(refresh = FALSE) {
 #' @export
 get_incapacity_spending <- function(refresh = FALSE) {
   src <- wtr_source(refresh)
-  wtr_obr_tbl(parse_wtr_chart(src$path, "C1.1", "incapacity benefits spending"), src)
+  obr_result(read_welfare_chart(src$path, "C1.1", "incapacity benefits spending", PCT_GDP),
+             "WTR", src, notes = "Per cent of GDP")
 }
 
 #' Get incapacity benefit caseloads
 #'
-#' Downloads (and caches) the OBR Welfare Trends Report charts and tables
-#' workbook and returns the combined incapacity benefit caseload since
-#' 2008-09, in both absolute terms (thousands of claimants) and as a share
-#' of the working-age population.
+#' How many people claim an incapacity benefit, in thousands and as a share
+#' of the working-age population, for 2008-09 to 2023-24. From Chart 3.1 of
+#' the OBR's October 2024 Welfare Trends Report.
 #'
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy
-#'   exists. Defaults to `FALSE`.
+#' @inheritParams get_welfare_spending
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema. The two series
-#' (`"Claimants"` and `"Share of working age population"`) carry different
-#' units: claimants are in thousands and the share is a percentage. After
-#' calling, the caller may want to overwrite `unit` to `"count_k"` for the
-#' claimants series, since the heuristic classifier cannot infer the
-#' "thousands" denomination from the series name alone.
+#' @return An `obr_tbl` with columns `period`, `period_type`, `series`,
+#'   `metric_type`, `value` and `unit`. `"Claimants"` is in thousands
+#'   (`unit` is `"count_k"`) and `"Share of working age population"` is a
+#'   percentage (`"pct"`).
 #'
 #' @examples
 #' \donttest{
@@ -194,11 +153,7 @@ get_incapacity_spending <- function(refresh = FALSE) {
 #' @export
 get_incapacity_caseloads <- function(refresh = FALSE) {
   src <- wtr_source(refresh)
-  out <- parse_wtr_chart(src$path, "C3.1", "incapacity benefits caseload")
-  if (!is.null(out)) {
-    is_claimants <- out$series == "Claimants"
-    out$unit[is_claimants] <- "count_k"
-    out$metric_type[is_claimants] <- "level"
-  }
-  wtr_obr_tbl(out, src)
+  units <- list(Claimants = c("level", "count_k"), other = c("pct", "pct"))
+  obr_result(read_welfare_chart(src$path, "C3.1", "incapacity benefits caseload", units),
+             "WTR", src)
 }

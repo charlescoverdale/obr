@@ -16,35 +16,52 @@ exists. Defaults to \code{FALSE}.}
 \value{
 An \code{obr_tbl} with columns:
 \describe{
-\item{forecast_date}{Forecast vintage, e.g. \code{"November 2024"} (character).}
-\item{component}{Revision component. Top-level rows are \code{"Total"},
-\code{"Policy"}, \code{"Classifications and one-offs"}, and \code{"Underlying"}.
-Sub-components carry the OBR's \code{"of which: ..."} labels (character).}
-\item{fiscal_year}{Fiscal year being revised, e.g. \code{"2024-25"} (character).}
-\item{value}{Revision value, in GBP billion or per cent of GDP per
-\code{unit} (numeric). A positive value indicates an upward revision to
-PSNB.}
+\item{forecast_date}{The forecast that made the change, e.g.
+\code{"November 2025"} (character).}
+\item{component}{\code{"Total"}, \code{"Policy"}, \code{"Classifications and one-offs"}
+or \code{"Underlying"}, or a part of one of these, such as
+\code{"of which: receipts"} (character).}
+\item{parent}{For a part, the component it belongs to: \code{"Policy"} or
+\code{"Underlying"}. \code{NA} for the four components (character).}
+\item{fiscal_year}{The year whose forecast changed, e.g. \code{"2024-25"}
+(character).}
+\item{value}{The change, in GBP billion or per cent of GDP (numeric).
+Positive means more borrowing: higher spending or lower receipts.}
 }
 }
 \description{
-Downloads (and caches) the OBR Forecast Revisions Database, which
-decomposes each EFO-to-EFO revision in the headline Public Sector Net
-Borrowing forecast into three top-level components - policy,
-classifications and one-offs, and underlying (economic determinants) -
-with sub-components for each.
+Downloads (and caches) the OBR's Forecast Revisions Database. For every
+forecast since November 2010, it splits the change in public sector net
+borrowing from the forecast before into policy measures, classification
+changes and one-offs, and everything else ("underlying": the economy, new
+outturn data and the OBR's own judgements).
 }
 \details{
-This is the dataset behind the "what changed?" attribution charts in
-OBR fiscal commentary and IFS Green Budget chapters.
+The policy rows include the indirect effects of policy that the OBR has
+identified, so they differ from the sums in \code{\link[=get_policy_measures]{get_policy_measures()}}, which
+has only the direct cost of each measure.
+
+The first year of a revision is sometimes the one that has just ended, with
+a total and no components. The last often has policy rows and no total,
+because no earlier forecast went that far; the OBR measures those policy
+changes against departmental spending that keeps its share of GDP.
+
+\code{"July 2020"} is the forecast in that month's \emph{Fiscal sustainability
+report}, updated for the Summer Economic Update. The database calls it
+"FSR+SEU 2020". It is not an \emph{Economic and fiscal outlook}, so
+\code{\link[=obr_efo_vintages]{obr_efo_vintages()}} does not list it.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
   rev <- get_forecast_revisions()
-  # Top-level revisions only
-  rev[rev$component \%in\% c("Total", "Policy",
-  "Classifications and one-offs", "Underlying"), ]
+  # The components, without their parts
+  rev[rev$forecast_date == "November 2025" & is.na(rev$parent), ]
+  # How much underlying changes in receipts added to borrowing
+  rev[rev$forecast_date == "November 2025" &
+        rev$component == "of which: receipts" &
+        rev$parent \%in\% "Underlying", ]
 })
 options(op)
 }

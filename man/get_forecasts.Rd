@@ -2,53 +2,57 @@
 % Please edit documentation in R/forecasts.R
 \name{get_forecasts}
 \alias{get_forecasts}
-\title{Get OBR forecast history for a fiscal series}
+\title{Get every official forecast of a series}
 \usage{
 get_forecasts(series = "PSNB", refresh = FALSE)
 }
 \arguments{
-\item{series}{Character. The series to return. Use
-\code{\link[=list_forecast_series]{list_forecast_series()}} to see all options. Defaults to
-\code{"PSNB"} (Public Sector Net Borrowing in \enc{£}{GBP} billion).}
+\item{series}{Character. The series to return, by default \code{"PSNB"}
+(public sector net borrowing in GBP billion). \code{\link[=list_forecast_series]{list_forecast_series()}}
+lists them.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy exists.
-Defaults to \code{FALSE}.}
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
+exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema plus a
-\code{forecast_date} column (so each row identifies one fiscal-year value at
-one fiscal event):
+An \code{obr_tbl} with columns:
 \describe{
 \item{forecast_date}{When the forecast was published, e.g. \code{"March 2024"}}
-\item{period}{Fiscal year being forecast, e.g. \code{"2024-25"}}
-\item{period_type}{Always \code{"fiscal_year"}}
-\item{series}{Series name as supplied (character)}
-\item{metric_type}{One of \code{"level"}, \code{"pct"}, \code{"yoy_pct"}, set per
-series. CPI / GDP / real_GDP are \code{"yoy_pct"} (rates of change);
-PSNB / receipts / expenditure are \code{"level"}; the \verb{_pct} variants and
-PSND are \code{"pct"} (\% of GDP).}
-\item{value}{Numeric forecast value in the unit described by \code{unit}}
-\item{unit}{\code{"gbp_bn"} for level series, \code{"pct"} for percentage series}
+\item{period}{The year being forecast: a fiscal year such as \code{"2024-25"},
+or a calendar year for \code{"real_GDP"} and \code{"CPI"}}
+\item{period_type}{\code{"fiscal_year"} or \code{"calendar_year"}}
+\item{series}{Series name as supplied}
+\item{metric_type}{\code{"level"} for amounts, \code{"pct"} for shares of GDP and
+\code{"yoy_pct"} for real GDP growth and CPI inflation}
+\item{value}{The forecast (numeric)}
+\item{unit}{\code{"gbp_bn"} or \code{"pct"}}
 }
 }
 \description{
-Downloads (and caches) the OBR Historical Official Forecasts Database and
-returns a tidy long-format data frame showing every forecast the OBR has
-ever published for a given series. Each row is one forecast for one fiscal
-year, made at one fiscal event.
+Downloads (and caches) the OBR's Historical Official Forecasts Database
+and returns the forecast of one series made at each fiscal event, in tidy
+long format: one row per event and year. The longest series start in 1970.
+Forecasts before June 2010 were made by HM Treasury.
 }
 \details{
-This is useful for visualising how OBR forecasts have evolved over time,
-and for comparing forecasts against outturns. The vintage of the underlying
-database is recorded in the returned object's provenance.
+Each forecast is on the definitions of its day, so a change between two
+events can be a reclassification rather than a new judgement.
+
+The first year or two of a forecast are often already over when it is
+published, and hold the outturn or estimate of the time.
+\code{\link[=obr_actual_vs_forecast]{obr_actual_vs_forecast()}} leaves these out.
+
+The OBR also lists a restated March 2019 forecast and a supplementary
+March 2020 one as memo items under some series. They are not returned.
+The database labels the July 1997 Budget "July 1996"; this is corrected.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  get_forecasts("PSNB")
-
   psnb <- get_forecasts("PSNB")
+
+  # Every forecast of borrowing in 2024-25
   psnb[psnb$period == "2024-25", ]
 })
 options(op)

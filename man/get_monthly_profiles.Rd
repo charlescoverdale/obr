@@ -11,57 +11,60 @@ get_monthly_profiles(
 )
 }
 \arguments{
-\item{sheet}{Which profile table to return. \code{"profiles"} (the default)
-returns the receipts and spending profiles; \code{"cgncr"} returns the
-central government net cash requirement breakdown.}
+\item{sheet}{\code{"profiles"} (the default) for receipts, spending, borrowing
+and debt, or \code{"cgncr"} for the breakdown of the CGNCR, which starts with
+the October 2024 edition.}
 
-\item{vintage}{Optional EFO vintage label such as \code{"March 2026"}. If
-\code{NULL} (the default), uses any pin set via \code{\link[=obr_pin]{obr_pin()}} or resolves the
-latest live profiles workbook.}
+\item{vintage}{Optional EFO edition, e.g. \code{"March 2026"}, from November
+2020. If \code{NULL}, the edition set with \code{\link[=obr_pin]{obr_pin()}} or, without one, the
+newest.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard schema columns (\code{period},
-\code{period_type}, \code{series}, \code{metric_type}, \code{value}, \code{unit}). Monthly rows
-have \code{period_type = "month"} and \code{period} in \code{"YYYY-MM"} format; each
-series also carries one \code{period_type = "fiscal_year"} row holding the
-full-year EFO forecast the profile sums to. All values are GBP billion.
+An \code{obr_tbl} with columns \code{period}, \code{period_type}, \code{series},
+\code{metric_type}, \code{value}, \code{unit} and \code{heading}. Each series has twelve
+rows with \code{period_type} \code{"month"} (\code{period} is \code{"YYYY-MM"}) and one with
+\code{"fiscal_year"} for the full year, apart from a few the OBR gives only by
+month or only for the year.
+
+Values are in GBP billion except four memo items: net borrowing and net
+debt as a per cent of GDP, RPI inflation, and in March 2022 an index of
+real GDP. \code{unit} tells them apart.
+
+Some rows appear twice, such as "VAT", which is under both "HMRC cash
+receipts" and "Central government current receipts" (accrued). \code{heading}
+holds the rows a series is part of, outermost first and joined by
+\code{" > "}, or \code{""}.
 }
 \description{
-Downloads (and caches) the monthly profiles workbook the OBR publishes
-alongside each \emph{Economic and Fiscal Outlook}. The profiles apportion
-the full-year EFO forecast for receipts, spending, and the central
-government net cash requirement (CGNCR) across the twelve months of the
-fiscal year, so that each month's ONS/HMT public sector finances outturn
-can be judged against the path implied by the OBR's forecast.
+Downloads (and caches) the monthly profiles the OBR publishes a few weeks
+after each \emph{Economic and Fiscal Outlook} (EFO). They spread the
+EFO's forecast for the current fiscal year over its twelve months, for
+receipts, spending, borrowing, debt and the central government net cash
+requirement (CGNCR), so that each month's public sector finances from the
+ONS can be compared with the forecast.
 }
 \details{
-This is the reference point used every month in the run-up to a fiscal
-event ("borrowing so far this year vs the OBR profile"). The OBR itself
-publishes a monthly commentary against these profiles; this function
-provides the underlying numbers in tidy long format. Pair with monthly
-outturn data (e.g. from the ONS public sector finances release) to
-compute in-year deviations from profile.
-
-The profiles workbook is typically published a few weeks after the EFO
-itself. The OBR describes the profiles as broad-brush and illustrative;
-see the Notes sheet of the source workbook.
+The OBR calls the profiles broad-brush and illustrative; see the Notes
+sheet of its workbook. Labels are kept as published, spelling included.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
+try({
+  mp <- get_monthly_profiles()
 
-mp <- tryCatch(get_monthly_profiles(), error = function(e) NULL)
-if (!is.null(mp)) {
-  # Monthly profile for HMRC cash receipts
-  mp[mp$series == "HMRC cash receipts" & mp$period_type == "month", ]
-}
+  # Net borrowing by month
+  mp[mp$series == "Public sector net borrowing" & mp$period_type == "month", ]
 
-# CGNCR breakdown by month
-cg <- tryCatch(get_monthly_profiles("cgncr"), error = function(e) NULL)
+  # VAT, as cash and as accrued
+  mp[mp$series == "VAT" & mp$period_type == "fiscal_year", ]
 
+  # What makes up the central government net cash requirement
+  get_monthly_profiles("cgncr")
+})
 options(op)
 }
 

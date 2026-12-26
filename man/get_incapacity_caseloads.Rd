@@ -11,18 +11,15 @@ get_incapacity_caseloads(refresh = FALSE)
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema. The two series
-(\code{"Claimants"} and \code{"Share of working age population"}) carry different
-units: claimants are in thousands and the share is a percentage. After
-calling, the caller may want to overwrite \code{unit} to \code{"count_k"} for the
-claimants series, since the heuristic classifier cannot infer the
-"thousands" denomination from the series name alone.
+An \code{obr_tbl} with columns \code{period}, \code{period_type}, \code{series},
+\code{metric_type}, \code{value} and \code{unit}. \code{"Claimants"} is in thousands
+(\code{unit} is \code{"count_k"}) and \code{"Share of working age population"} is a
+percentage (\code{"pct"}).
 }
 \description{
-Downloads (and caches) the OBR Welfare Trends Report charts and tables
-workbook and returns the combined incapacity benefit caseload since
-2008-09, in both absolute terms (thousands of claimants) and as a share
-of the working-age population.
+How many people claim an incapacity benefit, in thousands and as a share
+of the working-age population, for 2008-09 to 2023-24. From Chart 3.1 of
+the OBR's October 2024 Welfare Trends Report.
 }
 \examples{
 \donttest{

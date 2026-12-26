@@ -7,12 +7,12 @@
 list_efo_economy_measures()
 }
 \value{
-A data frame with columns \code{measure}, \code{sheet}, and \code{description}.
+A data frame with columns \code{measure}, \code{sheet} (the table's
+identifier in \code{\link[=obr_efo_catalogue]{obr_efo_catalogue()}}) and \code{description}.
 }
 \description{
-Returns a data frame of the economy measures available via
-\code{\link[=get_efo_economy]{get_efo_economy()}}, showing the \code{measure} name to pass and a
-short description of what each covers.
+Returns a data frame of the measures \code{\link[=get_efo_economy]{get_efo_economy()}} takes. Every
+other economy table is available from \code{\link[=get_efo_table]{get_efo_table()}}.
 }
 \examples{
 list_efo_economy_measures()

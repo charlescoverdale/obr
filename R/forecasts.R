@@ -1,27 +1,70 @@
-# Historical Official Forecasts Database.
-# Since 2026 the OBR serves the latest edition from an undated slug that
-# redirects to the current file; the dated slugs are probed after it for
-# older mirrors.
-FORECASTS_STABLE   <- "https://obr.uk/download/historical-official-forecasts-database/"
-FORECASTS_FALLBACK <- FORECASTS_STABLE
-FORECASTS_FILENAME <- "historical_forecasts.xlsx"
+# Historical Official Forecasts Database: every fiscal event's forecast of a
+# series, one row per event and one column per year.
 
 forecasts_source <- function(refresh = FALSE) {
-  obr_get_xlsx(
-    candidates = forecasts_url_candidates(),
-    fallback   = FORECASTS_FALLBACK,
-    filename   = FORECASTS_FILENAME,
-    refresh    = refresh,
-    label      = "Historical Forecasts Database"
+  obr_newest(
+    "historical_forecasts", "Historical Official Forecasts Database",
+    function(links) database_addresses("historical-official-forecasts-database", links),
+    refresh = refresh
   )
 }
 
-# Known errors in the forecast-date labels of the HFD. Rows run in
-# chronological order, and in the Spring 2026 edition the July 1997 Budget
-# (the first after the 1997 election) is labelled "July 1996", directly
-# after "November 1996". Left alone it duplicates the (forecast_date,
-# period) key and makes obr_forecast_panel() silently drop one forecast.
-# Only a repeat of the label that follows "November 1996" is corrected.
+# The series the package offers: sheet, a pattern for sheets whose name has a
+# pound sign, unit, and the databank sheet and series that hold its outturn.
+FORECAST_SERIES <- list(
+  PSNB = list(
+    sheet = "\u00a3PSNB", pattern = "^.PSNB$", unit = c("level", "gbp_bn"),
+    outturn = c("cash", "Public sector net borrowing"),
+    description = "Public sector net borrowing (GBP billion)"
+  ),
+  PSNB_pct = list(
+    sheet = "PSNB", unit = c("pct", "pct"),
+    outturn = c("gdp", "Public sector net borrowing"),
+    description = "Public sector net borrowing (% of GDP)"
+  ),
+  PSND = list(
+    sheet = "PSND", unit = c("pct", "pct"),
+    outturn = c("gdp", "Public sector net debt"),
+    description = "Public sector net debt (% of GDP)"
+  ),
+  receipts = list(
+    sheet = "\u00a3PSCR", pattern = "^.PSCR$", unit = c("level", "gbp_bn"),
+    outturn = c("cash", "Public sector current receipts"),
+    description = "Public sector current receipts (GBP billion)"
+  ),
+  receipts_pct = list(
+    sheet = "PSCR", unit = c("pct", "pct"),
+    outturn = c("gdp", "Public sector current receipts"),
+    description = "Public sector current receipts (% of GDP)"
+  ),
+  expenditure = list(
+    sheet = "\u00a3TME", pattern = "^.TME$", unit = c("level", "gbp_bn"),
+    outturn = c("cash", "Total managed expenditure"),
+    description = "Total managed expenditure (GBP billion)"
+  ),
+  expenditure_pct = list(
+    sheet = "TME", unit = c("pct", "pct"),
+    outturn = c("gdp", "Total managed expenditure"),
+    description = "Total managed expenditure (% of GDP)"
+  ),
+  GDP = list(
+    sheet = "NGDP", unit = c("level", "gbp_bn"),
+    outturn = c("cash", "Nominal GDP (\u00a3 billion)"),
+    description = "Nominal GDP (GBP billion)"
+  ),
+  real_GDP = list(
+    sheet = "UKGDP", unit = c("yoy_pct", "pct"),
+    description = "Real GDP growth (%), calendar years"
+  ),
+  CPI = list(
+    sheet = "CPI", unit = c("yoy_pct", "pct"),
+    description = "CPI inflation (%), calendar years"
+  )
+)
+
+# In every edition so far the July 1997 Budget, the first after the 1997
+# election, is labelled "July 1996", straight after "November 1996". Left
+# alone, two forecasts would share a date.
 hfd_fix_forecast_dates <- function(dates) {
   i <- which(dates == "July 1996")
   if (length(i) == 2L && i[2L] > 1L && dates[i[2L] - 1L] == "November 1996") {
@@ -30,53 +73,57 @@ hfd_fix_forecast_dates <- function(dates) {
   dates
 }
 
-# User-friendly series name -> primary Excel sheet name.
-# The literal Pound symbol in some OBR sheet names is fragile; the tolerant
-# resolver in resolve_sheet_name() retries with a regex if the primary name
-# is missing.
-SERIES_MAP <- c(
-  "PSNB"            = "\u00a3PSNB",
-  "PSNB_pct"        = "PSNB",
-  "PSND"            = "PSND",
-  "receipts"        = "\u00a3PSCR",
-  "receipts_pct"    = "PSCR",
-  "expenditure"     = "\u00a3TME",
-  "expenditure_pct" = "TME",
-  "GDP"             = "NGDP",
-  "real_GDP"        = "UKGDP",
-  "CPI"             = "CPI"
-)
+# Read one sheet. Returns a data frame of forecasts and the outturn row the
+# OBR puts underneath.
+read_forecast_sheet <- function(cells) {
+  periods <- lapply(seq_len(nrow(cells)), function(i) as_periods(cells[i, ]))
+  year_row <- which(vapply(periods, function(p) sum(!is.na(p$period)), 1L) >= 5L)
+  if (length(year_row) == 0L) return(NULL)
+  year_row <- year_row[[1L]]
+  per   <- periods[[year_row]]
+  pcols <- which(!is.na(per$period))
 
-# Regex fallbacks for series whose primary sheet name uses a non-ASCII
-# currency symbol (Pound). For ASCII-only sheet names, the primary lookup
-# is enough and no fallback is needed.
-SERIES_FALLBACK <- c(
-  "PSNB"        = "^.PSNB$",
-  "receipts"    = "^.PSCR$",
-  "expenditure" = "^.TME$"
-)
+  # "October 2018**" and "December-20121" elsewhere in the file: a footnote
+  # must not hide a row
+  label <- cells[, 1L]
+  label <- sub("^([A-Za-z]+)[ -]+((19|20)[0-9]{2})([0-9*\u2020]*)$", "\\1 \\2", label)
+  is_date <- !is.na(forecast_date_to_index(label)) & seq_along(label) > year_row
+  outturn <- grep("^Outturn data", label)
+  if (!any(is_date)) return(NULL)
 
-# v0.4.0 schema metadata for each series in SERIES_MAP. Used to tag every
-# returned row with metric_type and unit so callers can rbind() across series
-# and know what the value column means.
-SERIES_META <- list(
-  "PSNB"            = list(metric_type = "level",   unit = "gbp_bn"),
-  "PSNB_pct"        = list(metric_type = "pct",     unit = "pct"),
-  "PSND"            = list(metric_type = "pct",     unit = "pct"),
-  "receipts"        = list(metric_type = "level",   unit = "gbp_bn"),
-  "receipts_pct"    = list(metric_type = "pct",     unit = "pct"),
-  "expenditure"     = list(metric_type = "level",   unit = "gbp_bn"),
-  "expenditure_pct" = list(metric_type = "pct",     unit = "pct"),
-  "GDP"             = list(metric_type = "yoy_pct", unit = "pct"),
-  "real_GDP"        = list(metric_type = "yoy_pct", unit = "pct"),
-  "CPI"             = list(metric_type = "yoy_pct", unit = "pct")
-)
+  read_row <- function(i) {
+    value <- cell_number(cells[i, pcols])
+    data.frame(row = i, period = per$period[pcols],
+               period_type = per$period_type[pcols], value = value,
+               stringsAsFactors = FALSE)[!is.na(value), ]
+  }
+  dates <- hfd_fix_forecast_dates(label[is_date])
+  forecast <- do.call(rbind, lapply(which(is_date), read_row))
+  forecast$forecast_date <- dates[match(forecast$row, which(is_date))]
+  list(forecast = forecast,
+       outturn = if (length(outturn)) read_row(outturn[[1L]]) else NULL)
+}
+
+# The October 2026 edition gives 13 series, borrowing and debt among them,
+# the 2024-25 outturn again for 2025-26. No two years of outturn agree to
+# every digit, so a repeat is a mistake in the file.
+warn_repeated_outturn <- function(outturn, series, edition) {
+  n <- NROW(outturn)
+  if (n < 2L || outturn$value[[n]] != outturn$value[[n - 1L]]) return(invisible())
+  year <- outturn$period[(n - 1L):n]
+  value <- round(outturn$value[[n]], 1L)
+  cli::cli_warn(c(
+    "The {edition} forecasts database gives {series} for {year[[2L]]} the same value as {year[[1L]]} ({value}).",
+    "i" = "That is a mistake in the OBR's file. It affects the {year[[2L]]} value of the newest forecast, which is outturn. {.fn get_public_finances} has the outturn."
+  ), class = "obr_repeated_outturn")
+}
 
 #' List available forecast series
 #'
-#' Returns a data frame showing the series names accepted by
-#' [get_forecasts()], the corresponding Excel sheet in the OBR
-#' Historical Official Forecasts Database, and a plain-English description.
+#' Returns a data frame of the series names [get_forecasts()] accepts, the
+#' sheet of the OBR's Historical Official Forecasts Database each comes from,
+#' and what it is. The database has about a hundred more sheets, mostly
+#' individual taxes, spending lines and economic variables since 2010.
 #'
 #' @return A data frame with columns `series`, `sheet`, and `description`.
 #'
@@ -87,64 +134,58 @@ SERIES_META <- list(
 #' @export
 list_forecast_series <- function() {
   data.frame(
-    series = names(SERIES_MAP),
-    sheet  = unname(SERIES_MAP),
-    description = c(
-      "Public sector net borrowing (\u00a3bn)",
-      "Public sector net borrowing (% of GDP)",
-      "Public sector net debt (% of GDP)",
-      "Public sector current receipts (\u00a3bn)",
-      "Public sector current receipts (% of GDP)",
-      "Total managed expenditure (\u00a3bn)",
-      "Total managed expenditure (% of GDP)",
-      "Nominal GDP growth (%)",
-      "Real GDP growth (%)",
-      "CPI inflation (%)"
-    ),
+    series = names(FORECAST_SERIES),
+    sheet  = vapply(FORECAST_SERIES, `[[`, "", "sheet", USE.NAMES = FALSE),
+    description = vapply(FORECAST_SERIES, `[[`, "", "description", USE.NAMES = FALSE),
     stringsAsFactors = FALSE
   )
 }
 
-#' Get OBR forecast history for a fiscal series
+#' Get every official forecast of a series
 #'
-#' Downloads (and caches) the OBR Historical Official Forecasts Database and
-#' returns a tidy long-format data frame showing every forecast the OBR has
-#' ever published for a given series. Each row is one forecast for one fiscal
-#' year, made at one fiscal event.
+#' Downloads (and caches) the OBR's Historical Official Forecasts Database
+#' and returns the forecast of one series made at each fiscal event, in tidy
+#' long format: one row per event and year. The longest series start in 1970.
+#' Forecasts before June 2010 were made by HM Treasury.
 #'
-#' This is useful for visualising how OBR forecasts have evolved over time,
-#' and for comparing forecasts against outturns. The vintage of the underlying
-#' database is recorded in the returned object's provenance.
+#' @details
+#' Each forecast is on the definitions of its day, so a change between two
+#' events can be a reclassification rather than a new judgement.
 #'
-#' @param series Character. The series to return. Use
-#'   [list_forecast_series()] to see all options. Defaults to
-#'   `"PSNB"` (Public Sector Net Borrowing in \enc{£}{GBP} billion).
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy exists.
-#'   Defaults to `FALSE`.
+#' The first year or two of a forecast are often already over when it is
+#' published, and hold the outturn or estimate of the time.
+#' [obr_actual_vs_forecast()] leaves these out.
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema plus a
-#' `forecast_date` column (so each row identifies one fiscal-year value at
-#' one fiscal event):
+#' The OBR also lists a restated March 2019 forecast and a supplementary
+#' March 2020 one as memo items under some series. They are not returned.
+#' The database labels the July 1997 Budget "July 1996"; this is corrected.
+#'
+#' @param series Character. The series to return, by default `"PSNB"`
+#'   (public sector net borrowing in GBP billion). [list_forecast_series()]
+#'   lists them.
+#' @param refresh Logical. If `TRUE`, download again even if a cached copy
+#'   exists. Defaults to `FALSE`.
+#'
+#' @return An `obr_tbl` with columns:
 #' \describe{
 #'   \item{forecast_date}{When the forecast was published, e.g. `"March 2024"`}
-#'   \item{period}{Fiscal year being forecast, e.g. `"2024-25"`}
-#'   \item{period_type}{Always `"fiscal_year"`}
-#'   \item{series}{Series name as supplied (character)}
-#'   \item{metric_type}{One of `"level"`, `"pct"`, `"yoy_pct"`, set per
-#'     series. CPI / GDP / real_GDP are `"yoy_pct"` (rates of change);
-#'     PSNB / receipts / expenditure are `"level"`; the `_pct` variants and
-#'     PSND are `"pct"` (% of GDP).}
-#'   \item{value}{Numeric forecast value in the unit described by `unit`}
-#'   \item{unit}{`"gbp_bn"` for level series, `"pct"` for percentage series}
+#'   \item{period}{The year being forecast: a fiscal year such as `"2024-25"`,
+#'     or a calendar year for `"real_GDP"` and `"CPI"`}
+#'   \item{period_type}{`"fiscal_year"` or `"calendar_year"`}
+#'   \item{series}{Series name as supplied}
+#'   \item{metric_type}{`"level"` for amounts, `"pct"` for shares of GDP and
+#'     `"yoy_pct"` for real GDP growth and CPI inflation}
+#'   \item{value}{The forecast (numeric)}
+#'   \item{unit}{`"gbp_bn"` or `"pct"`}
 #' }
 #'
 #' @examples
 #' \donttest{
 #' op <- options(obr.cache_dir = tempdir())
 #' try({
-#'   get_forecasts("PSNB")
-#'
 #'   psnb <- get_forecasts("PSNB")
+#'
+#'   # Every forecast of borrowing in 2024-25
 #'   psnb[psnb$period == "2024-25", ]
 #' })
 #' options(op)
@@ -153,55 +194,33 @@ list_forecast_series <- function() {
 #' @family forecasts
 #' @export
 get_forecasts <- function(series = "PSNB", refresh = FALSE) {
+  series <- match.arg(series, choices = names(FORECAST_SERIES))
+  meta   <- FORECAST_SERIES[[series]]
 
-  series <- match.arg(series, choices = names(SERIES_MAP))
-
-  src <- forecasts_source(refresh)
-  primary  <- SERIES_MAP[[series]]
-  fallback <- if (series %in% names(SERIES_FALLBACK)) {
-    SERIES_FALLBACK[[series]]
-  } else {
-    NULL
+  src   <- forecasts_source(refresh)
+  sheet <- resolve_sheet_name(src$path, meta$sheet, meta$pattern)
+  read  <- read_forecast_sheet(read_sheet_cells(src$path, sheet))
+  if (is.null(read)) {
+    cli::cli_abort(c(
+      "The sheet {.val {sheet}} of the forecasts database could not be read.",
+      "i" = "The OBR may have changed its layout. Please file an issue at https://github.com/charlescoverdale/obr/issues."
+    ), call = NULL)
   }
-  sheet_name <- resolve_sheet_name(src$path, primary, fallback)
+  warn_repeated_outturn(read$outturn, series, src$vintage %||% "current")
 
-  raw  <- readxl::read_excel(src$path, sheet = sheet_name,
-                              col_names = FALSE, .name_repair = "minimal")
-
-  fiscal_years   <- as.character(unlist(raw[4, 2:ncol(raw)]))
-  forecast_dates <- as.character(unlist(raw[5:nrow(raw), 1]))
-  data_matrix    <- as.data.frame(raw[5:nrow(raw), 2:ncol(raw)],
-                                  stringsAsFactors = FALSE)
-
-  valid <- grepl("^[A-Za-z]+ [0-9]{4}", forecast_dates)
-  forecast_dates <- hfd_fix_forecast_dates(forecast_dates[valid])
-  data_matrix    <- data_matrix[valid, ]
-
-  n_dates <- length(forecast_dates)
-  n_years <- length(fiscal_years)
-
-  meta <- SERIES_META[[series]]
-
-  result <- data.frame(
-    forecast_date = rep(forecast_dates, times  = n_years),
-    period        = rep(fiscal_years,   each   = n_dates),
-    period_type   = "fiscal_year",
+  fc  <- read$forecast
+  out <- data.frame(
+    forecast_date = fc$forecast_date,
+    period        = fc$period,
+    period_type   = fc$period_type,
     series        = series,
-    metric_type   = meta$metric_type,
-    value         = suppressWarnings(as.numeric(unlist(data_matrix))),
-    unit          = meta$unit,
+    metric_type   = meta$unit[[1L]],
+    value         = fc$value,
+    unit          = meta$unit[[2L]],
     stringsAsFactors = FALSE
   )
-
-  result <- result[!is.na(result$value), ]
-  rownames(result) <- NULL
-
-  new_obr_tbl(
-    data        = result,
-    publication = "HFD",
-    vintage     = obr_url_vintage(src$final_url %||% src$url),
-    source_url  = src$url,
-    retrieved   = src$retrieved,
-    file_md5    = src$file_md5
-  )
+  if (anyDuplicated(out[c("forecast_date", "period")])) {
+    cli::cli_warn("The sheet {.val {sheet}} has two forecasts with the same date.")
+  }
+  obr_result(out, "HFD", src)
 }

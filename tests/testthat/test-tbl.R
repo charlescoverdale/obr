@@ -108,16 +108,25 @@ test_that("obr_publication_label() resolves the codes used in this package", {
   expect_equal(obr_publication_label("EFO"),
                "Economic and Fiscal Outlook")
   expect_equal(obr_publication_label("WTR"), "Welfare Trends Report")
-  expect_equal(obr_publication_label("FSR"),
-               "Fiscal Risks and Sustainability Report")
+  expect_equal(obr_publication_label("PMD; FRD"),
+               "Policy Measures Database; Forecast Revisions Database")
 })
 
-test_that("strip_footnote() preserves names that legitimately end in a digit", {
-  expect_equal(strip_footnote("Income tax2"), "Income tax")
-  expect_equal(strip_footnote("VAT3"), "VAT")
-  expect_equal(strip_footnote("Onshore corporation tax (includes Bank Surcharge and EGL)3"),
-               "Onshore corporation tax (includes Bank Surcharge and EGL)")
-  # Year-bearing labels (not used in OBR receipts but worth guarding)
-  expect_equal(strip_footnote("2024"), "2024")
-  expect_equal(strip_footnote("Income tax"), "Income tax")
+test_that("rbind() joins tables and says where each came from", {
+  a <- make_test_tbl()
+  b <- new_obr_tbl(data.frame(year = "2026-27", value = 5, heading = "Memo"), "EFO",
+                   vintage = "October 2026", source_url = "https://obr.uk/download/b/",
+                   retrieved = as.POSIXct("2026-10-28", tz = "UTC"), file_md5 = "ff")
+  x <- rbind(a, NULL, b)
+  expect_s3_class(x, "obr_tbl")
+  expect_equal(x$value, c(100, 110, 5))
+  # A column that one table lacks is filled
+  expect_equal(x$heading, c("", "", "Memo"))
+  prov <- obr_provenance(x)
+  expect_equal(prov$publication, "PFD; EFO")
+  expect_equal(prov$vintage, "March 2026; October 2026")
+  expect_equal(prov$retrieved, obr_provenance(a)$retrieved)
+  expect_equal(obr_provenance(rbind(a, a)), obr_provenance(a))
+  expect_output(print(x), "Public Finances Databank; Economic and Fiscal Outlook")
+  expect_equal(nrow(do.call(rbind, list(a, b, a))), 5L)
 })

@@ -7,19 +7,19 @@
 get_receipts(refresh = FALSE)
 }
 \arguments{
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy exists.
-Defaults to \code{FALSE}.}
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
+exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema (columns:
-\code{period}, \code{period_type}, \code{series}, \code{metric_type}, \code{value}, \code{unit}).
-\code{series} is the tax or receipt category, \code{metric_type} is \code{"level"},
-\code{unit} is \code{"gbp_bn"}. See \code{\link[=get_public_finances]{get_public_finances()}} for full column docs.
+An \code{obr_tbl} with the columns described in
+\code{\link[=get_public_finances]{get_public_finances()}}. \code{unit} is \code{"gbp_bn"}. Rows with \code{is_forecast}
+\code{TRUE} are OBR forecasts.
 }
 \description{
-Downloads (and caches) the OBR Public Finances Databank and returns
-public sector current receipts broken down by individual tax type,
-in tidy long format. Coverage begins in 1999-00.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+public sector current receipts by tax in GBP billion, from 1999-00 to the
+end of the forecast. The last two series, "Public sector current receipts"
+and "National accounts taxes", are totals.
 }
 \examples{
 \donttest{

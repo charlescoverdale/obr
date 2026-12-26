@@ -20,8 +20,10 @@ Invisibly returns the pinned vintage string, or \code{NULL} after
 clearing.
 }
 \description{
-Sets the EFO vintage that \code{\link[=get_efo_fiscal]{get_efo_fiscal()}} and \code{\link[=get_efo_economy]{get_efo_economy()}} will
-use when called without an explicit \verb{vintage =} argument. The pin is stored
+Sets the edition that \code{\link[=get_efo_fiscal]{get_efo_fiscal()}}, \code{\link[=get_efo_economy]{get_efo_economy()}},
+\code{\link[=get_efo_table]{get_efo_table()}}, \code{\link[=get_monthly_profiles]{get_monthly_profiles()}} and \code{\link[=obr_headroom]{obr_headroom()}} use when
+called without a \code{vintage}. The databank and the databases have one current
+edition each and are not affected. The pin is stored
 as the option \code{obr.efo_vintage} and lasts for the R session unless
 overwritten or removed via \code{\link[=obr_unpin]{obr_unpin()}}.
 }

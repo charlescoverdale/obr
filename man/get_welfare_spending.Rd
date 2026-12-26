@@ -11,21 +11,19 @@ get_welfare_spending(refresh = FALSE)
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema (columns:
-\code{period}, \code{period_type}, \code{series}, \code{metric_type}, \code{value}, \code{unit}).
-Values are spending as a percentage of GDP; \code{metric_type} is \code{"pct"},
-\code{unit} is \code{"pct"}.
+An \code{obr_tbl} with columns \code{period}, \code{period_type}, \code{series},
+\code{metric_type}, \code{value} and \code{unit}. Values are per cent of GDP
+(\code{metric_type} and \code{unit} are \code{"pct"}).
 }
 \description{
-Downloads (and caches) the OBR Welfare Trends Report charts and tables
-workbook and returns annual working-age welfare spending as a share of
-GDP, split into incapacity-related and non-incapacity spending.
+Annual working-age welfare spending as a share of GDP, split into
+incapacity benefits and other spending, from Chart 1.3 of the OBR's October
+2024 Welfare Trends Report.
 }
 \details{
-Data cover fiscal years from 1978-79 to 2028-29, from the October 2024
-Welfare Trends Report, the OBR's most recent report on incapacity
-benefits. Later reports cover other themes and do not update this
-chart.
+The data run from 1978-79 to 2028-29, so the last years are forecasts, made
+in 2024. That report is the OBR's latest on incapacity benefits. Later ones
+cover other subjects and do not update the chart.
 }
 \examples{
 \donttest{
@@ -33,7 +31,7 @@ op <- options(obr.cache_dir = tempdir())
 try({
   welfare <- get_welfare_spending()
   welfare[welfare$series == "Working-age incapacity benefits spending" &
-  welfare$period >= "2000-01", ]
+            welfare$period >= "2000-01", ]
 })
 options(op)
 }

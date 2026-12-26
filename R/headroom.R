@@ -1,84 +1,67 @@
-# Stability-rule margin ("headroom") derived from EFO Table 6.5.
-#
-# The Charter's stability rule requires the current budget to be in balance
-# or surplus by the target year. Table 6.5 (Components of net borrowing)
-# publishes the current budget deficit for every year of the forecast, so
-# the margin against the rule in any year is simply the current budget
-# surplus (the deficit with its sign flipped). This function returns that
-# path. It deliberately does not hardcode which year is the target year:
-# the Charter's target-year convention changes over time (5th forecast
-# year, rolling to 3rd from 2026-27), so the caller supplies it.
+# The margin against the stability rule, from EFO Table 6.5.
 
 #' Compute the stability-rule margin from the EFO forecast
 #'
-#' Returns the current budget surplus for every year of an EFO forecast,
-#' derived from Table 6.5 (Components of net borrowing). Under the Charter
-#' for Budget Responsibility's stability rule the current budget must be in
-#' balance or surplus by the target year, so the value in the target year
-#' is the margin, or "headroom", against the rule: positive means the rule
-#' is met with room to spare, negative means it is missed.
+#' Returns the current budget surplus in every year of an EFO forecast, from
+#' Table 6.5 (Components of net borrowing). The Charter for Budget
+#' Responsibility's stability rule is that the current budget must be in
+#' surplus in the target year, so the value in that year is the margin, or
+#' "headroom", against the rule: positive means the rule is met with room to
+#' spare, negative that it is missed.
 #'
 #' @details
-#' The value returned is `-1 *` the published "Current budget deficit"
-#' series, i.e. a surplus is positive. Pass `target_year` to flag the year
-#' the rule currently bites on; the function does not guess it, because the
-#' Charter's target-year convention changes over time (see
-#' [obr_fiscal_rules()] for the rules as encoded at release).
+#' The OBR publishes a surplus up to November 2025 and a deficit from March
+#' 2026. The result here is a surplus in every edition.
 #'
-#' Note the OBR's own published headroom figure at a fiscal event can
-#' differ slightly from the Table 6.5 arithmetic (rounding, and any
-#' rule-specific adjustments described in the EFO text). Treat this as the
-#' published forecast path for the rule metric, not a reproduction of the
-#' OBR's press-notice headroom number.
+#' The target year is 2029-30, until that is the third year of the forecast;
+#' after that it is the third year of each forecast (see
+#' [obr_fiscal_rules()]). The function does not choose the year for you,
+#' since earlier editions were judged against other rules. Pass `target_year`
+#' to mark one.
 #'
-#' @param vintage Optional EFO vintage label such as `"March 2026"`. If
-#'   `NULL` (the default), uses any pin set via [obr_pin()] or the latest
-#'   live EFO.
-#' @param target_year Optional fiscal-year string (e.g. `"2029-30"`). If
-#'   supplied, an `is_target_year` column flags that year.
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy
+#' @param vintage Optional EFO edition from March 2024 on, e.g. `"March
+#'   2026"`. If `NULL`, the edition set with [obr_pin()] or, without one, the
+#'   newest.
+#' @param target_year Optional fiscal year (e.g. `"2029-30"`). If supplied,
+#'   the column `is_target_year` marks it.
+#' @param refresh Logical. If `TRUE`, download again even if a cached copy
 #'   exists. Defaults to `FALSE`.
 #'
-#' @return An `obr_tbl` with the standard schema columns (`period`,
-#' `period_type`, `series`, `metric_type`, `value`, `unit`), where `series`
-#' is `"Current budget surplus"` and `value` is in GBP billion (positive =
-#' surplus = headroom under the stability rule). If `target_year` is
-#' supplied, an additional logical `is_target_year` column is included.
+#' @return An `obr_tbl` with one row per fiscal year and columns `period`,
+#'   `period_type`, `series` (`"Current budget surplus"`), `metric_type`,
+#'   `value` (GBP billion, positive for a surplus), `unit` and, if
+#'   `target_year` is supplied, `is_target_year`.
 #'
 #' @examples
 #' \donttest{
 #' op <- options(obr.cache_dir = tempdir())
-#'
-#' hr <- tryCatch(obr_headroom(), error = function(e) NULL)
-#' if (!is.null(hr)) hr
-#'
-#' # Flag the target year and read off the margin
-#' hr <- tryCatch(obr_headroom(target_year = "2029-30"),
-#'                error = function(e) NULL)
-#' if (!is.null(hr)) hr[hr$is_target_year, ]
-#'
+#' try({
+#'   margin <- obr_headroom(target_year = "2029-30")
+#'   margin[margin$is_target_year, ]
+#' })
 #' options(op)
 #' }
 #'
 #' @family fiscal rules
 #' @export
 obr_headroom <- function(vintage = NULL, target_year = NULL, refresh = FALSE) {
-  if (!is.null(target_year) &&
-      (!is.character(target_year) || length(target_year) != 1L ||
-       !grepl("^[0-9]{4}-[0-9]{2}$", target_year))) {
-    cli::cli_abort("{.arg target_year} must be a fiscal-year string like {.val 2029-30}.")
-  }
+  check_fiscal_year(target_year, "target_year")
 
   efo  <- get_efo_table("6.5", vintage = vintage, refresh = refresh)
   prov <- obr_provenance(efo)
 
   df <- as.data.frame(efo)
-  cb <- df[df$series == "Current budget deficit", , drop = FALSE]
+  cb <- df[df$series == "Current budget deficit", ]
+  if (nrow(cb)) {
+    cb$value <- -cb$value
+  } else {
+    cb <- df[df$series == "Surplus on current budget", ]
+  }
   if (nrow(cb) == 0L) {
     cli::cli_abort(c(
-      "Could not find the {.val Current budget deficit} series in EFO Table 6.5.",
-      "!" = "The OBR may have renamed the series. Please file an issue at https://github.com/charlescoverdale/obr/issues."
-    ))
+      "Table 6.5 of the {prov$vintage} edition has no current budget balance that this package knows.",
+      "i" = "The OBR may have renamed it. Please file an issue at https://github.com/charlescoverdale/obr/issues."
+    ), call = NULL)
   }
 
   out <- data.frame(
@@ -86,25 +69,23 @@ obr_headroom <- function(vintage = NULL, target_year = NULL, refresh = FALSE) {
     period_type = cb$period_type,
     series      = "Current budget surplus",
     metric_type = "level",
-    value       = -cb$value,
+    value       = cb$value,
     unit        = "gbp_bn",
     stringsAsFactors = FALSE
   )
   out <- out[order(out$period), ]
   rownames(out) <- NULL
 
-  notes <- paste0("Derived from EFO Table 6.5: value = -(Current budget ",
-                  "deficit). Positive = surplus = margin against the ",
-                  "Charter stability rule.")
+  notes <- "Current budget balance from EFO Table 6.5; positive is a surplus."
   if (!is.null(target_year)) {
     out$is_target_year <- out$period == target_year
     if (!any(out$is_target_year)) {
       cli::cli_warn(c(
-        "{.arg target_year} {.val {target_year}} is not a year in this EFO forecast.",
-        "i" = "Forecast years: {.val {unique(out$period)}}."
+        "The {prov$vintage} forecast does not cover {target_year}.",
+        "i" = "Its years are {.val {out$period}}."
       ))
     }
-    notes <- paste0(notes, sprintf(" Target year flagged: %s.", target_year))
+    notes <- paste0(notes, sprintf(" Target year marked: %s.", target_year))
   }
 
   new_obr_tbl(

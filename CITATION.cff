@@ -14,11 +14,12 @@ abstract: >-
   Provides clean, tidy access to data published by the Office for
   Budget Responsibility, the UK's independent fiscal watchdog. Covers
   the Public Finances Databank, the Historical Official Forecasts
-  Database, the Economic and Fiscal Outlook detailed forecast tables,
-  the Welfare Trends Report, and the Fiscal Risks and Sustainability
-  Report. Returns objects with attached provenance (source URL,
-  publication vintage, retrieval timestamp, and file fingerprint) so
-  analyses can be audited and reproduced.
+  Database, the Economic and Fiscal Outlook detailed forecast tables and
+  monthly profiles, the Forecast Revisions Database, the Policy Measures
+  Database and the October 2024 Welfare Trends Report. Returns objects
+  with attached provenance (source URL, publication vintage, retrieval
+  timestamp, and file fingerprint) so analyses can be audited and
+  reproduced.
 keywords:
   - r
   - fiscal-policy

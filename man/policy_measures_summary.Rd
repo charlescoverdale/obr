@@ -10,27 +10,26 @@ policy_measures_summary(x)
 \item{x}{An \code{obr_tbl} returned by \code{\link[=get_policy_measures]{get_policy_measures()}}.}
 }
 \value{
-An \code{obr_tbl} with columns:
+An \code{obr_tbl} in date order, with columns:
 \describe{
-\item{type}{\code{"tax"} or \code{"spending"}}
-\item{event}{Fiscal event}
-\item{fiscal_year}{Fiscal year}
-\item{value_mn}{Sum of the Exchequer effect across all measures
-scored at that event, in GBP million}
+\item{type}{\code{"tax"} or \code{"spending"}.}
+\item{event}{Fiscal event.}
+\item{fiscal_year}{Fiscal year.}
+\item{value_mn}{Total effect of the measures in \code{x}, in GBP million.}
 }
 Provenance is preserved.
 }
 \description{
-Aggregates the measures returned by \code{\link[=get_policy_measures]{get_policy_measures()}} to give the
-net Exchequer effect (positive = revenue-raising / spending-reducing for
-tax, spending-increasing for spending) by fiscal event and fiscal year.
+Adds up the measures from \code{\link[=get_policy_measures]{get_policy_measures()}} by fiscal event and
+year. As there, a positive value is a gain to the Exchequer and reduces
+borrowing, for tax and spending alike.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
   pm <- get_policy_measures(type = "tax", since = "2024-25")
-  policy_measures_summary(pm)
+  tail(policy_measures_summary(pm))
 })
 options(op)
 }

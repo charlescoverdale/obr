@@ -7,7 +7,7 @@
 obr_as_of(date, publication = "EFO")
 }
 \arguments{
-\item{date}{A Date, or anything coercible to one (e.g. \code{"2024-11-15"}).}
+\item{date}{A single Date, or text in the form \code{"2024-11-15"}.}
 
 \item{publication}{Currently only \code{"EFO"} is supported.}
 }
@@ -19,6 +19,11 @@ e.g. \code{"October 2024"}.
 Returns the most recent EFO that had been published on or before \code{date}.
 Useful for reproducing analyses as they would have looked at a given point
 in time, before subsequent forecast revisions.
+}
+\details{
+The dates are part of the package, so it cannot know an EFO published after
+its own release. If \code{date} is more than 90 days after the newest one it
+knows, a warning says so.
 }
 \examples{
 obr_as_of("2024-11-15")

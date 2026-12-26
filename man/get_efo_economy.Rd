@@ -7,58 +7,52 @@
 get_efo_economy(
   measure = c("inflation", "labour", "output_gap"),
   refresh = FALSE,
-  vintage = NULL
+  vintage = NULL,
+  period_type = "quarter"
 )
 }
 \arguments{
-\item{measure}{Character. Which economy table to return. One of
-\code{"inflation"}, \code{"labour"}, or \code{"output_gap"}. Defaults to
-\code{"inflation"}.}
+\item{measure}{Character. \code{"inflation"} (the default), \code{"labour"} or
+\code{"output_gap"}. See \code{\link[=list_efo_economy_measures]{list_efo_economy_measures()}}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 
-\item{vintage}{Optional EFO vintage label such as \code{"October 2024"}. If
-supplied, the function downloads the file for that specific EFO. If
-\code{NULL} (the default), the function uses any vintage set via \code{\link[=obr_pin]{obr_pin()}},
-or falls back to the latest live EFO via the dynamic URL resolver.}
+\item{vintage}{Optional EFO edition, e.g. \code{"October 2024"}. If \code{NULL},
+the edition set with \code{\link[=obr_pin]{obr_pin()}} or, without one, the newest.}
+
+\item{period_type}{\code{"quarter"} (the default), \code{"calendar_year"},
+\code{"fiscal_year"} or \code{"all"}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema (columns:
-\code{period}, \code{period_type}, \code{series}, \code{metric_type}, \code{value}, \code{unit}):
-\describe{
-\item{period}{Calendar quarter, e.g. \code{"2025Q1"} (character)}
-\item{period_type}{Always \code{"quarter"} for this function (character)}
-\item{series}{Variable name, e.g. \code{"CPI"} (character)}
-\item{metric_type}{One of \code{"index"}, \code{"yoy_pct"}, \code{"pct"}, \code{"level"},
-classified from the series name. This is the v0.4.0 fix for the v0.3.x
-issue where, e.g., CPI Index values and CPI YoY values shared a single
-\code{value} column with no machine-readable distinction.}
-\item{value}{Numeric value in units described by \code{unit}}
-\item{unit}{One of \code{"index"}, \code{"pct"}, etc., paired with \code{metric_type}}
-}
+An \code{obr_tbl} with the columns described in \code{\link[=get_efo_table]{get_efo_table()}}.
 }
 \description{
-Downloads (and caches) the OBR \emph{Economic and Fiscal Outlook} Detailed
-Forecast Tables - Economy file and returns quarterly economic projections
-for a chosen measure in tidy long format.
+Downloads (and caches) the economy workbook of the OBR's \emph{Economic
+and Fiscal Outlook} and returns one of its headline tables in tidy long
+format: inflation (Table 1.7), the labour market (Table 1.6) or the
+output gap (Table 1.14). Inflation and the labour market run from 2008 to
+the end of the forecast. The output gap runs from 1972 to the newest
+quarter with data; for the forecast of it, by fiscal year, see
+\code{\link[=get_public_finances]{get_public_finances()}}.
 }
 \details{
-Data run from 2008 Q1 through the current forecast horizon. Use
-\code{\link[=list_efo_economy_measures]{list_efo_economy_measures()}} to see all available measures.
+The inflation table holds each price measure twice, as a rate of growth
+on a year earlier and as an index. Choose with \code{metric_type}
+(\code{"yoy_pct"} or \code{"index"}), or with \code{heading}.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
   inf <- get_efo_economy("inflation")
-  inf[inf$series == "CPI", ]
+  inf[inf$series == "CPI" & inf$metric_type == "yoy_pct", ]
 
-  lab <- get_efo_economy("labour")
+  # Annual unemployment
+  get_efo_economy("labour", period_type = "calendar_year")
 
-  # Compare CPI projections from two different EFOs
-  inf_oct24 <- get_efo_economy("inflation", vintage = "October 2024")
-  inf_mar26 <- get_efo_economy("inflation", vintage = "March 2026")
+  # An earlier edition
+  get_efo_economy("inflation", vintage = "October 2024")
 })
 options(op)
 }

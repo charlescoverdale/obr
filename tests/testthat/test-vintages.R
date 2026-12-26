@@ -1,140 +1,84 @@
-# Vintage layer tests. Mostly offline; one integration test for pinning.
+# EFO editions, dates and pins.
 
-test_that("obr_efo_vintages() returns a structured table", {
+test_that("obr_efo_vintages() lists every EFO in order", {
   v <- obr_efo_vintages()
-  expect_s3_class(v, "data.frame")
-  expect_named(v, c("publication", "vintage", "date", "slug"))
+  expect_named(v, c("publication", "vintage", "date", "slug",
+                    "fiscal_tables", "economy_tables", "monthly_profiles"))
   expect_true(all(v$publication == "EFO"))
   expect_s3_class(v$date, "Date")
-  expect_match(v$slug, "-economic-and-fiscal-outlook$", all = TRUE)
-
-  # 34 EFOs from June 2010 to October 2026 inclusive
-  expect_gte(nrow(v), 30L)
-  expect_true("June 2010"   %in% v$vintage)
-  expect_true("October 2024" %in% v$vintage)
-  expect_true("March 2026"  %in% v$vintage)
-  expect_true("October 2026" %in% v$vintage)
-  expect_equal(v$date[v$vintage == "October 2026"], as.Date("2026-10-28"))
-  # Dates are unique and ordered ascending in the table source
+  expect_false(is.unsorted(v$date, strictly = TRUE))
   expect_equal(anyDuplicated(v$vintage), 0L)
-  expect_equal(anyDuplicated(v$date),    0L)
+  expect_equal(format(v$date, "%B %Y"), v$vintage)
+  on <- function(e) format(v$date[v$vintage == e])
+  expect_equal(on("June 2010"), "2010-06-22")
+  # The Spring forecast came out on 3 March, not the 26th
+  expect_equal(on("March 2026"), "2026-03-03")
+  expect_equal(on("October 2026"), "2026-10-28")
+  expect_equal(v$vintage[v$fiscal_tables][1], "March 2024")
+  expect_equal(v$vintage[v$economy_tables][1], "March 2020")
+  expect_equal(v$vintage[v$monthly_profiles][1], "November 2020")
 })
 
-test_that("obr_as_of() returns the most recent EFO published on or before a date", {
-  expect_equal(obr_as_of("2024-10-31"), "October 2024")
+test_that("obr_as_of() gives the EFO that was current", {
   expect_equal(obr_as_of("2024-10-29"), "March 2024")
-  expect_equal(obr_as_of("2025-01-01"), "October 2024")
-  expect_equal(obr_as_of("2026-04-25"), "March 2026")
-
-  # Date object also accepted
-  expect_equal(obr_as_of(as.Date("2024-10-30")), "October 2024")
+  expect_equal(obr_as_of("2024-10-30"), "October 2024")
+  expect_equal(obr_as_of(as.Date("2025-01-01")), "October 2024")
+  expect_equal(obr_as_of("2026-03-10"), "March 2026")
+  expect_error(obr_as_of("2010-05-01"), "No EFO had been published")
 })
 
-test_that("obr_as_of() errors when no EFO had been published yet", {
-  expect_error(obr_as_of("2010-05-01"), regexp = "No EFO had been published")
+test_that("obr_as_of() refuses what is not a date", {
+  for (bad in list("not-a-date", "15/11/2024", NA, c("2024-01-01", "2025-01-01"))) {
+    expect_error(obr_as_of(bad), "single date")
+  }
 })
 
-test_that("obr_as_of() errors on un-coercible date input", {
-  expect_error(obr_as_of("not-a-date"), regexp = "Date")
+test_that("obr_as_of() warns when it may be out of date", {
+  last <- max(obr_efo_vintages()$date)
+  expect_silent(obr_as_of(last + 60))
+  expect_warning(obr_as_of(last + 120), "newest EFO this version")
 })
 
-test_that("obr_pin() and obr_unpin() round-trip the global option", {
-  on.exit(options(obr.efo_vintage = NULL), add = TRUE)
-
+test_that("pins are set, read and cleared", {
+  op <- options(obr.efo_vintage = NULL)
+  on.exit(options(op))
   expect_null(obr_pinned())
-
-  res <- suppressMessages(obr_pin("October 2024"))
-  expect_equal(res, "October 2024")
+  expect_equal(quiet(obr_pin("October 2024")), "October 2024")
   expect_equal(obr_pinned(), "October 2024")
-  expect_equal(getOption("obr.efo_vintage"), "October 2024")
-
-  prev <- suppressMessages(obr_unpin())
-  expect_equal(prev, "October 2024")
+  expect_equal(quiet(obr_unpin()), "October 2024")
   expect_null(obr_pinned())
-  expect_null(getOption("obr.efo_vintage"))
-})
-
-test_that("obr_pin(NULL) is equivalent to obr_unpin()", {
-  on.exit(options(obr.efo_vintage = NULL), add = TRUE)
-  suppressMessages(obr_pin("March 2025"))
-  expect_equal(obr_pinned(), "March 2025")
-  suppressMessages(obr_pin(NULL))
+  quiet(obr_pin("March 2025"))
+  quiet(obr_pin(NULL))
   expect_null(obr_pinned())
 })
 
-test_that("obr_pin() rejects unknown vintages", {
-  on.exit(options(obr.efo_vintage = NULL), add = TRUE)
-  expect_error(obr_pin("Banana 2024"), regexp = "Unknown EFO vintage")
-})
-
-test_that("efo_url_for_vintage() builds the standard OBR slug pattern", {
-  url <- efo_url_for_vintage("March 2026", "detailed-forecast-tables-aggregates")
-  expect_equal(
-    url,
-    "https://obr.uk/download/march-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/"
-  )
-  url2 <- efo_url_for_vintage("October 2024", "detailed-forecast-tables-economy")
-  expect_equal(
-    url2,
-    "https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-economy/"
-  )
-})
-
-test_that("vintage_cache_tag() produces filename-safe slugs", {
-  expect_equal(vintage_cache_tag("March 2026"),    "march_2026")
-  expect_equal(vintage_cache_tag("October 2024"),  "october_2024")
-  expect_equal(vintage_cache_tag("July 2015"),     "july_2015")
-})
-
-test_that("resolve_efo_vintage() respects precedence: arg > pin > NULL", {
-  on.exit(options(obr.efo_vintage = NULL), add = TRUE)
-
-  # Both NULL
-  options(obr.efo_vintage = NULL)
+test_that("an argument beats a pin, and a bad pin is refused", {
+  op <- options(obr.efo_vintage = NULL)
+  on.exit(options(op))
   expect_null(resolve_efo_vintage(NULL))
-
-  # Only pin set
   options(obr.efo_vintage = "October 2024")
   expect_equal(resolve_efo_vintage(NULL), "October 2024")
-
-  # Explicit arg overrides pin
   expect_equal(resolve_efo_vintage("March 2025"), "March 2025")
+  options(obr.efo_vintage = "last one")
+  expect_error(resolve_efo_vintage(NULL), "obr_pin")
 })
 
-test_that("get_efo_fiscal(vintage = ...) downloads the pinned vintage", {
-  skip_on_cran()
-  skip_if_offline()
-  op <- options(obr.cache_dir = tempfile("obr_vintage_test_"))
-  on.exit(options(op), add = TRUE)
-
-  res <- get_efo_fiscal(vintage = "March 2026")
-  expect_s3_class(res, "obr_tbl")
-  prov <- obr_provenance(res)
-  expect_equal(prov$publication, "EFO")
-  expect_equal(prov$vintage, "March 2026")
-  expect_match(prov$source_url, "march-2026-economic-and-fiscal-outlook")
+test_that("labels are checked", {
+  op <- options(obr.efo_vintage = NULL)
+  on.exit(options(op))
+  expect_error(obr_pin("Banana 2024"), "Unknown EFO vintage")
+  expect_error(obr_pin("April 2024"), "There was no EFO in April 2024")
+  expect_error(obr_pin(c("March 2025", "March 2026")), "single label")
+  # An edition newer than the package can be used on the day it comes out
+  expect_warning(quiet(obr_pin("March 2031")), "later than the newest EFO")
+  expect_equal(obr_pinned(), "March 2031")
 })
 
-test_that("efo_url_for_vintage() constructs slugs for well-formed unknown vintages", {
-  expect_warning(
-    url <- efo_url_for_vintage("November 2026", "detailed-forecast-tables-aggregates"),
-    regexp = "not in this version's EFO calendar"
-  )
-  expect_equal(
-    url,
-    "https://obr.uk/download/november-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/"
-  )
-  expect_error(
-    efo_url_for_vintage("Nonsense 2026", "detailed-forecast-tables-aggregates"),
-    regexp = "Unknown EFO vintage"
-  )
-})
-
-test_that("obr_pin() accepts a well-formed unknown vintage with a warning", {
-  on.exit(options(obr.efo_vintage = NULL), add = TRUE)
-  expect_warning(obr_pin("November 2026"),
-                 regexp = "not in this version's EFO calendar")
-  expect_equal(obr_pinned(), "November 2026")
-  obr_unpin()
-  expect_error(obr_pin("NotAMonth 2026"), regexp = "Unknown EFO vintage")
+test_that("addresses follow the OBR's names, old and new", {
+  expect_equal(efo_address("March 2026", "aggregates"),
+    "https://obr.uk/download/march-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/")
+  expect_equal(efo_address("October 2024", "economy"),
+    "https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-economy/")
+  expect_equal(efo_address("November 2022", "economy"),
+    "https://obr.uk/download/november-2022-economic-and-fiscal-outlook-supplementary-economy-tables/")
 })

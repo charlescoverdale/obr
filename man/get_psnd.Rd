@@ -7,24 +7,26 @@
 get_psnd(refresh = FALSE)
 }
 \arguments{
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy exists.
-Defaults to \code{FALSE}.}
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
+exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema. \code{series} is
-\code{"PSND"}, \code{metric_type} is \code{"level"}, \code{unit} is \code{"gbp_bn"}. See
-\code{\link[=get_public_finances]{get_public_finances()}} for column definitions.
+An \code{obr_tbl} with the columns described in
+\code{\link[=get_public_finances]{get_public_finances()}}. \code{series} is \code{"PSND"} and \code{unit} is \code{"gbp_bn"}.
+Rows with \code{is_forecast} \code{TRUE} are OBR forecasts.
 }
 \description{
-Downloads (and caches) the OBR Public Finances Databank and returns
-annual Public Sector Net Debt in \enc{£}{GBP} billion.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+annual public sector net debt at the end of March in GBP billion, outturn
+and forecast.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
   psnd <- get_psnd()
-  tail(psnd)
+  # Outturn only
+  tail(psnd[!psnd$is_forecast, ])
 })
 options(op)
 }

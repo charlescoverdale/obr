@@ -23,7 +23,7 @@ articles:
 
 reference:
   - title: Public Finances Databank
-    desc: Outturn data on borrowing, debt, receipts, and expenditure since 1946.
+    desc: Borrowing, debt, receipts and spending since 1946, with the latest forecast.
     contents:
       - get_public_finances
       - get_psnb
@@ -32,7 +32,7 @@ reference:
       - get_receipts
 
   - title: Historical Official Forecasts
-    desc: Every OBR forecast since 2010 for key fiscal and economic variables.
+    desc: Successive forecasts of ten main series, how they were revised, and how they turned out.
     contents:
       - list_forecast_series
       - get_forecasts
@@ -42,9 +42,8 @@ reference:
       - get_forecast_revisions
 
   - title: Economic and Fiscal Outlook
-    desc: Five-year projections from the latest Budget. The generic
-      `get_efo_table()` plus catalogue exposes 35+ detailed-forecast tables;
-      the headline wrappers below remain as convenience entry points.
+    desc: The five-year forecast. `get_efo_table()` reads any table in the
+      catalogue; the other functions are shortcuts to the main ones.
     contents:
       - get_efo_table
       - obr_efo_catalogue
@@ -54,21 +53,21 @@ reference:
       - get_monthly_profiles
 
   - title: Welfare Trends Report
-    desc: Incapacity benefit spending and caseloads.
+    desc: Incapacity benefit spending and caseloads, from the October 2024 report.
     contents:
       - get_welfare_spending
       - get_incapacity_spending
       - get_incapacity_caseloads
 
   - title: Policy Measures Database
-    desc: Every UK fiscal-event-scored tax measure since 1970 and spending measure since 2010.
+    desc: The effect of each tax measure since 1970 and each spending measure since June 2010.
     contents:
       - get_policy_measures
       - policy_measures_summary
 
   - title: Fiscal rules
-    desc: Charter for Budget Responsibility rule definitions and the
-      stability-rule margin derived from the latest EFO.
+    desc: The rules in the Charter for Budget Responsibility, and the margin
+      against the stability rule in any EFO.
     contents:
       - obr_fiscal_rules
       - obr_headroom
@@ -89,6 +88,7 @@ reference:
       - print.obr_tbl
       - summary.obr_tbl
       - "`[.obr_tbl`"
+      - rbind.obr_tbl
       - as.data.frame.obr_tbl
 
   - title: Cache management

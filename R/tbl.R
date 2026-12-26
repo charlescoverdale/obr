@@ -35,19 +35,33 @@ new_obr_tbl <- function(data,
   obj
 }
 
-# Map a publication code to a human-readable label for printing.
+# An obr_tbl from parsed data and a source descriptor (see obr_source()).
+obr_result <- function(data, publication, src, notes = NULL) {
+  new_obr_tbl(
+    data        = data,
+    publication = publication,
+    vintage     = src$vintage,
+    source_url  = src$url,
+    retrieved   = src$retrieved,
+    file_md5    = src$file_md5,
+    notes       = notes
+  )
+}
+
+# Map publication codes to readable labels for printing. rbind() joins
+# several codes with "; ".
 obr_publication_label <- function(code) {
-  switch(code %||% "",
+  label <- c(
     PFD = "Public Finances Databank",
     HFD = "Historical Official Forecasts Database",
     EFO = "Economic and Fiscal Outlook",
     "EFO-MP" = "EFO Monthly Profiles",
     WTR = "Welfare Trends Report",
-    FSR = "Fiscal Risks and Sustainability Report",
     PMD = "Policy Measures Database",
-    FRD = "Forecast Revisions Database",
-    code
+    FRD = "Forecast Revisions Database"
   )
+  codes <- strsplit(code %||% "", "; ", fixed = TRUE)[[1L]]
+  paste(ifelse(codes %in% names(label), label[codes], codes), collapse = "; ")
 }
 
 # Extract a "Month YYYY" vintage label from an OBR URL, if present.
@@ -192,6 +206,80 @@ summary.obr_tbl <- function(object, ...) {
   out
 }
 
+#' Bind the rows of several obr_tbls
+#'
+#' Stacks tables from different functions or editions. They need not have the
+#' same columns: one that a table lacks is filled with `""` for `heading` and
+#' `NA` otherwise. The provenance of the result names every source.
+#'
+#' Stacking two editions does not say which row came from which. Add a column
+#' first, as in the example.
+#'
+#' @param ... `obr_tbl`s. `NULL`s are skipped. If one is a plain data frame,
+#'   R uses its own method for data frames, which needs the same columns in all.
+#' @param deparse.level,make.row.names,stringsAsFactors,factor.exclude Ignored.
+#'   They are here because [rbind()] passes them.
+#'
+#' @return An `obr_tbl`.
+#'
+#' @examples
+#' \donttest{
+#' op <- options(obr.cache_dir = tempdir())
+#' try({
+#'   march   <- get_efo_fiscal(vintage = "March 2026")
+#'   october <- get_efo_fiscal(vintage = "October 2026")
+#'   march$edition   <- "March 2026"
+#'   october$edition <- "October 2026"
+#'   both <- rbind(march, october)
+#'   both[both$series == "Net borrowing", c("edition", "period", "value")]
+#' })
+#' options(op)
+#' }
+#'
+#' @export
+rbind.obr_tbl <- function(..., deparse.level = 1, make.row.names = TRUE,
+                          stringsAsFactors = FALSE, factor.exclude = TRUE) {
+  parts <- list(...)
+  parts <- parts[!vapply(parts, is.null, logical(1L))]
+  if (!all(vapply(parts, is.data.frame, logical(1L)))) {
+    cli::cli_abort("{.fn rbind} can only join an {.cls obr_tbl} to other tables.")
+  }
+  provs <- lapply(parts, attr, "obr_provenance")
+  provs <- unique(provs[!vapply(provs, is.null, logical(1L))])
+
+  columns <- unique(unlist(lapply(parts, names)))
+  parts <- lapply(parts, function(p) {
+    class(p) <- "data.frame"
+    attr(p, "obr_provenance") <- NULL
+    for (m in setdiff(columns, names(p))) {
+      p[[m]] <- rep(if (m == "heading") "" else NA, nrow(p))
+    }
+    p[columns]
+  })
+  out <- do.call(rbind.data.frame, unname(parts))
+  rownames(out) <- NULL
+
+  joined <- function(field) {
+    x <- unique(unlist(lapply(provs, `[[`, field)))
+    x <- x[!is.na(x)]
+    if (length(x)) paste(x, collapse = "; ") else NA_character_
+  }
+  notes <- joined("notes")
+  prov <- if (length(provs) == 1L) provs[[1L]] else list(
+    publication     = joined("publication"),
+    vintage         = joined("vintage"),
+    source_url      = joined("source_url"),
+    # The oldest, so the time is never later than any of the data
+    retrieved       = do.call(min, lapply(provs, `[[`, "retrieved")),
+    file_md5        = joined("file_md5"),
+    package_version = joined("package_version"),
+    notes           = if (is.na(notes)) NULL else notes
+  )
+  attr(out, "obr_provenance") <- prov
+  class(out) <- c("obr_tbl", "data.frame")
+  out
+}
+
 #' Coerce an obr_tbl to a plain data.frame
 #'
 #' Strips the provenance attributes and the `obr_tbl` class so the result
@@ -219,11 +307,13 @@ as.data.frame.obr_tbl <- function(x, ...) {
 #' @return A named list of provenance fields, or `NULL` if no provenance is
 #'   attached. Fields:
 #' \describe{
-#'   \item{publication}{Short code: `"PFD"`, `"HFD"`, `"EFO"`, `"WTR"`, `"FSR"`, `"PMD"`.}
+#'   \item{publication}{Short code: `"EFO"`, `"EFO-MP"` (monthly
+#'     profiles), `"PFD"` (databank), `"HFD"` (historical forecasts), `"FRD"`
+#'     (forecast revisions), `"PMD"` (policy measures) or `"WTR"` (welfare
+#'     trends).}
 #'   \item{vintage}{Publication vintage label, e.g. `"March 2026"`.}
 #'   \item{source_url}{Canonical OBR download URL the data came from.}
-#'   \item{retrieved}{`POSIXct` timestamp of when the file was downloaded or
-#'     last validated in the cache.}
+#'   \item{retrieved}{`POSIXct` time the file was downloaded.}
 #'   \item{file_md5}{MD5 fingerprint of the underlying spreadsheet.}
 #'   \item{package_version}{`obr` package version that produced the object.}
 #'   \item{notes}{Optional free-text notes, or `NULL`.}

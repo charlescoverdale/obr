@@ -1,158 +1,126 @@
-# The undated slug used to redirect to the latest databank, but after the
-# October 2026 EFO it still served the November 2025 file; each edition now
-# has a dated slug ("public-finances-databank-october-2026-efo"). Dated
-# slugs are probed newest first, with the undated one as the fallback.
-PFD_URL      <- "https://obr.uk/download/public-finances-databank/"
-PFD_FILENAME <- "public_finances_databank.xlsx"
+# Public Finances Databank: annual fiscal aggregates since 1946-47 with the
+# latest EFO forecast on the end.
 
-pfd_url_candidates <- function() {
-  current_year <- as.integer(format(Sys.Date(), "%Y"))
-  months <- c("november", "october", "march")
-  candidates <- character(0)
-  for (yr in seq(current_year, current_year - 2L)) {
-    for (mn in months) {
-      candidates <- c(candidates, sprintf(
-        "https://obr.uk/download/public-finances-databank-%s-%d-efo/", mn, yr
-      ))
-    }
+databank_source <- function(refresh = FALSE) {
+  obr_newest(
+    "public_finances_databank", "Public Finances Databank",
+    function(links) database_addresses("public-finances-databank", links),
+    refresh = refresh
+  )
+}
+
+# The sheets the package reads, as name and fallback pattern.
+DATABANK_SHEETS <- list(
+  cash     = c("Aggregates (\u00a3bn)",         "^Aggregates \\(.{1,2}bn\\)$"),
+  gdp      = c("Aggregates (per cent of GDP)", "^Aggregates \\(per ?cent of GDP\\)$"),
+  receipts = c("Receipts (\u00a3bn)",           "^Receipts \\(.{1,2}bn\\)$")
+)
+
+# Read one sheet: fiscal years down the side, series across the top.
+read_databank <- function(path, which = c("cash", "gdp", "receipts")) {
+  which <- match.arg(which)
+  name  <- DATABANK_SHEETS[[which]]
+  cells <- read_sheet_cells(path, resolve_sheet_name(path, name[[1L]], name[[2L]]))
+  broken <- function() {
+    cli::cli_abort(c(
+      "The databank sheet {.val {name[[1L]]}} could not be read.",
+      "i" = "The OBR may have changed its layout. Please file an issue at https://github.com/charlescoverdale/obr/issues."
+    ), call = NULL)
   }
-  c(candidates, PFD_URL)
+
+  n_years <- apply(cells, 2L, function(x) sum(as_periods(x)$period_type %in% "fiscal_year"))
+  if (length(n_years) == 0L || max(n_years) < 10L) broken()
+  ycol <- which.max(n_years)
+  per  <- as_periods(cells[, ycol])
+  rows <- which(per$period_type %in% "fiscal_year")
+  vcols <- setdiff(seq_len(ncol(cells)), seq_len(ycol))
+
+  # Above the first year are the unit, group headings, series names, ONS codes
+  # and derivations. The names are the first of the fullest rows.
+  above <- cells[seq_len(rows[[1L]] - 1L), , drop = FALSE]
+  names_row <- which.max(rowSums(!is.na(above[, vcols, drop = FALSE])))
+  if (length(names_row) == 0L) broken()
+  series <- strip_footnotes(above[names_row, ])
+  line <- above[seq_len(names_row), ]
+  line <- line[!is.na(line)]
+  line <- c(line[vapply(line, function(x) !is.null(stated_unit(strip_footnotes(x))),
+                        logical(1L))], NA_character_)[[1L]]
+
+  meta <- list(table_id = "databank", default_metric_type = "level",
+               default_unit = "gbp_bn")
+  first <- first_forecast_year(cells)
+  if (is.na(first)) {
+    cli::cli_warn("The databank does not say where its forecast starts, so {.field is_forecast} is {.val {NA}}.")
+  }
+  # The per cent of GDP sheet has a column that only flags the forecast
+  used <- vcols[!is.na(series[vcols]) & series[vcols] != "Forecast"]
+  out <- lapply(used, function(j) {
+    value <- cell_number(cells[rows, j])
+    keep  <- !is.na(value)
+    u <- series_unit(meta, series[[j]], line = strip_footnotes(line))
+    obr_long(per$period[rows][keep], "fiscal_year", series[[j]], value[keep],
+             u[[2L]], u[[1L]])
+  })
+  out <- bind_long(out)
+  if (is.null(out)) broken()
+  # Fiscal years sort as text
+  out$is_forecast <- out$period >= first
+  warn_repeated_rows(out, paste("The databank sheet", name[[1L]]))
+  out
 }
 
-pfd_source <- function(refresh = FALSE) {
-  obr_get_xlsx(
-    candidates = pfd_url_candidates(),
-    fallback   = PFD_URL,
-    filename   = PFD_FILENAME,
-    refresh    = refresh,
-    label      = "Public Finances Databank"
-  )
+# The first forecast year, from the sheet's note: "Forecast years from
+# 2026-27 are consistent with the OBR Economic and fiscal outlook forecast".
+first_forecast_year <- function(cells) {
+  note <- grep("^Forecast years", cells, value = TRUE, ignore.case = TRUE)
+  year <- regmatches(note, regexpr("[0-9]{4}-[0-9]{2}", note))
+  if (length(year)) year[[1L]] else NA_character_
 }
 
-# Strip a trailing footnote marker (1 or 2 trailing digits) from a label, but
-# only when preceded by a letter, period, whitespace or closing bracket
-# ("...(includes Bank Surcharge and EGL)3"), so genuinely numeric trailing
-# chars (e.g. years) are preserved. This protects series names that
-# legitimately end in digits from being silently corrupted.
-strip_footnote <- function(x) {
-  trimws(gsub("(?<=[A-Za-z\\.\\s)])[0-9]{1,2}$", "", x, perl = TRUE))
-}
-
-# Parse "Aggregates (£bn)" sheet in tidy long format.
-# Row 4 = series names; data starts at row 8.
-parse_aggregates_bn <- function(path) {
-  sheet <- resolve_sheet_name(
-    path,
-    primary          = "Aggregates (\u00a3bn)",
-    fallback_pattern = "^Aggregates \\(.{1,2}bn\\)$"
-  )
-  raw <- readxl::read_excel(path, sheet = sheet,
-                             col_names = FALSE, .name_repair = "minimal")
-
-  series_names      <- as.character(unlist(raw[4, ]))
-  series_names[1]   <- "year"
-  series_names[series_names %in% c("NA", "NULL")] <- NA
-
-  keep <- !is.na(series_names)
-  data <- as.data.frame(raw[8:nrow(raw), keep], stringsAsFactors = FALSE)
-  names(data) <- series_names[keep]
-
-  data <- data[grepl("^[0-9]{4}-[0-9]{2}", data$year), ]
-
-  value_cols <- setdiff(names(data), "year")
-  result <- do.call(rbind, lapply(value_cols, function(col) {
-    metric <- classify_metric_type(col)
-    derived_unit <- default_unit_for_metric(metric)
-    unit <- if (is.na(derived_unit)) "gbp_bn" else derived_unit
-    obr_long(
-      period      = data$year,
-      period_type = "fiscal_year",
-      series      = col,
-      value       = suppressWarnings(as.numeric(data[[col]])),
-      unit        = unit,
-      metric_type = metric
-    )
-  }))
-  result[!is.na(result$value), ]
-}
-
-# Parse "Receipts (£bn)" sheet in tidy long format.
-# Row 4 = series names; data starts at row 7.
-parse_receipts_bn <- function(path) {
-  sheet <- resolve_sheet_name(
-    path,
-    primary          = "Receipts (\u00a3bn)",
-    fallback_pattern = "^Receipts \\(.{1,2}bn\\)$"
-  )
-  raw <- readxl::read_excel(path, sheet = sheet,
-                             col_names = FALSE, .name_repair = "minimal")
-
-  series_names    <- as.character(unlist(raw[4, ]))
-  series_names[1] <- "year"
-  series_names[series_names %in% c("NA", "NULL")] <- NA
-  series_names    <- strip_footnote(series_names)
-  series_names[series_names == ""] <- NA
-
-  keep <- !is.na(series_names)
-  data <- as.data.frame(raw[7:nrow(raw), keep], stringsAsFactors = FALSE)
-  names(data) <- series_names[keep]
-
-  data <- data[grepl("^[0-9]{4}-[0-9]{2}", data$year), ]
-
-  value_cols <- setdiff(names(data), "year")
-  result <- do.call(rbind, lapply(value_cols, function(col) {
-    obr_long(
-      period      = data$year,
-      period_type = "fiscal_year",
-      series      = col,
-      value       = suppressWarnings(as.numeric(data[[col]])),
-      unit        = "gbp_bn",
-      metric_type = "level"
-    )
-  }))
-  result[!is.na(result$value), ]
-}
-
-# Internal: build an obr_tbl from a parsed PFD frame and a source descriptor.
-pfd_obr_tbl <- function(data, src) {
-  new_obr_tbl(
-    data        = data,
-    publication = "PFD",
-    # The dated slug carries month and year; the file it redirects to
-    # ("PSF_aggregates_databank_Oct_EFO.xlsx") only an abbreviated month.
-    vintage     = obr_url_vintage(src$url) %||% obr_url_vintage(src$final_url),
-    source_url  = src$url,
-    retrieved   = src$retrieved,
-    file_md5    = src$file_md5
-  )
+# One aggregate under a short name.
+databank_series <- function(name, short, refresh) {
+  src <- databank_source(refresh)
+  out <- read_databank(src$path, "cash")
+  out <- out[out$series == name, ]
+  if (nrow(out) == 0L) {
+    cli::cli_abort(c(
+      "The {src$vintage} databank has no series {.val {name}}.",
+      "i" = "The OBR may have renamed it; {.fn get_public_finances} returns every series."
+    ), call = NULL)
+  }
+  out$series <- short
+  obr_result(out, "PFD", src)
 }
 
 #' Get all Public Finances Databank aggregates
 #'
-#' Downloads (and caches) the OBR Public Finances Databank and returns all
-#' aggregate fiscal series in tidy long format. Covers outturn from 1946-47
-#' and OBR projections through the current forecast horizon.
+#' Downloads (and caches) the OBR's Public Finances Databank and returns
+#' every fiscal aggregate on its GBP billion sheet in tidy long format:
+#' receipts, spending, deficit and debt measures, nominal GDP, the output
+#' gap and the GDP deflator. The longest series start in 1946-47.
 #'
-#' Series include: Public sector net borrowing, Public sector net debt, Total
-#' managed expenditure, Public sector current receipts, Nominal GDP, GDP
-#' deflator, and more.
+#' The databank joins outturn from the Office for National Statistics to the
+#' forecast in the latest \emph{Economic and Fiscal Outlook}. `is_forecast`
+#' marks the forecast years, using the OBR's note on the sheet. Leave them
+#' out for a history: `x[!x$is_forecast, ]`.
 #'
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy exists.
-#'   Defaults to `FALSE`.
+#' @param refresh Logical. If `TRUE`, download again even if a cached copy
+#'   exists. Defaults to `FALSE`.
 #'
-#' @return An `obr_tbl` (a `data.frame` with attached provenance) with the
-#' standard v0.4.0 schema (columns: `period`, `period_type`, `series`,
-#' `metric_type`, `value`, `unit`):
+#' @return An `obr_tbl` (a `data.frame` with provenance, see
+#'   [obr_provenance()]) with columns:
 #' \describe{
 #'   \item{period}{Fiscal year (character, e.g. `"2024-25"`)}
-#'   \item{period_type}{Always `"fiscal_year"` for this function}
-#'   \item{series}{Series name (character)}
-#'   \item{metric_type}{Usually `"level"`; ratio or index series get a more
-#'     specific value derived from the series name}
-#'   \item{value}{Numeric value in units described by `unit`}
-#'   \item{unit}{Usually `"gbp_bn"`; ratios and indices override}
+#'   \item{period_type}{`"fiscal_year"`}
+#'   \item{series}{Series name as published}
+#'   \item{metric_type}{`"level"`, except `"pct"` for the output gap and
+#'     `"index"` for the GDP deflator}
+#'   \item{value}{The value (numeric)}
+#'   \item{unit}{`"gbp_bn"`, except `"pct"` for the output gap (per cent of
+#'     GDP) and `"index"` for the GDP deflator}
+#'   \item{is_forecast}{`TRUE` for the years the OBR forecasts, `FALSE` for
+#'     outturn}
 #' }
-#' Use [obr_provenance()] to extract source URL, vintage, and retrieval time.
 #'
 #' @examples
 #' \donttest{
@@ -168,30 +136,29 @@ pfd_obr_tbl <- function(data, src) {
 #' @family public finances
 #' @export
 get_public_finances <- function(refresh = FALSE) {
-  src <- pfd_source(refresh)
-  pfd_obr_tbl(parse_aggregates_bn(src$path), src)
+  src <- databank_source(refresh)
+  obr_result(read_databank(src$path, "cash"), "PFD", src)
 }
 
 #' Get Public Sector Net Borrowing (PSNB)
 #'
-#' Downloads (and caches) the OBR Public Finances Databank and returns
-#' annual Public Sector Net Borrowing in \enc{£}{GBP} billion. A positive
-#' value means the government is borrowing (deficit); a negative value means
-#' a surplus.
+#' Downloads (and caches) the OBR's Public Finances Databank and returns
+#' annual public sector net borrowing in GBP billion, outturn and forecast.
+#' A positive value is a deficit and a negative value a surplus.
 #'
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy exists.
-#'   Defaults to `FALSE`.
+#' @inheritParams get_public_finances
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema. `series` is
-#' `"PSNB"`, `metric_type` is `"level"`, `unit` is `"gbp_bn"`. See
-#' [get_public_finances()] for column definitions.
+#' @return An `obr_tbl` with the columns described in
+#'   [get_public_finances()]. `series` is `"PSNB"` and `unit` is `"gbp_bn"`.
+#'   Rows with `is_forecast` `TRUE` are OBR forecasts.
 #'
 #' @examples
 #' \donttest{
 #' op <- options(obr.cache_dir = tempdir())
 #' try({
 #'   psnb <- get_psnb()
-#'   tail(psnb)
+#'   # Outturn only
+#'   tail(psnb[!psnb$is_forecast, ])
 #' })
 #' options(op)
 #' }
@@ -199,32 +166,28 @@ get_public_finances <- function(refresh = FALSE) {
 #' @family public finances
 #' @export
 get_psnb <- function(refresh = FALSE) {
-  src <- pfd_source(refresh)
-  agg <- parse_aggregates_bn(src$path)
-  out <- agg[agg$series == "Public sector net borrowing", ]
-  out$series <- "PSNB"
-  rownames(out) <- NULL
-  pfd_obr_tbl(out, src)
+  databank_series("Public sector net borrowing", "PSNB", refresh)
 }
 
 #' Get Public Sector Net Debt (PSND)
 #'
-#' Downloads (and caches) the OBR Public Finances Databank and returns
-#' annual Public Sector Net Debt in \enc{£}{GBP} billion.
+#' Downloads (and caches) the OBR's Public Finances Databank and returns
+#' annual public sector net debt at the end of March in GBP billion, outturn
+#' and forecast.
 #'
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy exists.
-#'   Defaults to `FALSE`.
+#' @inheritParams get_public_finances
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema. `series` is
-#' `"PSND"`, `metric_type` is `"level"`, `unit` is `"gbp_bn"`. See
-#' [get_public_finances()] for column definitions.
+#' @return An `obr_tbl` with the columns described in
+#'   [get_public_finances()]. `series` is `"PSND"` and `unit` is `"gbp_bn"`.
+#'   Rows with `is_forecast` `TRUE` are OBR forecasts.
 #'
 #' @examples
 #' \donttest{
 #' op <- options(obr.cache_dir = tempdir())
 #' try({
 #'   psnd <- get_psnd()
-#'   tail(psnd)
+#'   # Outturn only
+#'   tail(psnd[!psnd$is_forecast, ])
 #' })
 #' options(op)
 #' }
@@ -232,33 +195,28 @@ get_psnb <- function(refresh = FALSE) {
 #' @family public finances
 #' @export
 get_psnd <- function(refresh = FALSE) {
-  src <- pfd_source(refresh)
-  agg <- parse_aggregates_bn(src$path)
-  out <- agg[agg$series == "Public sector net debt", ]
-  out$series <- "PSND"
-  rownames(out) <- NULL
-  pfd_obr_tbl(out, src)
+  databank_series("Public sector net debt", "PSND", refresh)
 }
 
 #' Get Total Managed Expenditure
 #'
-#' Downloads (and caches) the OBR Public Finances Databank and returns
-#' annual Total Managed Expenditure (TME) in \enc{£}{GBP} billion. TME is
-#' the broadest measure of UK government spending.
+#' Downloads (and caches) the OBR's Public Finances Databank and returns
+#' annual total managed expenditure (TME), the broadest measure of UK
+#' government spending, in GBP billion, outturn and forecast.
 #'
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy exists.
-#'   Defaults to `FALSE`.
+#' @inheritParams get_public_finances
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema. `series` is
-#' `"TME"`, `metric_type` is `"level"`, `unit` is `"gbp_bn"`. See
-#' [get_public_finances()] for column definitions.
+#' @return An `obr_tbl` with the columns described in
+#'   [get_public_finances()]. `series` is `"TME"` and `unit` is `"gbp_bn"`.
+#'   Rows with `is_forecast` `TRUE` are OBR forecasts.
 #'
 #' @examples
 #' \donttest{
 #' op <- options(obr.cache_dir = tempdir())
 #' try({
 #'   tme <- get_expenditure()
-#'   tail(tme)
+#'   # Outturn only
+#'   tail(tme[!tme$is_forecast, ])
 #' })
 #' options(op)
 #' }
@@ -266,27 +224,21 @@ get_psnd <- function(refresh = FALSE) {
 #' @family public finances
 #' @export
 get_expenditure <- function(refresh = FALSE) {
-  src <- pfd_source(refresh)
-  agg <- parse_aggregates_bn(src$path)
-  out <- agg[agg$series == "Total managed expenditure", ]
-  out$series <- "TME"
-  rownames(out) <- NULL
-  pfd_obr_tbl(out, src)
+  databank_series("Total managed expenditure", "TME", refresh)
 }
 
 #' Get public sector receipts by tax type
 #'
-#' Downloads (and caches) the OBR Public Finances Databank and returns
-#' public sector current receipts broken down by individual tax type,
-#' in tidy long format. Coverage begins in 1999-00.
+#' Downloads (and caches) the OBR's Public Finances Databank and returns
+#' public sector current receipts by tax in GBP billion, from 1999-00 to the
+#' end of the forecast. The last two series, "Public sector current receipts"
+#' and "National accounts taxes", are totals.
 #'
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy exists.
-#'   Defaults to `FALSE`.
+#' @inheritParams get_public_finances
 #'
-#' @return An `obr_tbl` with the standard v0.4.0 schema (columns:
-#' `period`, `period_type`, `series`, `metric_type`, `value`, `unit`).
-#' `series` is the tax or receipt category, `metric_type` is `"level"`,
-#' `unit` is `"gbp_bn"`. See [get_public_finances()] for full column docs.
+#' @return An `obr_tbl` with the columns described in
+#'   [get_public_finances()]. `unit` is `"gbp_bn"`. Rows with `is_forecast`
+#'   `TRUE` are OBR forecasts.
 #'
 #' @examples
 #' \donttest{
@@ -301,6 +253,6 @@ get_expenditure <- function(refresh = FALSE) {
 #' @family public finances
 #' @export
 get_receipts <- function(refresh = FALSE) {
-  src <- pfd_source(refresh)
-  pfd_obr_tbl(parse_receipts_bn(src$path), src)
+  src <- databank_source(refresh)
+  obr_result(read_databank(src$path, "receipts"), "PFD", src)
 }

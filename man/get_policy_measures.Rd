@@ -15,13 +15,12 @@ get_policy_measures(
 \item{type}{Character vector. Which measures to return: \code{"tax"},
 \code{"spending"}, or both (the default).}
 
-\item{search}{Optional character. A regular expression used to filter
-\code{measure} and \code{head} (case-insensitive). For example,
-\code{search = "alcohol"} keeps any measure whose description or head
-mentions alcohol.}
+\item{search}{Optional character. A regular expression to look for in
+\code{measure} and \code{head}, ignoring case. For example, \code{search = "alcohol"}
+keeps any measure whose description or head mentions alcohol.}
 
-\item{since}{Optional fiscal-year cut-off (e.g. \code{"2020-21"}). Rows whose
-\code{fiscal_year} is earlier are dropped.}
+\item{since}{Optional fiscal year, e.g. \code{"2020-21"}. Drops the costs in
+earlier years. It does not drop earlier measures: use \code{event} for that.}
 
 \item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
 exists. Defaults to \code{FALSE}.}
@@ -29,47 +28,46 @@ exists. Defaults to \code{FALSE}.}
 \value{
 An \code{obr_tbl} with columns:
 \describe{
-\item{event}{Fiscal event that scored the measure, e.g. \code{"Budget 2024"} (character)}
-\item{measure}{Plain-English description of the measure (character)}
-\item{head}{Tax head (for tax measures) or spending head (character)}
-\item{fiscal_year}{Fiscal year being scored, e.g. \code{"2024-25"} (character)}
-\item{value_mn}{Exchequer effect in GBP million. For tax measures, a
-positive value raises revenue; for spending measures, a positive
-value increases spending (numeric)}
+\item{type}{\code{"tax"} or \code{"spending"} (character).}
+\item{event}{The fiscal event, as the OBR names it, e.g.
+\code{"Autumn Budget 2024"}. A second Budget in a year is
+\code{"Budget 2015 #2"} (character).}
+\item{measure}{Description of the measure (character).}
+\item{head}{The tax or kind of spending affected (character).}
+\item{fiscal_year}{Fiscal year, e.g. \code{"2024-25"} (character).}
+\item{value_mn}{Effect on the public finances in GBP million (numeric).
+For tax and spending alike, positive is a gain to the Exchequer and
+reduces borrowing: a tax rise or a spending cut. Negative is a tax cut
+or higher spending.}
 }
 }
 \description{
-Downloads (and caches) the OBR Policy Measures Database, a single workbook
-that lists every tax or spending measure scored at a UK fiscal event,
-with the Exchequer effect in GBP million for each year of the forecast
-horizon. Tax measures cover 1970 to date; spending measures cover 2010
-to date.
+Downloads (and caches) the OBR's Policy Measures Database: the cost or
+saving of every tax measure since Budget 1970 and every spending measure
+since the June 2010 Budget, in GBP million for each year.
 }
 \details{
-This is the only programmatic access to the PMD: the OBR otherwise
-distributes it as a single Excel file.
+A measure that affects several taxes or kinds of spending has a row for
+each, and a few have more than one row for the same head, so sum over a
+measure's rows to get its total. Only direct effects are counted;
+\code{\link[=get_forecast_revisions]{get_forecast_revisions()}} includes the indirect effects too.
+
+The Treasury costed a measure for the two to five years after it was
+announced. The OBR carries each costing on to the end of its latest
+forecast in line with nominal GDP. For an old measure, most values are
+therefore extrapolations, and the OBR warns that they are uncertain.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
+try({
+  measures <- get_policy_measures(since = "2024-25")
+  head(measures[measures$event == "Autumn Budget 2024" &
+                  measures$fiscal_year == "2025-26", ])
 
-# The OBR CDN occasionally rate-limits or returns 403 to repeated
-# requests. tryCatch so the example degrades gracefully if that happens
-# during the CRAN check.
-oct24 <- tryCatch(get_policy_measures(),
-                  error = function(e) NULL)
-if (!is.null(oct24)) {
-  head(oct24[grepl("2024", oct24$event) &
-             oct24$fiscal_year == "2025-26", ])
-
-  # All alcohol-duty measures since 2010
-  tryCatch(
-    get_policy_measures(type = "tax", search = "alcohol",
-                        since = "2010-11"),
-    error = function(e) NULL
-  )
-}
-
+  # Alcohol duty measures and their effect since 2010-11
+  get_policy_measures(type = "tax", search = "alcohol", since = "2010-11")
+})
 options(op)
 }
 

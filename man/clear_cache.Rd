@@ -17,9 +17,10 @@ function call will re-download fresh data from the OBR website.
 Files are cached in \code{tools::R_user_dir("obr", "cache")}, or the
 directory set with \code{options(obr.cache_dir = )}. Each edition of a
 publication is cached separately, and a cached file is used for 7 days
-before it is downloaded again; set \code{options(obr.cache_ttl = )} to a
-number of hours to change this. If a re-download fails, the expired
-copy is used with a warning.
+before it is downloaded again, because the OBR sometimes corrects an
+edition after publishing it; set \code{options(obr.cache_ttl = )} to a number
+of hours to change this. If the OBR's website cannot be reached, the
+newest copy you have is used, with a warning that names its edition.
 
 In a folder set with \code{options(obr.cache_dir = )}, only files that obr
 downloaded are deleted. Anything else there is left alone.

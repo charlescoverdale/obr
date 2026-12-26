@@ -7,25 +7,26 @@
 get_expenditure(refresh = FALSE)
 }
 \arguments{
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy exists.
-Defaults to \code{FALSE}.}
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
+exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with the standard v0.4.0 schema. \code{series} is
-\code{"TME"}, \code{metric_type} is \code{"level"}, \code{unit} is \code{"gbp_bn"}. See
-\code{\link[=get_public_finances]{get_public_finances()}} for column definitions.
+An \code{obr_tbl} with the columns described in
+\code{\link[=get_public_finances]{get_public_finances()}}. \code{series} is \code{"TME"} and \code{unit} is \code{"gbp_bn"}.
+Rows with \code{is_forecast} \code{TRUE} are OBR forecasts.
 }
 \description{
-Downloads (and caches) the OBR Public Finances Databank and returns
-annual Total Managed Expenditure (TME) in \enc{£}{GBP} billion. TME is
-the broadest measure of UK government spending.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+annual total managed expenditure (TME), the broadest measure of UK
+government spending, in GBP billion, outturn and forecast.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
   tme <- get_expenditure()
-  tail(tme)
+  # Outturn only
+  tail(tme[!tme$is_forecast, ])
 })
 options(op)
 }

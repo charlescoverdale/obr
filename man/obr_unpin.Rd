@@ -11,9 +11,8 @@ Invisibly returns the previously pinned vintage (or \code{NULL} if no
 pin was set).
 }
 \description{
-Removes any pin set by \code{\link[=obr_pin]{obr_pin()}}. After unpinning, \code{\link[=get_efo_fiscal]{get_efo_fiscal()}}
-and \code{\link[=get_efo_economy]{get_efo_economy()}} revert to resolving the most recent live EFO via
-the dynamic URL resolver.
+Removes any pin set by \code{\link[=obr_pin]{obr_pin()}}, so that functions use the newest EFO
+again.
 }
 \examples{
 \donttest{

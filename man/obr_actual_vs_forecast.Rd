@@ -2,52 +2,66 @@
 % Please edit documentation in R/compare.R
 \name{obr_actual_vs_forecast}
 \alias{obr_actual_vs_forecast}
-\title{Pair OBR forecasts with PFD outturn}
+\title{Compare OBR forecasts with outturn}
 \usage{
 obr_actual_vs_forecast(
-  series = c("PSNB", "PSND", "expenditure"),
+  series = c("PSNB", "PSNB_pct", "PSND", "receipts", "receipts_pct", "expenditure",
+    "expenditure_pct", "GDP"),
   refresh = FALSE
 )
 }
 \arguments{
-\item{series}{Forecast series. One of \code{"PSNB"}, \code{"PSND"}, \code{"expenditure"}.
-Defaults to \code{"PSNB"}.}
+\item{series}{The series: \code{"PSNB"} (the default), \code{"PSNB_pct"}, \code{"PSND"},
+\code{"receipts"}, \code{"receipts_pct"}, \code{"expenditure"}, \code{"expenditure_pct"} or
+\code{"GDP"} (nominal). \code{\link[=list_forecast_series]{list_forecast_series()}} says what each is. The
+databank has no outturn for \code{"real_GDP"} and \code{"CPI"}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download underlying files.}
+\item{refresh}{Logical. If \code{TRUE}, download again even if cached copies
+exist. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} with columns \code{forecast_date}, \code{period} (fiscal year
-being forecast), \code{period_type}, \code{series}, \code{unit}, \code{value_forecast}
-(from HFD), \code{value_actual} (from PFD outturn), and \code{error}
-(\code{value_forecast - value_actual}). Provenance points at the HFD;
-the PFD source URL is recorded in \code{notes}.
+An \code{obr_tbl}, earliest forecast first, with columns:
+\describe{
+\item{forecast_date}{When the forecast was published}
+\item{period,period_type}{The fiscal year forecast}
+\item{series,unit}{The series, and \code{"gbp_bn"} or \code{"pct"} (of GDP)}
+\item{horizon}{Fiscal years between the forecast and the year}
+\item{value_forecast,value_actual}{Forecast and outturn}
+\item{error}{\code{value_forecast - value_actual}}
+}
+The provenance is that of the forecasts, with the databank in the \code{notes}.
 }
 \description{
-Joins the long-format Historical Forecasts Database for a given series
-against the Public Finances Databank outturn for the same series.
-Returns one row per (forecast vintage, fiscal year) where both an OBR
-forecast value and an ONS outturn value exist, with the forecast error
-(\code{value_forecast - value_actual}) computed.
+Matches every forecast of a fiscal series (\code{\link[=get_forecasts]{get_forecasts()}}) with what
+happened, from the OBR's Public Finances Databank (\code{\link[=get_public_finances]{get_public_finances()}}),
+and works out the error.
 }
 \details{
-Useful for forecast-evaluation studies, similar in shape to the OBR's
-own Forecast Evaluation Report decomposition.
+Only real forecasts of years that have since ended are returned. A
+forecast for a year that was already over when it was published is left
+out, because the database holds the outturn of the time there. So are
+years the databank still marks as forecast.
 
-Currently supports series for which a clean \code{gbp_bn} outturn function
-exists in this package: \code{"PSNB"}, \code{"PSND"}, \code{"expenditure"}. Other
-series (CPI, GDP, percentages of GDP) need outturn from external
-packages and will error.
+\code{horizon} counts fiscal years from the one the forecast was made in: 0 is
+the year in progress, 1 the next. A March 2024 forecast of 2024-25 has
+horizon 1 and an October 2024 one horizon 0.
+
+Outturn is on today's definitions and each forecast on those of its day.
+For a series that has been redefined, part of the error is
+reclassification.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  eval <- obr_actual_vs_forecast("PSNB")
+  errors <- obr_actual_vs_forecast("PSNB")
 
-  # 1-year-ahead forecast errors only:
-  # take the forecast vintage closest to the start of each fiscal year
-  eval2425 <- eval[eval$period == "2024-25", ]
-  eval2425[order(eval2425$forecast_date), ]
+  # How the forecast for 2024-25 moved towards the outturn
+  errors[errors$period == "2024-25", ]
+
+  # Average size of the year-ahead error since 2010
+  ahead <- errors[errors$horizon == 1 & errors$period >= "2010-11", ]
+  mean(abs(ahead$error))
 })
 options(op)
 }

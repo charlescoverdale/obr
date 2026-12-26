@@ -1,147 +1,129 @@
-# OBR Policy Measures Database.
-# A single Excel workbook with two main sheets ("Tax Measures" and
-# "Spending Measures"), one row per individual policy measure since 1970
-# (tax) or 2010 (spending). Each row carries the fiscal event that scored
-# the measure, a description, the Treasury head, and the Exchequer effect
-# in GBP million for each fiscal year out to year five.
+# The Policy Measures Database: every tax measure since 1970 and every
+# spending measure since June 2010, one row for each tax or spending head a
+# measure affects, years across.
 
-PMD_STABLE   <- "https://obr.uk/download/policy-measures-database/"
-PMD_FALLBACK <- PMD_STABLE
-PMD_FILENAME <- "policy_measures_database.xlsx"
-
-# Build PMD URL candidates. The undated slug redirects to the current
-# edition and is tried first; dated slugs follow for older mirrors.
-pmd_url_candidates <- function() {
-  current_year <- as.integer(format(Sys.Date(), "%Y"))
-  months <- c("november", "october", "july", "march")
-  candidates <- PMD_STABLE
-  for (yr in seq(current_year, current_year - 3L)) {
-    for (mn in months) {
-      candidates <- c(candidates, paste0(
-        "https://obr.uk/download/policy-measures-database-", mn, "-", yr, "/"
-      ))
-    }
-  }
-  candidates
-}
-
-pmd_source <- function(refresh = FALSE) {
-  obr_get_xlsx(
-    candidates = pmd_url_candidates(),
-    fallback   = PMD_FALLBACK,
-    filename   = PMD_FILENAME,
-    refresh    = refresh,
-    label      = "Policy Measures Database"
+measures_source <- function(refresh = FALSE) {
+  obr_newest(
+    "policy_measures_database", "Policy Measures Database",
+    # The address without a date leads to the current edition, so it goes first
+    function(links) {
+      found <- database_addresses("policy-measures-database", links)
+      unique(c(paste0(OBR_DOWNLOAD, "policy-measures-database/"), found))
+    },
+    refresh = refresh
   )
 }
 
-pmd_obr_tbl <- function(data, src) {
-  new_obr_tbl(
-    data        = data,
-    publication = "PMD",
-    vintage     = obr_url_vintage(src$final_url %||% src$url),
-    source_url  = src$url,
-    retrieved   = src$retrieved,
-    file_md5    = src$file_md5
-  )
-}
+MEASURE_SHEETS <- list(
+  tax      = c("Tax Measures", "(?i)^tax measures"),
+  spending = c("Spending Measures", "(?i)^spending measures")
+)
 
-# Parse a "Tax Measures" or "Spending Measures" sheet into long format.
-# Layout assumption: row 1 = sheet title, row 2 = blank, row 3 = headers
-# ("Event", "Measure description", "Tax head" / "Spending head", then
-# fiscal-year columns), row 4+ = data. Trailing footnote rows where the
-# event column is NA are dropped automatically.
-parse_pmd_measures <- function(path, sheet) {
-  raw <- readxl::read_excel(path, sheet = sheet,
-                            col_names = FALSE, .name_repair = "minimal")
-  hdr <- as.character(unlist(raw[3, ]))
-  year_cols <- which(grepl("^[0-9]{4}-[0-9]{2}$", hdr))
-  if (length(year_cols) == 0L) {
+read_measures <- function(path, type) {
+  name  <- MEASURE_SHEETS[[type]]
+  sheet <- resolve_sheet_name(path, name[[1L]], name[[2L]])
+  cells <- read_sheet_cells(path, sheet)
+
+  # The headings are "Event", "Measure description" and "Tax head" or
+  # "Spending head", then the years
+  header <- which(rowSums(array(grepl("^event$", cells, ignore.case = TRUE), dim(cells))) > 0L)
+  names_ <- if (length(header)) tolower(cells[header[[1L]], ]) else character(0)
+  event <- match("event", names_)
+  desc  <- grep("description", names_)[1L]
+  head_ <- grep(" head$", names_)[1L]
+  years <- as_periods(names_)
+  pcols <- which(years$period_type %in% "fiscal_year")
+  if (anyNA(c(event, desc, head_)) || length(pcols) == 0L) {
     cli::cli_abort(c(
-      "No fiscal-year header columns found in sheet {.val {sheet}}.",
-      "i" = "OBR may have changed the PMD layout. Please file an issue at https://github.com/charlescoverdale/obr/issues."
-    ))
+      "The sheet {.val {sheet}} of the Policy Measures Database could not be read.",
+      "i" = "The OBR may have changed its layout. Please file an issue at https://github.com/charlescoverdale/obr/issues."
+    ), call = NULL)
   }
-  fiscal_years <- hdr[year_cols]
 
-  body <- raw[4:nrow(raw), ]
-  events  <- as.character(unlist(body[, 1]))
-  descs   <- as.character(unlist(body[, 2]))
-  heads   <- as.character(unlist(body[, 3]))
-
-  result <- do.call(rbind, lapply(seq_along(year_cols), function(i) {
-    yr_col <- year_cols[i]
-    data.frame(
-      event       = events,
-      measure     = descs,
-      head        = heads,
-      fiscal_year = fiscal_years[i],
-      value_mn    = suppressWarnings(
-        as.numeric(as.character(unlist(body[, yr_col])))
-      ),
-      stringsAsFactors = FALSE
-    )
+  rows <- seq_len(nrow(cells)) > header[[1L]] &
+    !is.na(cells[, event]) & !is.na(cells[, head_])
+  body <- cells[rows, , drop = FALSE]
+  out <- do.call(rbind, lapply(pcols, function(j) {
+    data.frame(type = type, event = body[, event], measure = body[, desc],
+               head = body[, head_], fiscal_year = years$period[j],
+               value_mn = cell_number(body[, j]), stringsAsFactors = FALSE)
   }))
+  out <- out[!is.na(out$value_mn), ]
+  out$head <- one_spelling(out$head)
+  rownames(out) <- NULL
+  out
+}
 
-  result <- result[!is.na(result$event) & !is.na(result$value_mn), ]
-  rownames(result) <- NULL
-  result
+# "Income tax" and "income tax" are one head. Spellings that differ only in
+# capitals take the commonest.
+one_spelling <- function(x) {
+  n   <- sort(table(x), decreasing = TRUE)
+  key <- tolower(names(n))
+  names(n)[match(tolower(x), key)]
+}
+
+# Fiscal events in date order. The names give the year; within one, a spring
+# event comes first, then the Budget, a second Budget, and the autumn ones.
+event_order <- function(event) {
+  year <- cell_number(sub("^.*?((19|20)[0-9]{2}).*$", "\\1", event, perl = TRUE))
+  part <- ifelse(grepl("^Spring", event), 1,
+          ifelse(grepl("#", event), 3,
+          ifelse(grepl("^Budget", event), 2, 4)))
+  order(order(year, part, event))
 }
 
 #' Get OBR policy measures by fiscal event
 #'
-#' Downloads (and caches) the OBR Policy Measures Database, a single workbook
-#' that lists every tax or spending measure scored at a UK fiscal event,
-#' with the Exchequer effect in GBP million for each year of the forecast
-#' horizon. Tax measures cover 1970 to date; spending measures cover 2010
-#' to date.
+#' Downloads (and caches) the OBR's Policy Measures Database: the cost or
+#' saving of every tax measure since Budget 1970 and every spending measure
+#' since the June 2010 Budget, in GBP million for each year.
 #'
-#' This is the only programmatic access to the PMD: the OBR otherwise
-#' distributes it as a single Excel file.
+#' A measure that affects several taxes or kinds of spending has a row for
+#' each, and a few have more than one row for the same head, so sum over a
+#' measure's rows to get its total. Only direct effects are counted;
+#' [get_forecast_revisions()] includes the indirect effects too.
+#'
+#' The Treasury costed a measure for the two to five years after it was
+#' announced. The OBR carries each costing on to the end of its latest
+#' forecast in line with nominal GDP. For an old measure, most values are
+#' therefore extrapolations, and the OBR warns that they are uncertain.
 #'
 #' @param type Character vector. Which measures to return: `"tax"`,
 #'   `"spending"`, or both (the default).
-#' @param search Optional character. A regular expression used to filter
-#'   `measure` and `head` (case-insensitive). For example,
-#'   `search = "alcohol"` keeps any measure whose description or head
-#'   mentions alcohol.
-#' @param since Optional fiscal-year cut-off (e.g. `"2020-21"`). Rows whose
-#'   `fiscal_year` is earlier are dropped.
+#' @param search Optional character. A regular expression to look for in
+#'   `measure` and `head`, ignoring case. For example, `search = "alcohol"`
+#'   keeps any measure whose description or head mentions alcohol.
+#' @param since Optional fiscal year, e.g. `"2020-21"`. Drops the costs in
+#'   earlier years. It does not drop earlier measures: use `event` for that.
 #' @param refresh Logical. If `TRUE`, re-download even if a cached copy
 #'   exists. Defaults to `FALSE`.
 #'
 #' @return An `obr_tbl` with columns:
 #' \describe{
-#'   \item{event}{Fiscal event that scored the measure, e.g. `"Budget 2024"` (character)}
-#'   \item{measure}{Plain-English description of the measure (character)}
-#'   \item{head}{Tax head (for tax measures) or spending head (character)}
-#'   \item{fiscal_year}{Fiscal year being scored, e.g. `"2024-25"` (character)}
-#'   \item{value_mn}{Exchequer effect in GBP million. For tax measures, a
-#'     positive value raises revenue; for spending measures, a positive
-#'     value increases spending (numeric)}
+#'   \item{type}{`"tax"` or `"spending"` (character).}
+#'   \item{event}{The fiscal event, as the OBR names it, e.g.
+#'     `"Autumn Budget 2024"`. A second Budget in a year is
+#'     `"Budget 2015 #2"` (character).}
+#'   \item{measure}{Description of the measure (character).}
+#'   \item{head}{The tax or kind of spending affected (character).}
+#'   \item{fiscal_year}{Fiscal year, e.g. `"2024-25"` (character).}
+#'   \item{value_mn}{Effect on the public finances in GBP million (numeric).
+#'     For tax and spending alike, positive is a gain to the Exchequer and
+#'     reduces borrowing: a tax rise or a spending cut. Negative is a tax cut
+#'     or higher spending.}
 #' }
 #'
 #' @examples
 #' \donttest{
 #' op <- options(obr.cache_dir = tempdir())
+#' try({
+#'   measures <- get_policy_measures(since = "2024-25")
+#'   head(measures[measures$event == "Autumn Budget 2024" &
+#'                   measures$fiscal_year == "2025-26", ])
 #'
-#' # The OBR CDN occasionally rate-limits or returns 403 to repeated
-#' # requests. tryCatch so the example degrades gracefully if that happens
-#' # during the CRAN check.
-#' oct24 <- tryCatch(get_policy_measures(),
-#'                   error = function(e) NULL)
-#' if (!is.null(oct24)) {
-#'   head(oct24[grepl("2024", oct24$event) &
-#'              oct24$fiscal_year == "2025-26", ])
-#'
-#'   # All alcohol-duty measures since 2010
-#'   tryCatch(
-#'     get_policy_measures(type = "tax", search = "alcohol",
-#'                         since = "2010-11"),
-#'     error = function(e) NULL
-#'   )
-#' }
-#'
+#'   # Alcohol duty measures and their effect since 2010-11
+#'   get_policy_measures(type = "tax", search = "alcohol", since = "2010-11")
+#' })
 #' options(op)
 #' }
 #'
@@ -152,61 +134,48 @@ get_policy_measures <- function(type = c("tax", "spending"),
                                 since  = NULL,
                                 refresh = FALSE) {
   type <- match.arg(type, several.ok = TRUE)
-  if (!is.null(search) && (!is.character(search) || length(search) != 1L)) {
-    cli::cli_abort("{.arg search} must be a single character string.")
-  }
-  if (!is.null(since) &&
-      (!is.character(since) || length(since) != 1L ||
-       !grepl("^[0-9]{4}-[0-9]{2}$", since))) {
-    cli::cli_abort("{.arg since} must be a fiscal-year string like {.val 2020-21}.")
-  }
-
-  src <- pmd_source(refresh)
-
-  parts <- list()
-  if ("tax" %in% type) {
-    tx <- parse_pmd_measures(src$path, "Tax Measures")
-    tx$type <- "tax"
-    parts$tax <- tx
-  }
-  if ("spending" %in% type) {
-    sp <- parse_pmd_measures(src$path, "Spending Measures")
-    sp$type <- "spending"
-    parts$spending <- sp
-  }
-
-  data <- do.call(rbind, parts)
-  rownames(data) <- NULL
-  data <- data[, c("type", "event", "measure", "head", "fiscal_year", "value_mn")]
-
   if (!is.null(search)) {
-    keep <- grepl(search, data$measure, ignore.case = TRUE) |
-            grepl(search, data$head,    ignore.case = TRUE)
-    data <- data[keep, ]
+    if (!is.character(search) || length(search) != 1L || is.na(search)) {
+      cli::cli_abort("{.arg search} must be a single character string.")
+    }
+    valid <- tryCatch({ grepl(search, ""); TRUE },
+                      error = function(e) FALSE, warning = function(w) FALSE)
+    if (!valid) {
+      cli::cli_abort(c(
+        "{.arg search} is not a valid regular expression: {.val {search}}.",
+        "i" = "Put {.code \\\\} before a bracket or other special character."
+      ))
+    }
+  }
+  check_fiscal_year(since, "since")
+
+  src  <- measures_source(refresh)
+  data <- do.call(rbind, lapply(unique(type), function(t) read_measures(src$path, t)))
+  if (!is.null(search)) {
+    data <- data[grepl(search, data$measure, ignore.case = TRUE) |
+                   grepl(search, data$head, ignore.case = TRUE), ]
   }
   if (!is.null(since)) {
-    data <- data[data$fiscal_year >= since, ]
+    data <- data[data$fiscal_year >= as_periods(since)$period, ]
   }
-  rownames(data) <- NULL
-
-  pmd_obr_tbl(data, src)
+  obr_result(data, "PMD", src,
+             notes = "GBP million. Positive reduces borrowing, for tax and spending alike.")
 }
 
 #' Summarise policy measures by fiscal event
 #'
-#' Aggregates the measures returned by [get_policy_measures()] to give the
-#' net Exchequer effect (positive = revenue-raising / spending-reducing for
-#' tax, spending-increasing for spending) by fiscal event and fiscal year.
+#' Adds up the measures from [get_policy_measures()] by fiscal event and
+#' year. As there, a positive value is a gain to the Exchequer and reduces
+#' borrowing, for tax and spending alike.
 #'
 #' @param x An `obr_tbl` returned by [get_policy_measures()].
 #'
-#' @return An `obr_tbl` with columns:
+#' @return An `obr_tbl` in date order, with columns:
 #' \describe{
-#'   \item{type}{`"tax"` or `"spending"`}
-#'   \item{event}{Fiscal event}
-#'   \item{fiscal_year}{Fiscal year}
-#'   \item{value_mn}{Sum of the Exchequer effect across all measures
-#'     scored at that event, in GBP million}
+#'   \item{type}{`"tax"` or `"spending"`.}
+#'   \item{event}{Fiscal event.}
+#'   \item{fiscal_year}{Fiscal year.}
+#'   \item{value_mn}{Total effect of the measures in `x`, in GBP million.}
 #' }
 #' Provenance is preserved.
 #'
@@ -215,7 +184,7 @@ get_policy_measures <- function(type = c("tax", "spending"),
 #' op <- options(obr.cache_dir = tempdir())
 #' try({
 #'   pm <- get_policy_measures(type = "tax", since = "2024-25")
-#'   policy_measures_summary(pm)
+#'   tail(policy_measures_summary(pm))
 #' })
 #' options(op)
 #' }
@@ -228,25 +197,27 @@ policy_measures_summary <- function(x) {
   }
   prov <- attr(x, "obr_provenance")
   df <- as.data.frame(x)
-  required <- c("type", "event", "fiscal_year", "value_mn")
-  missing <- setdiff(required, names(df))
+  missing <- setdiff(c("type", "event", "fiscal_year", "value_mn"), names(df))
   if (length(missing) > 0L) {
     cli::cli_abort(c(
       "{.arg x} is missing required column{?s} {.val {missing}}.",
       "i" = "Pass the result of {.fn get_policy_measures} directly."
     ))
   }
-  agg <- aggregate(value_mn ~ type + event + fiscal_year, data = df, FUN = sum)
-  agg <- agg[order(agg$event, agg$type, agg$fiscal_year), ]
-  rownames(agg) <- NULL
-  out <- new_obr_tbl(
-    data        = agg,
+  if (nrow(df) == 0L) {
+    out <- df[c("type", "event", "fiscal_year", "value_mn")]
+  } else {
+    out <- stats::aggregate(value_mn ~ type + event + fiscal_year, data = df, FUN = sum)
+    out <- out[order(event_order(out$event), out$event,
+                     out$type != "tax", out$fiscal_year), ]
+  }
+  new_obr_tbl(
+    data        = out,
     publication = "PMD",
     vintage     = prov$vintage,
     source_url  = prov$source_url,
     retrieved   = prov$retrieved,
     file_md5    = prov$file_md5,
-    notes       = "Summed across measures by event and fiscal year."
+    notes       = "Summed by event and year, GBP million. Positive reduces borrowing."
   )
-  out
 }

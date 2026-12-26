@@ -7,33 +7,36 @@
 get_public_finances(refresh = FALSE)
 }
 \arguments{
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy exists.
-Defaults to \code{FALSE}.}
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
+exists. Defaults to \code{FALSE}.}
 }
 \value{
-An \code{obr_tbl} (a \code{data.frame} with attached provenance) with the
-standard v0.4.0 schema (columns: \code{period}, \code{period_type}, \code{series},
-\code{metric_type}, \code{value}, \code{unit}):
+An \code{obr_tbl} (a \code{data.frame} with provenance, see
+\code{\link[=obr_provenance]{obr_provenance()}}) with columns:
 \describe{
 \item{period}{Fiscal year (character, e.g. \code{"2024-25"})}
-\item{period_type}{Always \code{"fiscal_year"} for this function}
-\item{series}{Series name (character)}
-\item{metric_type}{Usually \code{"level"}; ratio or index series get a more
-specific value derived from the series name}
-\item{value}{Numeric value in units described by \code{unit}}
-\item{unit}{Usually \code{"gbp_bn"}; ratios and indices override}
+\item{period_type}{\code{"fiscal_year"}}
+\item{series}{Series name as published}
+\item{metric_type}{\code{"level"}, except \code{"pct"} for the output gap and
+\code{"index"} for the GDP deflator}
+\item{value}{The value (numeric)}
+\item{unit}{\code{"gbp_bn"}, except \code{"pct"} for the output gap (per cent of
+GDP) and \code{"index"} for the GDP deflator}
+\item{is_forecast}{\code{TRUE} for the years the OBR forecasts, \code{FALSE} for
+outturn}
 }
-Use \code{\link[=obr_provenance]{obr_provenance()}} to extract source URL, vintage, and retrieval time.
 }
 \description{
-Downloads (and caches) the OBR Public Finances Databank and returns all
-aggregate fiscal series in tidy long format. Covers outturn from 1946-47
-and OBR projections through the current forecast horizon.
+Downloads (and caches) the OBR's Public Finances Databank and returns
+every fiscal aggregate on its GBP billion sheet in tidy long format:
+receipts, spending, deficit and debt measures, nominal GDP, the output
+gap and the GDP deflator. The longest series start in 1946-47.
 }
 \details{
-Series include: Public sector net borrowing, Public sector net debt, Total
-managed expenditure, Public sector current receipts, Nominal GDP, GDP
-deflator, and more.
+The databank joins outturn from the Office for National Statistics to the
+forecast in the latest \emph{Economic and Fiscal Outlook}. \code{is_forecast}
+marks the forecast years, using the OBR's note on the sheet. Leave them
+out for a history: \code{x[!x$is_forecast, ]}.
 }
 \examples{
 \donttest{
