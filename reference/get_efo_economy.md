@@ -87,7 +87,7 @@ try({
 #> # obr_tbl: 1246 rows x 7 cols
 #> # Source:       OBR Economic and Fiscal Outlook, October 2024
 #> # URL:          https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Retrieved:    2026-12-26 10:14:57 UTC
+#> # Retrieved:    2026-12-27 07:29:20 UTC
 #> # File MD5:     eb2f821747fb
 #> # Package:      obr 0.6.3.9000
 #> # Note:         OBR table 1.7 Inflation

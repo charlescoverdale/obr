@@ -91,7 +91,7 @@ try({
 #> # obr_tbl: 78 rows x 7 cols
 #> # Source:       OBR EFO Monthly Profiles, October 2026
 #> # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-monthly-profiles/
-#> # Retrieved:    2026-12-26 10:15:05 UTC
+#> # Retrieved:    2026-12-27 07:29:28 UTC
 #> # File MD5:     50e68c9367d5
 #> # Package:      obr 0.6.3.9000
 #> # Note:         The OBR calls its monthly profiles broad-brush and illustrative.

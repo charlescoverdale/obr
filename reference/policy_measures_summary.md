@@ -58,7 +58,7 @@ try({
 #> # obr_tbl: 6 rows x 4 cols
 #> # Source:       OBR Policy Measures Database, October 2026
 #> # URL:          https://obr.uk/download/policy-measures-database/
-#> # Retrieved:    2026-12-26 10:15:05 UTC
+#> # Retrieved:    2026-12-27 07:29:30 UTC
 #> # File MD5:     5b49628a95d7
 #> # Package:      obr 0.6.3.9000
 #> # Note:         Summed by event and year, GBP million. Positive reduces borrowing.

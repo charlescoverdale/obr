@@ -101,7 +101,7 @@ try({
 #> # obr_tbl: 5 rows x 5 cols
 #> # Source:       OBR Forecast Revisions Database, October 2026
 #> # URL:          https://obr.uk/download/forecast-revisions-database-october-2026/
-#> # Retrieved:    2026-12-26 10:15:03 UTC
+#> # Retrieved:    2026-12-27 07:29:26 UTC
 #> # File MD5:     402ca3f0af75
 #> # Package:      obr 0.6.3.9000
 #> # Note:         Change in net borrowing from the forecast before, GBP billion. Positive is more borrowing.

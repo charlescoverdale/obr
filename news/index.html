@@ -63,6 +63,7 @@
 <h3 id="downloads-development-version">Downloads<a class="anchor" aria-label="anchor" href="#downloads-development-version"></a></h3>
 <ul><li><p>If the OBR’s website refuses a request or fails, you get an error that says so. Before, the functions could go on to an older edition and return it without a word. An edition you name is never replaced by another. If the site cannot be reached and you asked for the newest data, the newest copy on your computer is used, with a warning.</p></li>
 <li><p>A failed, cut-off or empty download never replaces a good cached file.</p></li>
+<li><p>Requests are limited to five in ten seconds, as intended; the first 30 used to go at once. If the website asks for a wait of over 20 seconds, that is an error and not a pause that could last an hour. obr now needs httr2 1.2.2 or later.</p></li>
 <li><p><code><a href="../reference/obr_efo_vintages.html">obr_efo_vintages()</a></code> says which files can be read for each edition. Many editions were listed that no function could download. The economy tables now go back to March 2020 and the monthly profiles to November 2020.</p></li>
 <li><p>An edition newer than the package can be pinned or requested by name, with a warning.</p></li>
 </ul></div>

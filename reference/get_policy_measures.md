@@ -102,12 +102,14 @@ try({
   get_policy_measures(type = "tax", search = "alcohol", since = "2010-11")
 })
 #> ℹ Downloading the Policy Measures Database from the OBR...
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> ✔ Saved to cache.
 #> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
 #> # obr_tbl: 1228 rows x 6 cols
 #> # Source:       OBR Policy Measures Database, October 2026
 #> # URL:          https://obr.uk/download/policy-measures-database/
-#> # Retrieved:    2026-12-26 10:15:05 UTC
+#> # Retrieved:    2026-12-27 07:29:30 UTC
 #> # File MD5:     5b49628a95d7
 #> # Package:      obr 0.6.3.9000
 #> # Note:         GBP million. Positive reduces borrowing, for tax and spending alike.

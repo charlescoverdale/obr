@@ -49,7 +49,7 @@ try({
 #> # obr_tbl: 29 rows x 6 cols
 #> # Source:       OBR Welfare Trends Report, October 2024
 #> # URL:          https://obr.uk/download/welfare-trends-report-october-2024-charts-and-tables/
-#> # Retrieved:    2026-12-26 10:15:04 UTC
+#> # Retrieved:    2026-12-27 07:29:27 UTC
 #> # File MD5:     c587017c08a1
 #> # Package:      obr 0.6.3.9000
 #> # Note:         Per cent of GDP

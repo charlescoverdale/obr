@@ -68,7 +68,7 @@ try({
 #> # obr_tbl: 1 rows x 7 cols
 #> # Source:       OBR Economic and Fiscal Outlook, October 2026
 #> # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Retrieved:    2026-12-26 10:14:59 UTC
+#> # Retrieved:    2026-12-27 07:29:21 UTC
 #> # File MD5:     09851806b48f
 #> # Package:      obr 0.6.3.9000
 #> # Note:         Current budget balance from EFO Table 6.5; positive is a surplus. Target year marked: 2029-30.

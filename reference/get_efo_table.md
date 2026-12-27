@@ -118,7 +118,7 @@ try({
 #> # obr_tbl: 56 rows x 7 cols
 #> # Source:       OBR Economic and Fiscal Outlook, October 2024
 #> # URL:          https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Retrieved:    2026-12-26 10:14:59 UTC
+#> # Retrieved:    2026-12-27 07:29:22 UTC
 #> # File MD5:     e647b168d466
 #> # Package:      obr 0.6.3.9000
 #> # Note:         OBR table 6.5 Components of net borrowing

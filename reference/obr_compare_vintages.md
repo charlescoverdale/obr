@@ -101,7 +101,7 @@ try({
 #> # obr_tbl: 60 rows x 9 cols
 #> # Source:       OBR Economic and Fiscal Outlook, October 2026
 #> # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Retrieved:    2026-12-26 10:14:59 UTC
+#> # Retrieved:    2026-12-27 07:29:21 UTC
 #> # File MD5:     09851806b48f
 #> # Package:      obr 0.6.3.9000
 #> # Note:         value_a is March 2026 (https://obr.uk/download/march-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/), value_b is October 2026; revision = value_b - value_a.
