@@ -26,7 +26,8 @@ obr_session <- new.env(parent = emptyenv())
 obr_request <- function(url) {
   httr2::request(url) |>
     httr2::req_user_agent("obr R package (https://github.com/charlescoverdale/obr)") |>
-    httr2::req_throttle(rate = 5 / 10) |>
+    # Five requests in ten seconds. `rate =` alone would let 30 go at once.
+    httr2::req_throttle(capacity = 5, fill_time_s = 10) |>
     httr2::req_options(
       connecttimeout  = 20L,
       low_speed_limit = 1L,
@@ -48,8 +49,12 @@ obr_perform <- function(url) {
       httr2::req_retry(
         max_tries    = 3,
         max_seconds  = 5,
+        # httr2 sleeps for as long as the server asks, whatever `max_seconds`
+        # says. Report a long wait instead.
         is_transient = function(resp) {
-          httr2::resp_status(resp) %in% c(403L, 429L, 503L)
+          wait <- httr2::resp_retry_after(resp)
+          httr2::resp_status(resp) %in% c(403L, 429L, 503L) &&
+            (is.na(wait) || wait <= 20)
         },
         backoff      = function(i) min(10, 2 ^ i)
       ) |>

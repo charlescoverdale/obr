@@ -153,3 +153,17 @@ test_that("clear_cache() removes this package's files and forgets addresses", {
   quiet(databank())
   expect_equal(asked(), rep(c("data/", names(site)), 2L))
 })
+
+test_that("a wait of an hour is reported, not slept through", {
+  sent <- NULL
+  httr2::local_mocked_responses(function(req) {
+    sent <<- req
+    httr2::response(200L, body = charToRaw("{}"))
+  })
+  obr_perform("https://obr.uk/x")
+  worth <- sent$policies$retry_is_transient
+  busy <- function(...) httr2::response(503L, headers = list(...))
+  expect_true(worth(busy()))
+  expect_true(worth(busy(`Retry-After` = "5")))
+  expect_false(worth(busy(`Retry-After` = "3600")))
+})

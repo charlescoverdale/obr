@@ -74,6 +74,11 @@ If you have used the functions below, please run your code again.
 
 * A failed, cut-off or empty download never replaces a good cached file.
 
+* Requests are limited to five in ten seconds, as intended; the first 30 used
+  to go at once. If the website asks for a wait of over 20 seconds, that is an
+  error and not a pause that could last an hour. obr now needs httr2 1.2.2 or
+  later.
+
 * `obr_efo_vintages()` says which files can be read for each edition. Many
   editions were listed that no function could download. The economy tables
   now go back to March 2020 and the monthly profiles to November 2020.
