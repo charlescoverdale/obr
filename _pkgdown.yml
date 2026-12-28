@@ -13,17 +13,14 @@ navbar:
       href: https://github.com/charlescoverdale/obr
 
 articles:
-  - title: Vignettes
+  - title: Guide
     navbar: ~
     contents:
       - efo-forecasts
-      - vintages
-      - policy-measures
-      - forecast-revisions
 
 reference:
-  - title: Public Finances Databank
-    desc: Borrowing, debt, receipts and spending since 1946, with the latest forecast.
+  - title: Public finances since 1946
+    desc: The Public Finances Databank, with the latest forecast.
     contents:
       - get_public_finances
       - get_psnb
@@ -31,78 +28,27 @@ reference:
       - get_expenditure
       - get_receipts
 
-  - title: Historical Official Forecasts
-    desc: Successive forecasts of ten main series, how they were revised, and how they turned out.
+  - title: Every past forecast
+    desc: The Historical Official Forecasts Database.
     contents:
       - list_forecast_series
       - get_forecasts
       - obr_forecast_panel
-      - obr_compare_vintages
-      - obr_actual_vs_forecast
-      - get_forecast_revisions
 
-  - title: Economic and Fiscal Outlook
-    desc: The five-year forecast. `get_efo_table()` reads any table in the
-      catalogue; the other functions are shortcuts to the main ones.
+  - title: The latest forecast in detail
+    desc: The workbooks that come with each Economic and Fiscal Outlook.
     contents:
-      - get_efo_table
       - obr_efo_catalogue
-      - get_efo_fiscal
-      - get_efo_economy
-      - list_efo_economy_measures
-      - get_monthly_profiles
-
-  - title: Welfare Trends Report
-    desc: Incapacity benefit spending and caseloads, from the October 2024 report.
-    contents:
-      - get_welfare_spending
-      - get_incapacity_spending
-      - get_incapacity_caseloads
-
-  - title: Policy Measures Database
-    desc: The effect of each tax measure since 1970 and each spending measure since June 2010.
-    contents:
-      - get_policy_measures
-      - policy_measures_summary
-
-  - title: Fiscal rules
-    desc: The rules in the Charter for Budget Responsibility, and the margin
-      against the stability rule in any EFO.
-    contents:
-      - obr_fiscal_rules
+      - get_efo_table
       - obr_headroom
 
-  - title: Vintage layer
-    desc: Pin analyses to a specific OBR Economic and Fiscal Outlook for reproducibility.
+  - title: Budget measures
+    desc: The Policy Measures Database.
     contents:
-      - obr_efo_vintages
-      - obr_as_of
-      - obr_pin
-      - obr_unpin
-      - obr_pinned
+      - get_policy_measures
 
-  - title: Provenance
-    desc: Inspect and manage the source metadata attached to every returned object.
+  - title: Files and sources
     contents:
-      - obr_provenance
-      - print.obr_tbl
-      - summary.obr_tbl
-      - "`[.obr_tbl`"
-      - rbind.obr_tbl
-      - as.data.frame.obr_tbl
-
-  - title: Cache management
-    desc: Manage locally cached OBR data files.
-    contents:
+      - obr_tbl
       - clear_cache
-
-  - title: Deprecated
-    desc: >
-      Retired functions kept as stubs for backward compatibility. Scheduled
-      for removal in a future release.
-    contents:
-      - get_pension_projections
-
-  - title: "Package"
-    contents:
       - obr-package

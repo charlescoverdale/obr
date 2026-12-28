@@ -1,4 +1,5 @@
-# Reading one sheet of an OBR workbook.
+# Reading one sheet of an OBR workbook. All the readers use the first two
+# parts, "Cells" and "Units"; the rest is for the EFO tables.
 #
 # The OBR lays its sheets out for people: labels sit under merged headings,
 # "of which:" opens a list that a blank row (or nothing at all) closes, and
@@ -11,6 +12,22 @@
 # ---------------------------------------------------------------------------
 # Cells
 # ---------------------------------------------------------------------------
+
+# The name of a sheet as the workbook spells it. Case and the pound sign,
+# which some systems cannot write, do not matter; anything else does.
+find_sheet <- function(path, sheet) {
+  sheets <- readxl::excel_sheets(path)
+  plain  <- function(x) tolower(trimws(gsub("[^ -~]+", "?", x)))
+  hit    <- sheets[plain(sheets) == plain(sheet)]
+  if (length(hit) != 1L) {
+    cli::cli_abort(c(
+      "The OBR's file has no sheet called {.val {sheet}}.",
+      "i" = "It has {.val {sheets}}.",
+      "i" = "The OBR may have renamed it. Please report it at {.url {OBR_ISSUES}}."
+    ), call = NULL)
+  }
+  hit
+}
 
 # A sheet as a character matrix whose [1, 1] is cell A1. Text is read as
 # text, so a number keeps every digit; white space, line breaks and
@@ -248,14 +265,64 @@ series_unit <- function(meta, series, heading = character(0),
   u %||% c(meta$default_metric_type, meta$default_unit)
 }
 
+# The first of several texts that states a unit, without its footnote marks.
+first_unit_line <- function(x) {
+  x <- strip_footnotes(x[!is.na(x)])
+  for (text in x) if (!is.null(stated_unit(text))) return(text)
+  NA_character_
+}
+
+# ---------------------------------------------------------------------------
+# Rows of the result
+# ---------------------------------------------------------------------------
+
+# One series in the columns that all the tables share. `unit` is the pair from
+# series_unit(). `heading` is outermost first.
+obr_long <- function(period, period_type, series, value, unit, heading = NULL) {
+  n <- length(period)
+  out <- data.frame(
+    period      = as.character(period),
+    period_type = rep_len(period_type, n),
+    series      = rep_len(series, n),
+    metric_type = rep_len(unit[[1L]], n),
+    value       = as.numeric(value),
+    unit        = rep_len(unit[[2L]], n),
+    stringsAsFactors = FALSE
+  )
+  if (!is.null(heading)) out$heading <- rep_len(paste(heading, collapse = " > "), n)
+  out
+}
+
+bind_long <- function(parts) {
+  parts <- parts[vapply(parts, NROW, integer(1L)) > 0L]
+  if (length(parts) == 0L) return(NULL)
+  out <- do.call(rbind, parts)
+  rownames(out) <- NULL
+  out
+}
+
+# Every row must be told apart by its period, series, heading and unit. If the
+# OBR adds a row that is filed under the wrong heading, two series could
+# otherwise merge without a word.
+warn_repeated_rows <- function(data, what) {
+  key <- data[intersect(c("period", "series", "heading", "metric_type", "unit", "sub_sector"),
+                        names(data))]
+  dup <- unique(data$series[duplicated(key)])
+  if (length(dup)) {
+    cli::cli_warn(c(
+      "There is more than one row for the same period under {.val {dup}} in {what}.",
+      "i" = "The OBR may have changed the layout. Compare with the source before using {cli::qty(length(dup))}{?this series/these series}."
+    ), call = NULL)
+  }
+}
+
 # ---------------------------------------------------------------------------
 # Finding a table in a workbook
 # ---------------------------------------------------------------------------
 
-# Table titles in a workbook, one per sheet: the first cell below the
-# "Back to contents" link that starts with a table number.
-workbook_titles <- function(path) {
-  sheets <- readxl::excel_sheets(path)
+# The title of the table on each sheet: the first cell below the "Back to
+# contents" link that starts with a table number.
+workbook_titles <- function(path, sheets) {
   title <- vapply(sheets, function(s) {
     top <- tryCatch(
       suppressMessages(readxl::read_excel(
@@ -273,20 +340,27 @@ workbook_titles <- function(path) {
              stringsAsFactors = FALSE)
 }
 
-# The sheet that holds a table. The OBR renumbers its tables between
-# editions (household disposable income is 1.13 in October 2024 and 1.12 from
-# March 2025), so the title decides and the number only breaks ties. Sheets
-# the OBR has marked as old are ignored. Returns NULL if the workbook does
-# not have the table.
-find_table_sheet <- function(path, meta) {
-  sheets <- workbook_titles(path)
-  sheets <- sheets[!grepl("old", sheets$sheet, ignore.case = TRUE), ]
-  hit <- sheets[!is.na(sheets$title) &
-                  grepl(meta$title_pattern, sheets$title, ignore.case = TRUE), ]
-  if (nrow(hit) == 0L) return(NULL)
-  same_number <- trimws(hit$sheet) == meta$table_id
-  if (any(same_number)) hit <- hit[same_number, ]
-  hit[1L, ]
+# The sheet that holds a table, as a list with `sheet` and `title`. The OBR
+# renumbers its tables between editions (household disposable income is 1.13
+# in October 2024 and 1.12 from March 2025), so the title decides and the
+# sheet with the same number is only a first guess. Reading the other titles
+# takes a few seconds. Sheets the OBR has marked as old are ignored.
+find_table_sheet <- function(path, meta, edition) {
+  names <- readxl::excel_sheets(path)
+  names <- names[!grepl("old", names, ignore.case = TRUE)]
+  fits  <- function(x) x[!is.na(x$title) & grepl(meta$title_pattern, x$title, ignore.case = TRUE), ]
+  hit   <- fits(workbook_titles(path, names[trimws(names) == meta$table_id]))
+  if (nrow(hit) == 1L) return(hit)
+  sheets <- workbook_titles(path, names)
+  hit    <- fits(sheets)
+  if (nrow(hit) != 1L) {
+    cli::cli_abort(c(
+      if (nrow(hit) == 0L) "The {edition} edition does not have table {meta$table_id} ({meta$title})."
+      else "The {edition} edition has more than one table that could be {meta$table_id} ({meta$title}).",
+      "i" = "The OBR adds, drops and renames tables between editions. This one has {sum(!is.na(sheets$title))} in {.file {path}}."
+    ), call = NULL)
+  }
+  hit
 }
 
 # ---------------------------------------------------------------------------
@@ -298,7 +372,8 @@ find_table_sheet <- function(path, meta) {
 # across from the left as in a merged cell, are its headings. Text between
 # two runs of periods re-labels the run below it: 1.5 changes its index base
 # there, and 1.4 turns to a year centred on end-March.
-read_periods_down <- function(cells, meta, title, series_name = NULL) {
+read_periods_down <- function(cells, meta, title) {
+  series_name <- efo_single_series_name(meta$table_id)
   n_periods <- apply(cells, 2L, function(col) sum(!is.na(as_periods(col)$period)))
   if (length(n_periods) == 0L || max(n_periods) < 2L) return(NULL)
   pcol <- which.max(n_periods)
@@ -336,21 +411,11 @@ read_periods_down <- function(cells, meta, title, series_name = NULL) {
       if (!is.na(run_label) && !grepl("^calendar year$", run_label, ignore.case = TRUE)) {
         heading <- c(run_label, heading)
       }
-      line <- if (is.null(series_name)) NA_character_ else {
-        x <- stats::na.omit(as.vector(header))
-        if (length(x)) x[[1L]] else NA_character_
-      }
-      u <- series_unit(meta, series, heading, line, title)
+      line <- if (is.null(series_name)) NA_character_ else header[!is.na(header)][1L]
+      unit <- series_unit(meta, series, heading, line, title)
       keep <- !is.na(value)
-      out[[length(out) + 1L]] <- obr_long(
-        period      = per$period[rows][keep],
-        period_type = per$period_type[rows][keep],
-        series      = series,
-        value       = value[keep],
-        unit        = u[[2L]],
-        metric_type = u[[1L]],
-        heading     = heading
-      )
+      out[[length(out) + 1L]] <- obr_long(per$period[rows][keep], per$period_type[rows][keep],
+                                          series, value[keep], unit, heading)
     }
   }
   bind_long(out)
@@ -409,10 +474,8 @@ replace_header <- function(header, row, vcols) {
 # Periods across the top (fiscal tables, wages, rents)
 # ---------------------------------------------------------------------------
 
-read_periods_across <- function(cells, meta, title, rules = efo_table_rules(meta$table_id)) {
-  per_row <- function(i) as_periods(cells[i, ])
-  counts <- vapply(seq_len(nrow(cells)), function(i) sum(!is.na(per_row(i)$period)),
-                   integer(1L))
+read_periods_across <- function(cells, meta, title) {
+  counts <- apply(cells, 1L, function(row) sum(!is.na(as_periods(row)$period)))
   year_row <- which(counts >= 2L)
   if (length(year_row) == 0L) return(NULL)
   year_row <- year_row[[1L]]
@@ -425,29 +488,19 @@ read_periods_across <- function(cells, meta, title, rules = efo_table_rules(meta
   top <- title_row(cells) + 1L
   above <- if (top < year_row) as.vector(t(cells[top:(year_row - 1L), , drop = FALSE])) else character(0)
   above <- strip_footnotes(above[!is.na(above)])
-  line  <- NA_character_
-  for (x in above) if (!is.null(stated_unit(x))) { line <- x; break }
+  line  <- first_unit_line(above)
   basis <- regmatches(above, regexpr("[A-Za-z]+-[A-Za-z]+ year basis", above))
   type  <- unique(per$period_type[pcols])
   if (length(basis)) type <- gsub("[- ]", "_", tolower(sub(" basis$", "", basis[[1L]])))
   if (any(grepl("provided in academic years", cells, fixed = TRUE))) type <- "academic_year"
 
   body <- if (year_row < nrow(cells)) (year_row + 1L):nrow(cells) else integer(0)
-  body <- fiscal_rows(cells, body, pcols, first, rules, line)
-  out <- lapply(body, function(b) {
+  rows <- fiscal_rows(cells, body, pcols, first, efo_table_rules(meta$table_id), line)
+  bind_long(lapply(rows, function(b) {
     keep <- !is.na(b$value)
-    u <- series_unit(meta, b$series, b$heading, b$line, title)
-    obr_long(
-      period      = per$period[pcols][keep],
-      period_type = type[[1L]],
-      series      = b$series,
-      value       = b$value[keep],
-      unit        = u[[2L]],
-      metric_type = u[[1L]],
-      heading     = b$heading
-    )
-  })
-  bind_long(out)
+    unit <- series_unit(meta, b$series, b$heading, b$line, title)
+    obr_long(per$period[pcols][keep], type[[1L]], b$series, b$value[keep], unit, b$heading)
+  }))
 }
 
 # Walk down the rows and give each its headings. A label with no numbers
@@ -476,7 +529,7 @@ fiscal_rows <- function(cells, body, pcols, first, rules, line = NA_character_) 
         text <- strip_footnotes(text[[1L]])
         if (!is.null(stated_unit(text))) line <- text else block <- text
       }
-      if ((all(is.na(row[pcols])) && !isTRUE(rules$ignore_blanks)) || length(text)) {
+      if (all(is.na(row[pcols])) || length(text)) {
         lists <- list()
         if (length(text)) opened <- character(0)
       }
@@ -502,8 +555,6 @@ fiscal_rows <- function(cells, body, pcols, first, rules, line = NA_character_) 
       block <- opened <- character(0)
       lists <- list()
     } else if (matches(label, rules$back) && length(lists)) {
-      lists <- lists[-length(lists)]
-    } else if (matches(label, rules$inner) && length(lists) > 1L) {
       lists <- lists[-length(lists)]
     } else if (length(lists)) {
       n <- length(lists)
@@ -548,9 +599,7 @@ is_note <- function(x) {
 # set by reading every edition from March 2024 to October 2026.
 #   top   - belongs to no block
 #   back  - closes an "of which:" list but stays in the block
-#   inner - closes a list that is inside another list
 #   opens - has numbers and heads the rows that follow
-#   ignore_blanks - blank rows do not close a list
 efo_table_rules <- function(table_id) {
   switch(
     table_id,
@@ -589,64 +638,53 @@ read_subsectors <- function(cells, meta, title) {
   sub <- strip_footnotes(cells[year_row + 1L, ])
   cols <- which(!is.na(sub))
   if (length(cols) < 2L) return(NULL)
-  line <- cells[seq_len(year_row), ]
-  line <- line[!is.na(line)]
-  line <- c(line[vapply(line, function(x) !is.null(stated_unit(x)), logical(1L))],
-            NA_character_)[[1L]]
+  line <- first_unit_line(cells[seq_len(year_row), ])
 
   rows <- fiscal_rows(cells, (year_row + 2L):nrow(cells), cols, cols[[1L]],
                       efo_table_rules(meta$table_id), line)
-  out <- lapply(rows, function(b) {
+  bind_long(lapply(rows, function(b) {
     keep <- !is.na(b$value)
-    u <- series_unit(meta, b$series, b$heading, b$line, title)
-    d <- obr_long(year, "fiscal_year", b$series, b$value[keep], u[[2L]], u[[1L]],
-                  heading = b$heading)
+    unit <- series_unit(meta, b$series, b$heading, b$line, title)
+    d <- obr_long(rep(year, sum(keep)), "fiscal_year", b$series, b$value[keep], unit, b$heading)
     d$sub_sector <- sub[cols][keep]
     d
-  })
-  bind_long(out)
+  }))
 }
 
 # ---------------------------------------------------------------------------
 # Putting it together
 # ---------------------------------------------------------------------------
 
-# One catalogue table from a downloaded workbook. Returns a list: `data` in
-# the long schema (NULL if there are no numbers), `sheet` and `title` as the
-# OBR has them, and `pointer`, the text of a sheet that only refers to a
-# table in the EFO report. NULL if the workbook does not have the table.
-read_efo_table <- function(path, meta) {
-  at <- find_table_sheet(path, meta)
-  if (is.null(at)) return(NULL)
+# One catalogue table from a downloaded workbook, as a list with `data` and
+# the `sheet` and `title` that the OBR gives it.
+read_efo_table <- function(path, meta, edition) {
+  at    <- find_table_sheet(path, meta, edition)
   cells <- read_sheet_cells(path, at$sheet)
-  out <- list(data = NULL, sheet = trimws(at$sheet), title = at$title,
-              pointer = NA_character_)
 
-  text <- cells[!is.na(cells)]
   pointer <- grep("^See Table [0-9]+\\.[0-9]+[a-z]? of our .* Economic and fiscal outlook",
-                  text, value = TRUE, ignore.case = TRUE)
+                  cells, value = TRUE, ignore.case = TRUE)
   if (length(pointer)) {
-    out$pointer <- pointer[[1L]]
-    return(out)
+    cli::cli_abort(c(
+      "Table {meta$table_id} ({meta$title}) has no numbers in the {edition} edition.",
+      "i" = "The sheet only says: {pointer[[1L]]}."
+    ), call = NULL)
   }
 
-  name <- if (meta$layout %in% c("quarterly_single", "quarterly_indented")) {
-    efo_single_series_name(meta$table_id)
-  }
-  out$data <- switch(
+  data <- switch(
     meta$layout,
     quarterly_wide     = ,
     annual_period_wide = ,
     quarterly_single   = ,
-    quarterly_indented = read_periods_down(cells, meta, at$title, name),
+    quarterly_indented = read_periods_down(cells, meta, at$title),
     annual_year_wide   = ,
     cross_reference    = ,
     fiscal_year_wide   = read_periods_across(cells, meta, at$title),
     subsector_matrix   = read_subsectors(cells, meta, at$title)
   )
-  out$data <- fix_stated_units(out$data, meta$table_id)
-  if (!is.null(out$data)) warn_repeated_rows(out$data, paste("Table", meta$table_id))
-  out
+  if (is.null(data)) stop_layout(paste("table", meta$table_id, "of the", edition, "edition"))
+  data <- fix_stated_units(data, meta$table_id)
+  warn_repeated_rows(data, paste("table", meta$table_id))
+  list(data = data, sheet = trimws(at$sheet), title = at$title)
 }
 
 # Names for tables that hold one series and label it only in the title.
@@ -660,7 +698,6 @@ efo_single_series_name <- function(table_id) {
 
 # Two units the OBR's sheets state wrongly.
 fix_stated_units <- function(data, table_id) {
-  if (is.null(data)) return(data)
   if (table_id == "1.20") {
     # Headed "Pence per MWh" until March 2026 and "Pounds per MWh" from
     # October 2026, with the same history: about 45 in 2012, which is pounds.
@@ -678,28 +715,4 @@ fix_stated_units <- function(data, table_id) {
     }
   }
   data
-}
-
-bind_long <- function(parts) {
-  parts <- parts[vapply(parts, NROW, integer(1L)) > 0L]
-  if (length(parts) == 0L) return(NULL)
-  out <- do.call(rbind, parts)
-  rownames(out) <- NULL
-  out
-}
-
-# Every row must be told apart by its period, series, heading and unit. If
-# the OBR adds a row this package files under the wrong heading, two series
-# could otherwise merge without a word.
-warn_repeated_rows <- function(data, what) {
-  key <- data[intersect(c("period", "series", "heading", "metric_type", "unit", "sub_sector"),
-                        names(data))]
-  dup <- unique(data$series[duplicated(key)])
-  if (length(dup)) {
-    cli::cli_warn(c(
-      "{what} has more than one row for the same period under {.val {dup}}.",
-      "i" = "The OBR may have changed the layout. Compare with the source before using {cli::qty(length(dup))}{?this series/these series}."
-    ))
-  }
-  invisible(data)
 }

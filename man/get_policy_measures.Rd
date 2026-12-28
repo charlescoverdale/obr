@@ -2,7 +2,7 @@
 % Please edit documentation in R/policy_measures.R
 \name{get_policy_measures}
 \alias{get_policy_measures}
-\title{Get OBR policy measures by fiscal event}
+\title{Get the tax and spending measures of every Budget}
 \usage{
 get_policy_measures(
   type = c("tax", "spending"),
@@ -12,68 +12,63 @@ get_policy_measures(
 )
 }
 \arguments{
-\item{type}{Character vector. Which measures to return: \code{"tax"},
-\code{"spending"}, or both (the default).}
+\item{type}{\code{"tax"}, \code{"spending"} or both, which is the default.}
 
-\item{search}{Optional character. A regular expression to look for in
-\code{measure} and \code{head}, ignoring case. For example, \code{search = "alcohol"}
-keeps any measure whose description or head mentions alcohol.}
+\item{search}{Optional text to look for in \code{measure} and \code{head}, ignoring
+case, such as \code{"alcohol"}. It is read as a regular expression.}
 
-\item{since}{Optional fiscal year, e.g. \code{"2020-21"}. Drops the costs in
-earlier years. It does not drop earlier measures: use \code{event} for that.}
+\item{since}{Optional financial year, such as \code{"2020-21"}. Leaves out the
+effects in earlier years. It does not leave out earlier measures: a 1974
+measure still has a value for 2026-27. Filter on \code{event} for that.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
-exists. Defaults to \code{FALSE}.}
+\item{refresh}{If \code{TRUE}, download the file again even if there is a saved
+copy.}
 }
 \value{
-An \code{obr_tbl} with columns:
+An \link{obr_tbl} with one row for each measure, head and year, and no
+rows if nothing matches. The columns are:
 \describe{
-\item{type}{\code{"tax"} or \code{"spending"} (character).}
-\item{event}{The fiscal event, as the OBR names it, e.g.
-\code{"Autumn Budget 2024"}. A second Budget in a year is
-\code{"Budget 2015 #2"} (character).}
-\item{measure}{Description of the measure (character).}
-\item{head}{The tax or kind of spending affected (character).}
-\item{fiscal_year}{Fiscal year, e.g. \code{"2024-25"} (character).}
-\item{value_mn}{Effect on the public finances in GBP million (numeric).
-For tax and spending alike, positive is a gain to the Exchequer and
-reduces borrowing: a tax rise or a spending cut. Negative is a tax cut
-or higher spending.}
+\item{type}{\code{"tax"} or \code{"spending"}.}
+\item{event}{The OBR's name for the Budget or other event, such as
+\code{"Autumn Budget 2024"}. A second Budget in a year is \code{"Budget 2015 #2"}.}
+\item{measure}{Description of the measure.}
+\item{head}{The tax or kind of spending affected.}
+\item{fiscal_year}{Financial year, such as \code{"2024-25"}.}
+\item{value_mn}{Effect on the public finances in GBP million. Positive
+reduces borrowing.}
 }
 }
 \description{
-Downloads (and caches) the OBR's Policy Measures Database: the cost or
-saving of every tax measure since Budget 1970 and every spending measure
-since the June 2010 Budget, in GBP million for each year.
+The cost or saving of every tax measure since the 1970 Budget and every
+spending measure since the June 2010 Budget, in GBP million for each year,
+from the OBR's Policy Measures Database.
 }
 \details{
-A measure that affects several taxes or kinds of spending has a row for
-each, and a few have more than one row for the same head, so sum over a
-measure's rows to get its total. Only direct effects are counted;
-\code{\link[=get_forecast_revisions]{get_forecast_revisions()}} includes the indirect effects too.
+\strong{The sign.} A positive number reduces borrowing and a negative number adds
+to it, for tax and spending alike. A tax rise is positive and more spending
+is negative, so the net effect of a Budget is the plain sum.
 
-The Treasury costed a measure for the two to five years after it was
-announced. The OBR carries each costing on to the end of its latest
-forecast in line with nominal GDP. For an old measure, most values are
-therefore extrapolations, and the OBR warns that they are uncertain.
+\strong{Several rows for one measure.} A measure that affects several taxes or
+kinds of spending has a row for each, and a few have more than one row for
+the same head. Sum over the rows to get the total for a measure.
+
+\strong{What the numbers are.} They are the estimates made at the time, not what
+a measure turned out to raise, and they count direct effects only. The
+Treasury costed each measure for the two to five years after it was
+announced. The OBR carries each costing on in line with nominal GDP, so for
+an old measure most values are extrapolations, which the OBR calls uncertain.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  measures <- get_policy_measures(since = "2024-25")
-  head(measures[measures$event == "Autumn Budget 2024" &
-                  measures$fiscal_year == "2025-26", ])
-
-  # Alcohol duty measures and their effect since 2010-11
-  get_policy_measures(type = "tax", search = "alcohol", since = "2010-11")
+  measures <- get_policy_measures(since = "2029-30")
+  budget <- measures[measures$event == "Autumn Budget 2024" &
+                       measures$fiscal_year == "2029-30", ]
+  # What it added to borrowing that year, GBP million
+  aggregate(value_mn ~ type, budget, sum)
 })
 options(op)
 }
 
 }
-\seealso{
-Other policy measures:
-\code{\link[=policy_measures_summary]{policy_measures_summary()}}
-}
-\concept{policy measures}

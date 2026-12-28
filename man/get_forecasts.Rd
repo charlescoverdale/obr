@@ -2,58 +2,81 @@
 % Please edit documentation in R/forecasts.R
 \name{get_forecasts}
 \alias{get_forecasts}
+\alias{obr_forecast_panel}
 \title{Get every official forecast of a series}
 \usage{
 get_forecasts(series = "PSNB", refresh = FALSE)
+
+obr_forecast_panel(
+  series = "PSNB",
+  refresh = FALSE,
+  order_chronologically = TRUE
+)
 }
 \arguments{
-\item{series}{Character. The series to return, by default \code{"PSNB"}
-(public sector net borrowing in GBP billion). \code{\link[=list_forecast_series]{list_forecast_series()}}
-lists them.}
+\item{series}{The series, by default \code{"PSNB"} (public sector net borrowing
+in GBP billion). \code{\link[=list_forecast_series]{list_forecast_series()}} lists them.}
 
-\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
-exists. Defaults to \code{FALSE}.}
+\item{refresh}{If \code{TRUE}, download the file again even if there is a saved
+copy.}
+
+\item{order_chronologically}{If \code{TRUE}, the rows run from the earliest
+forecast to the latest. If \code{FALSE}, they are in the order of the OBR's
+sheet.}
 }
 \value{
-An \code{obr_tbl} with columns:
+\code{get_forecasts()} returns an \link{obr_tbl} with columns:
 \describe{
-\item{forecast_date}{When the forecast was published, e.g. \code{"March 2024"}}
-\item{period}{The year being forecast: a fiscal year such as \code{"2024-25"},
-or a calendar year for \code{"real_GDP"} and \code{"CPI"}}
-\item{period_type}{\code{"fiscal_year"} or \code{"calendar_year"}}
-\item{series}{Series name as supplied}
-\item{metric_type}{\code{"level"} for amounts, \code{"pct"} for shares of GDP and
-\code{"yoy_pct"} for real GDP growth and CPI inflation}
-\item{value}{The forecast (numeric)}
-\item{unit}{\code{"gbp_bn"} or \code{"pct"}}
+\item{forecast_date}{When the forecast was published, such as \code{"March 2024"}.}
+\item{period}{The year being forecast: a financial year such as
+\code{"2024-25"}, or a calendar year for \code{"real_GDP"} and \code{"CPI"}.}
+\item{period_type}{\code{"fiscal_year"} or \code{"calendar_year"}.}
+\item{series}{The series asked for.}
+\item{metric_type}{\code{"level"} for amounts, \code{"pct"} for shares of GDP, and
+\code{"yoy_pct"} for real GDP growth and CPI inflation.}
+\item{value}{The forecast.}
+\item{unit}{\code{"gbp_bn"} (GBP billion) or \code{"pct"}.}
 }
+\code{obr_forecast_panel()} returns an \link{obr_tbl} with \code{forecast_date} and a
+numeric column for each year. \code{NA} means that the forecast did not cover the
+year.
+
+There is a warning if the file repeats one year's outturn for the next, as
+the October 2026 edition does.
 }
 \description{
-Downloads (and caches) the OBR's Historical Official Forecasts Database
-and returns the forecast of one series made at each fiscal event, in tidy
-long format: one row per event and year. The longest series start in 1970.
-Forecasts before June 2010 were made by HM Treasury.
+The forecast of one series made at each Budget or similar event, from the
+OBR's Historical Official Forecasts Database. The longest series start in
+1970. Forecasts before June 2010 were made by HM Treasury.
 }
 \details{
-Each forecast is on the definitions of its day, so a change between two
-events can be a reclassification rather than a new judgement.
+\code{get_forecasts()} has one row for each forecast and year.
+\code{obr_forecast_panel()} has one row for each forecast and one column for each
+year, as in the OBR's file: read down a column to see how the forecast for
+one year changed.
 
-The first year or two of a forecast are often already over when it is
+Two things to know before comparing forecasts:
+\itemize{
+\item Each is on the definitions of its day, so a change can come from how
+something is counted and not from a new view.
+\item The first year or two of a forecast are often over by the time it is
 published, and hold the outturn or estimate of the time.
-\code{\link[=obr_actual_vs_forecast]{obr_actual_vs_forecast()}} leaves these out.
+}
 
-The OBR also lists a restated March 2019 forecast and a supplementary
-March 2020 one as memo items under some series. They are not returned.
-The database labels the July 1997 Budget "July 1996"; this is corrected.
+The OBR also lists a restated March 2019 forecast and a supplementary March
+2020 one under some series; they are left out. The July 1997 Budget is
+labelled "July 1996" in the file; this is corrected.
 }
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  psnb <- get_forecasts("PSNB")
-
   # Every forecast of borrowing in 2024-25
-  psnb[psnb$period == "2024-25", ]
+  borrowing <- get_forecasts("PSNB")
+  borrowing[borrowing$period == "2024-25", ]
+
+  panel <- obr_forecast_panel("PSNB")
+  tail(panel[c("forecast_date", "2024-25", "2025-26", "2026-27")])
 })
 options(op)
 }
@@ -61,10 +84,6 @@ options(op)
 }
 \seealso{
 Other forecasts:
-\code{\link[=get_forecast_revisions]{get_forecast_revisions()}},
-\code{\link[=list_forecast_series]{list_forecast_series()}},
-\code{\link[=obr_actual_vs_forecast]{obr_actual_vs_forecast()}},
-\code{\link[=obr_compare_vintages]{obr_compare_vintages()}},
-\code{\link[=obr_forecast_panel]{obr_forecast_panel()}}
+\code{\link[=list_forecast_series]{list_forecast_series()}}
 }
 \concept{forecasts}

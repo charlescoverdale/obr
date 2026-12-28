@@ -6,7 +6,7 @@
 \alias{obr-package}
 \title{obr: Access 'Office for Budget Responsibility' Data}
 \description{
-Provides clean, tidy access to data published by the 'Office for Budget Responsibility' ('OBR'), the UK's independent fiscal watchdog. Covers the Public Finances Databank (borrowing, debt, receipts, and expenditure since 1946, with the latest forecast), the Historical Official Forecasts Database (successive 'OBR' forecasts since 2010 and earlier 'HM Treasury' ones), the Economic and Fiscal Outlook detailed forecast tables for the public finances and the economy, the monthly profiles for the public finances, the Forecast Revisions Database (changes in the borrowing forecast by cause), the Policy Measures Database (the cost or yield of tax and spending measures), and the October 2024 Welfare Trends Report (incapacity benefit spending and caseloads). All returned objects carry provenance metadata recording the source URL, publication vintage, retrieval time, and file fingerprint, so analyses can be audited and reproduced. Data is downloaded from the 'OBR' on first use and cached locally for subsequent calls. Data is sourced from the 'OBR' website \url{https://obr.uk}.
+Reads data published by the 'Office for Budget Responsibility' ('OBR'), the UK's independent fiscal watchdog, from its Excel workbooks into data frames. Covers the Public Finances Databank (borrowing, debt, receipts and spending since 1946, with the latest forecast), the Historical Official Forecasts Database (every 'OBR' forecast of the main series since 2010 and earlier 'HM Treasury' ones), the detailed forecast tables of the Economic and Fiscal Outlook, the headroom against the government's stability rule, and the Policy Measures Database (the cost or yield of tax and spending measures). Any edition of the detailed forecast since March 2024 can be asked for by name, and each table records the file it came from. Files are downloaded from the 'OBR' website \url{https://obr.uk} on first use and saved for later calls.
 }
 \seealso{
 Useful links:
@@ -26,12 +26,4 @@ Authors:
 }
 
 }
-\concept{OBR}
-\concept{Office for Budget Responsibility}
-\concept{PSNB}
-\concept{UK budget}
-\concept{economic forecasts}
-\concept{fiscal policy}
-\concept{national debt}
-\concept{public finances}
 \keyword{internal}

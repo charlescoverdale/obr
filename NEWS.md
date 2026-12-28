@@ -1,119 +1,132 @@
 # obr (development version)
 
-Every table was checked against the OBR's workbooks, in every edition the
-package can read. Several functions returned wrong numbers or wrong labels.
-If you have used the functions below, please run your code again.
+## Cut to thirteen functions
+
+The package had 32 functions. It now has 13, for the four things people come to
+the Office for Budget Responsibility (OBR) for: the public finances since 1946,
+every past forecast, the detailed tables of any recent forecast, and the measures
+in each Budget. The rest were shortcuts to those, or read files that few people use.
+With less to keep up, it is quicker to repair when the OBR changes a file.
+
+| Removed | Use instead |
+|---|---|
+| `get_efo_fiscal()` | `get_efo_table("6.5")` |
+| `get_efo_economy()`, `list_efo_economy_measures()` | `get_efo_table("1.7")` for inflation, `"1.6"` for the labour market, `"1.14"` for the output gap; `obr_efo_catalogue()` lists the tables |
+| `obr_pin()`, `obr_unpin()`, `obr_pinned()`, `obr_as_of()`, `obr_efo_vintages()` | The `vintage` argument of `get_efo_table()` and `obr_headroom()`. The editions are listed at <https://obr.uk/efo/> |
+| `obr_compare_vintages()` | Two calls of `get_efo_table()` and `merge()`: see `vignette("efo-forecasts")` |
+| `obr_actual_vs_forecast()` | `get_forecasts()` and `get_public_finances()`, matched on `period` |
+| `policy_measures_summary()` | `aggregate(value_mn ~ type + event + fiscal_year, get_policy_measures(), sum)` |
+| `obr_provenance(x)` | `attr(x, "source")` |
+| `obr_fiscal_rules()` | The Charter for Budget Responsibility; `?obr_headroom` has the target year |
+| `get_monthly_profiles()`, `get_forecast_revisions()`, `get_welfare_spending()`, `get_incapacity_spending()`, `get_incapacity_caseloads()` | The OBR's own files at <https://obr.uk/data/> |
+| `get_pension_projections()` | It only gave an error |
+
+## If you used a removed function
+
+These faults are in version 0.6.3:
+
+* `obr_actual_vs_forecast("PSND")` took a forecast in per cent of GDP away from
+  an outturn in GBP billion. For 2000-01 the "error" was -290.8. For every series
+  it also counted the databank's forecast years as outturn, so the March 2026
+  forecast for 2030-31 already had an "actual".
+* `get_efo_economy("inflation")` gave growth rates and index levels the same name
+  and the same unit. For the fourth quarter of 2027, CPI was both 2.9 and 148.9
+  per cent.
+* `obr_compare_vintages()` matched every series with every other of the same name.
+* `obr_efo_vintages()` had the March 2026 forecast on 26 March. It came out on
+  3 March, so `obr_as_of()` was wrong between the two.
+* `get_monthly_profiles()` and `get_forecast_revisions()` had several rows with
+  the same name and no way to tell them apart.
+* `obr_fiscal_rules()` named the wrong Act. The rules rest on the Budget
+  Responsibility and National Audit Act 2011.
 
 ## Results that change
 
-* `get_efo_table()` and `get_efo_economy()` gave the wrong table for some
-  numbers in October 2024 and March 2024, because the OBR numbered its
-  economy tables differently then. Tables are now found by title, and an id
-  means the same table in every edition.
+* `get_efo_table()` gave the wrong table for some numbers in October 2024 and March 2024,
+  because the OBR numbered its economy tables differently then: "1.20", the
+  electricity price, gave food inflation. Tables are now found by title, and a
+  number means the same table in every edition.
 
-* Series that share a name can now be told apart. The EFO tables and
-  `get_monthly_profiles()` have a new `heading` column. In the inflation
-  table, growth rates and index levels were both called "CPI" and both
-  labelled per cent. In Table 6.1, "Consumption" stood for central
+* Series that share a name can now be told apart. `get_efo_table()` has a new
+  `heading` column. In Table 1.7, "CPI" was both a growth rate and an index, and
+  both were labelled per cent. In Table 6.1, "Consumption" stood for central
   government, local government and the Bank of England.
 
-* Units are read from the sheet. They were partly guessed from the series
-  name, which gave wrong units for exchange rates, the electricity price,
-  effective interest rates, public sector net worth, the databank's GDP
-  deflator, and the prices and ratios in the monthly profiles.
+* Units are read from the sheet. They were partly guessed from the name of the
+  series, which gave wrong units for exchange rates, the electricity price,
+  effective interest rates, public sector net worth and the databank's GDP
+  deflator.
+
+* `get_efo_table()` keeps columns that it used to drop without a message, such as
+  business investment in Table 1.1. The new `period_type` argument returns the
+  OBR's own annual figures, which were dropped too.
+
+* `obr_headroom()` works for every edition from March 2024. It failed for those
+  before March 2026, in which the OBR gives a surplus where it now gives a
+  deficit.
 
 * `get_forecasts("GDP")` is nominal GDP in GBP billion. It was described and
   labelled as growth in per cent. `"real_GDP"` and `"CPI"` are for calendar
-  years and were labelled as fiscal years.
+  years and were labelled as financial years.
 
-* `get_forecasts()` reads the October 2026 database. It had stopped at
-  spring 2026.
+* `get_forecasts()` and `obr_forecast_panel()` include the October 2026 forecast.
+  They had stopped at March 2026.
 
-* `obr_actual_vs_forecast()` compared some forecasts in per cent of GDP with
-  outturn in GBP billion (`"PSND"`, for example), and counted the
-  databank's forecast years as outturn. Units now match, only outturn is
-  used, and a `horizon` column says how far ahead the forecast looked.
-
-* The databank functions have a new `is_forecast` column. The databank runs
-  on to the end of the latest forecast, and nothing marked where outturn
-  stopped. They also find the monthly editions, not only those published
-  with an EFO.
-
-* `obr_compare_vintages()` matched every series with every other of the same
-  name. It now matches one to one, and says which series are in only one of
-  the editions.
-
-* `obr_headroom()` works for every edition from March 2024. It failed for
-  those before March 2026, in which the OBR gives a surplus where it now
-  gives a deficit.
-
-* `get_forecast_revisions()` has a new `parent` column, because the parts of
-  policy and of underlying changes have the same names. Footnote numbers are
-  gone from the names, and the July 2020 forecast has a date like the others.
+* The databank functions have a new `is_forecast` column. The databank runs on
+  to the end of the latest forecast, and nothing marked where outturn stopped.
+  They also use the newest databank, which can be more recent than the
+  forecast: borrowing in 2024-25 was 149.769 and is now 149.849.
 
 * `get_policy_measures()` returns the same numbers, but the help had the sign
   of spending measures the wrong way round. Positive reduces borrowing, for
-  spending as for tax. Heads that differed only in capital letters are now
-  the same.
+  spending as for tax. Heads that differed only in capital letters are now the
+  same.
 
-* `policy_measures_summary()` is in date order.
+* `get_efo_table()` stops with an error when an edition does not have the table,
+  or only refers to the EFO report. It returned `NULL` with a warning, which
+  failed later and further away.
 
-* `obr_efo_vintages()` had the wrong date for March 2026: 3 March, not
-  26 March. This also changes `obr_as_of()`.
-
-* `obr_fiscal_rules()` follows the Charter of Autumn 2025, and names the
-  right Act (2011).
+* Arguments that make no sense stop with a message that says what is allowed.
+  `get_policy_measures(type = NULL)` gave tax measures only,
+  `get_forecasts(NULL)` gave borrowing, and `get_policy_measures(search = "")` gave
+  everything.
 
 ## Downloads
 
+* The newest edition is found on the OBR's data page, so a new forecast needs no
+  new version of this package.
+
 * If the OBR's website refuses a request or fails, you get an error that says
   so. Before, the functions could go on to an older edition and return it
-  without a word. An edition you name is never replaced by another. If the
-  site cannot be reached and you asked for the newest data, the newest copy
-  on your computer is used, with a warning.
+  without a word. An edition that you name is never replaced by another. If you
+  asked for the newest and have a copy on your computer, you get that, with a
+  warning that gives its edition and date.
 
-* A failed, cut-off or empty download never replaces a good cached file.
+* Lost connections and temporary errors are tried again, twice. If the website
+  asks for a wait of over 20 seconds, that is an error and not a pause that
+  could last an hour. A download that stalls stops after five minutes.
 
-* Requests are limited to five in ten seconds, as intended; the first 30 used
-  to go at once. If the website asks for a wait of over 20 seconds, that is an
-  error and not a pause that could last an hour. obr now needs httr2 1.2.2 or
-  later.
-
-* `obr_efo_vintages()` says which files can be read for each edition. Many
-  editions were listed that no function could download. The economy tables
-  now go back to March 2020 and the monthly profiles to November 2020.
-
-* An edition newer than the package can be pinned or requested by name, with
-  a warning.
-
-## New
-
-* `period_type` in `get_efo_table()` and `get_efo_economy()` returns the
-  OBR's own annual figures. They were dropped without a message.
-
-* `rbind()` stacks tables with different columns and keeps the source of
-  each.
-
-* Mistyped years in the OBR's tables are corrected with a message. A
-  published total that does not equal its parts, or an outturn repeated for
-  two years, gives a warning; the numbers are left as published.
-
-* The guides and the README are now built by running their code. Several
-  examples in them returned nothing, and some of the text did not agree with
-  the data.
-
-## Bug fixes
+* A failed, cut-off or empty download never replaces a good saved file, and
+  neither does a web page sent in place of a workbook.
 
 * `clear_cache()` deletes only files that obr downloaded. If you had pointed
   `options(obr.cache_dir = )` at a folder that held your own work, it
-  deleted every file in it. The default cache folder was never affected.
+  deleted every file in it. The default folder was never affected.
 
-* Every request to the OBR now has a 20-second connection timeout and
-  aborts a transfer that stalls (under 1 byte per second for 60 seconds).
-  Previously httr2's default of no timeout applied, so a server that
-  accepted the connection and then stopped responding hung the R session
-  indefinitely instead of raising the usual "Failed to download" error.
-  Slow but live downloads of the large databanks are unaffected.
+## Other changes
+
+* Tables print the edition, address and date of their file. `rbind()` returns a
+  plain data frame, because its rows can come from several files. The
+  `summary()` method is gone; `summary()` now describes the columns.
+
+* Mistyped years in the OBR's tables are corrected with a message. An outturn
+  repeated for two years gives a warning, and the number is left as published.
+
+* The guide and the README are built by running their code. Several examples in
+  them returned nothing, and some of the text did not agree with the data.
+  Three guides are gone with the functions they were about.
+
+* obr now needs httr2 1.2.2 or later, and rlang.
 
 # obr 0.6.3
 

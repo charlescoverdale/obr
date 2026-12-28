@@ -2,18 +2,18 @@
 % Please edit documentation in R/forecasts.R
 \name{list_forecast_series}
 \alias{list_forecast_series}
-\title{List available forecast series}
+\title{List the series that have a history of forecasts}
 \usage{
 list_forecast_series()
 }
 \value{
-A data frame with columns \code{series}, \code{sheet}, and \code{description}.
+A data frame with columns \code{series} (the name to use), \code{sheet} (the
+sheet in the OBR's file) and \code{description}.
 }
 \description{
-Returns a data frame of the series names \code{\link[=get_forecasts]{get_forecasts()}} accepts, the
-sheet of the OBR's Historical Official Forecasts Database each comes from,
-and what it is. The database has about a hundred more sheets, mostly
-individual taxes, spending lines and economic variables since 2010.
+The series that \code{\link[=get_forecasts]{get_forecasts()}} and \code{\link[=obr_forecast_panel]{obr_forecast_panel()}} can return.
+The OBR's file has about a hundred more sheets, mostly single taxes,
+spending lines and economic variables since 2010.
 }
 \examples{
 list_forecast_series()
@@ -21,10 +21,6 @@ list_forecast_series()
 }
 \seealso{
 Other forecasts:
-\code{\link[=get_forecast_revisions]{get_forecast_revisions()}},
-\code{\link[=get_forecasts]{get_forecasts()}},
-\code{\link[=obr_actual_vs_forecast]{obr_actual_vs_forecast()}},
-\code{\link[=obr_compare_vintages]{obr_compare_vintages()}},
-\code{\link[=obr_forecast_panel]{obr_forecast_panel()}}
+\code{\link[=get_forecasts]{get_forecasts()}}
 }
 \concept{forecasts}
