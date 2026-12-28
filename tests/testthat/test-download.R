@@ -1,169 +1,139 @@
-# Finding and downloading files, against a stand-in for obr.uk.
+# Finding, downloading and saving files, and what happens when that fails.
 
-book <- function() workbook(list(Data = sheet_of(c("a", "1"))))
-databank <- function(refresh = FALSE) databank_source(refresh)
-bank <- function(edition) paste0("download/public-finances-databank-", edition, "/")
+saved <- function() list.files(obr_cache_dir())
 
-test_that("the newest edition on the data page is used", {
-  b <- book()
-  site <- stats::setNames(list(b, b), bank(c("march-2026-efo", "november-2026")))
-  asked <- local_obr(site, page = names(site))
-  src <- quiet(databank())
-  expect_equal(src$vintage, "November 2026")
-  expect_equal(src$url, "https://obr.uk/download/public-finances-databank-november-2026/")
-  expect_equal(basename(src$path),
-               "public_finances_databank__public-finances-databank-november-2026.xlsx")
-  expect_equal(src$file_md5, unname(tools::md5sum(b)))
-  expect_equal(asked(), c("data/", bank("november-2026")))
-  # The second time nothing is asked for
-  again <- quiet(databank())
-  expect_equal(again$path, src$path)
-  expect_length(asked(), 2L)
-})
-
-test_that("a refusal is not taken for a missing file", {
-  b <- book()
-  site <- stats::setNames(list(503L, b), bank(c("november-2026", "march-2026-efo")))
-  local_obr(site, page = names(site))
-  # Nothing downloaded before: stop, do not hand over March
-  expect_error(quiet(databank()), "HTTP 503")
-  expect_length(list.files(obr_cache_dir()), 0L)
-})
-
-test_that("an older copy is used after a refusal, with a warning that names it", {
-  b <- book()
-  site <- stats::setNames(list(403L), bank("november-2026"))
-  local_obr(site, page = names(site))
-  held <- file.path(obr_cache_dir(),
-                    "public_finances_databank__public-finances-databank-march-2026-efo.xlsx")
-  file.copy(b, held)
-  expect_warning(src <- quiet(databank()), "March 2026 edition")
-  expect_equal(src$vintage, "March 2026")
-  expect_equal(src$url, "https://obr.uk/download/public-finances-databank-march-2026-efo/")
-})
-
-test_that("an edition that is missing moves on to the one before", {
-  b <- book()
-  site <- stats::setNames(list(404L, b), bank(c("november-2026", "march-2026-efo")))
-  local_obr(site, page = names(site))
-  expect_equal(quiet(databank())$vintage, "March 2026")
-})
-
-test_that("a rearranged data page does not hide the file", {
-  b <- book()
-  last_month <- recent_months(1L)
-  local_obr(stats::setNames(list(b), bank(last_month)), page = "something-else/")
-  expect_equal(tolower(gsub(" ", "-", quiet(databank())$vintage)), last_month)
-})
-
-test_that("a file at an undated address is named after its edition", {
-  b <- book()
-  final <- "https://obr.uk/docs/dlm_uploads/Policy_measures_database_October_2026.xlsx"
-  local_obr(list("download/policy-measures-database/" = list(b, final)))
-  src <- quiet(measures_source())
-  expect_equal(src$vintage, "October 2026")
-  expect_equal(basename(src$path),
-               "policy_measures_database__Policy_measures_database_October_2026.xlsx")
-})
-
-test_that("refresh = TRUE downloads again and an expired copy is replaced", {
-  b <- book()
-  site <- stats::setNames(list(b), bank("november-2026"))
-  asked <- local_obr(site, page = names(site))
-  path <- quiet(databank())$path
-  quiet(databank(refresh = TRUE))
-  expect_equal(sum(asked() == names(site)), 2L)
-  Sys.setFileTime(path, Sys.time() - 8 * 86400)
-  quiet(databank())
-  expect_equal(sum(asked() == names(site)), 3L)
-  expect_true(is_fresh(path))
-  expect_error(databank(refresh = "yes"), "refresh")
-})
-
-test_that("bad downloads are reported and never replace a good file", {
-  b <- book()
-  whole <- file_bytes(b)
-  reply <- function(body, type = "application/octet-stream") {
-    function(req) httr2::response(200L, url = req$url, body = body,
-                                  headers = paste0("Content-Type: ", type))
-  }
-  local_obr(list(
-    "ok"    = b,
-    "short" = reply(whole[seq_len(length(whole) %/% 2L)]),
-    "text"  = reply(charToRaw("hello")),
-    "page"  = reply(charToRaw("<html>"), "text/html; charset=UTF-8"),
-    "empty" = reply(raw(0)),
-    "down"  = function(req) stop("Could not resolve host")
-  ))
-  get <- function(x, refresh = TRUE) {
-    quiet(obr_fetch(paste0("https://obr.uk/", x), "f.xlsx", refresh, "the file"))
-  }
-  expect_error(get("short"), "cut short")
-  expect_error(get("text"), "other than a workbook")
-  expect_error(get("page"), "no file")
-  expect_error(get("empty"), "empty reply")
-  expect_error(get("down"), "Could not resolve host")
-  good <- get("ok")
-  for (x in c("short", "text", "page", "empty", "down")) {
-    expect_warning(src <- get(x), "using the copy from")
-    expect_equal(src$file_md5, good$file_md5)
-  }
-  expect_equal(list.files(obr_cache_dir()), "f.xlsx")
-})
-
-test_that("every edition has its own cache file", {
-  name <- function(e) edition_cache_name("public_finances_databank",
-                                         paste0("https://obr.uk/", bank(e)))
-  expect_equal(name("october-2026-efo"),
-               "public_finances_databank__public-finances-databank-october-2026-efo.xlsx")
-  expect_false(name("october-2026-efo") == name("march-2026-efo"))
-})
-
-test_that("obr_cache_ttl() defaults to 7 days and rejects bad values", {
-  op <- options(obr.cache_ttl = NULL)
-  on.exit(options(op))
-  expect_equal(obr_cache_ttl(), 168)
-  for (bad in list(-1, "a week", NA_real_, c(1, 2))) {
-    options(obr.cache_ttl = bad)
-    expect_error(obr_cache_ttl(), "non-negative")
-  }
-})
-
-test_that("requests carry connect and stall timeouts", {
-  req <- obr_request("https://obr.uk/download/example/")
-  expect_equal(req$options$connecttimeout, 20L)
-  expect_equal(req$options$low_speed_limit, 1L)
-  expect_equal(req$options$low_speed_time, 60L)
-  expect_match(req$options$useragent, "obr R package", fixed = TRUE)
-})
-
-test_that("recent_months() counts back over a year end", {
-  expect_equal(recent_months(3L, as.Date("2027-02-10")),
-               c("february-2027", "january-2027", "december-2026"))
-})
-
-test_that("clear_cache() removes this package's files and forgets addresses", {
-  b <- book()
-  site <- stats::setNames(list(b), bank("november-2026"))
-  asked <- local_obr(site, page = names(site))
-  quiet(databank())
-  writeLines("mine", file.path(obr_cache_dir(), "notes.txt"))
-  expect_message(expect_message(clear_cache(), "Removed 1"), "Left 1")
-  expect_equal(list.files(obr_cache_dir()), "notes.txt")
-  quiet(databank())
-  expect_equal(asked(), rep(c("data/", names(site)), 2L))
-})
-
-test_that("a wait of an hour is reported, not slept through", {
-  sent <- NULL
-  httr2::local_mocked_responses(function(req) {
-    sent <<- req
-    httr2::response(200L, body = charToRaw("{}"))
+test_that("the newest edition on the data page is used, saved and used again", {
+  older <- "download/public-finances-databank-march-2026-efo/"
+  with_obr(links = c(older, at$bank), {
+    x <- get_psnb()
+    from <- attr(x, "source")
+    expect_equal(from$vintage, "November 2026")
+    expect_equal(from$source_url, paste0("https://obr.uk/", at$bank))
+    expect_equal(from$file_md5, unname(tools::md5sum(test_path("files", "databank.xlsx"))))
+    expect_equal(saved(), "public_finances_databank__public-finances-databank-november-2026.xlsx")
+    expect_equal(asked$for_, c("data/", at$bank))
+    expect_equal(get_psnb(), x)
+    expect_length(asked$for_, 2L)
+    # refresh = TRUE, or a copy more than a week old, is downloaded again
+    get_psnb(refresh = TRUE)
+    expect_equal(sum(asked$for_ == at$bank), 2L)
+    Sys.setFileTime(list.files(obr_cache_dir(), full.names = TRUE), Sys.time() - 8 * 86400)
+    get_psnb()
+    expect_equal(sum(asked$for_ == at$bank), 3L)
   })
-  obr_perform("https://obr.uk/x")
-  worth <- sent$policies$retry_is_transient
-  busy <- function(...) httr2::response(503L, headers = list(...))
-  expect_true(worth(busy()))
-  expect_true(worth(busy(`Retry-After` = "5")))
-  expect_false(worth(busy(`Retry-After` = "3600")))
+})
+
+test_that("a link without a date is saved under the edition it leads to", {
+  with_obr({
+    expect_equal(attr(get_policy_measures(), "source")$vintage, "October 2026")
+    expect_equal(saved(), "policy_measures_database__Policy_measures_database_October_2026.xlsx")
+    get_policy_measures()
+    expect_equal(sum(asked$for_ == at$measures), 1L)
+  })
+})
+
+bad_replies <- list(
+  "HTTP 503"                = reply("Down", status = 503L),
+  "refused the request"     = reply("No", status = 403L),
+  "no file at"              = reply("Gone", status = 404L),
+  "a web page instead"      = reply("<html>We have moved</html>"),
+  "something else instead"  = reply("hello there", "text/plain"),
+  "empty reply"             = reply(raw(0), "application/octet-stream"),
+  "cut short"               = {
+    whole <- workbook("databank.xlsx")$body
+    reply(whole[seq_len(length(whole) %/% 2L)], "application/octet-stream")
+  },
+  "Could not resolve host"  = function() stop("Could not resolve host: obr.uk")
+)
+
+test_that("a failed download is one clear error, and leaves nothing behind", {
+  for (why in names(bad_replies)) {
+    site <- stats::setNames(bad_replies[why], at$bank)
+    with_obr(site = site, {
+      err <- tryCatch(get_psnb(), error = conditionMessage)
+      expect_match(err, "Could not get the Public Finances Databank")
+      expect_match(gsub("\\s+", " ", err), why)
+      expect_length(saved(), 0L)
+    })
+  }
+})
+
+test_that("a saved copy is used when a download fails, with its edition and date", {
+  for (why in names(bad_replies)) {
+    site <- whole_site()
+    with_obr(site = site, {
+      get_psnb()
+      path <- list.files(obr_cache_dir(), full.names = TRUE)
+      Sys.setFileTime(path, as.POSIXct("2026-12-01 12:00"))
+      before <- tools::md5sum(path)
+      httr2::with_mocked_responses(function(req) {
+        if (!grepl("databank", req$url)) return(reply(paste0("https://obr.uk/", at$bank)))
+        if (is.function(bad_replies[[why]])) bad_replies[[why]]() else bad_replies[[why]]
+      }, expect_warning(x <- get_psnb(), "November 2026 edition saved on 2026-12-01"))
+      expect_equal(pick(x, period = "2020-21"), 310.834)
+      expect_equal(tools::md5sum(path), before)
+    })
+  }
+})
+
+test_that("a data page that is down or has changed is an error that says so", {
+  down <- c(whole_site(), list("data/" = reply("Down", status = 503L)))
+  with_obr(site = down, expect_error(get_psnb(), "HTTP 503"))
+  with_obr(links = "something/else/", {
+    expect_error(get_psnb(), "not among the links")
+    expect_error(get_efo_table("6.5"), "not among the links")
+  })
+})
+
+test_that("an edition asked for by name is never replaced by another", {
+  with_obr({
+    get_efo_table("6.5")
+    expect_error(get_efo_table("6.5", vintage = "March 2025"), "There is no file at")
+    expect_error(obr_headroom("April 2026"), "Could not get the April 2026 EFO fiscal tables")
+  })
+})
+
+test_that("files are saved per edition, with the right address for each", {
+  expect_equal(efo_address("efo_economy", "November 2022"),
+    "https://obr.uk/download/november-2022-economic-and-fiscal-outlook-supplementary-economy-tables/")
+  links <- paste0("https://obr.uk/", c(
+    "efo/economic-and-fiscal-outlook-october-2026/",
+    "download/long-term-economic-determinants-march-2027-economic-and-fiscal-outlook/",
+    "download/historical-public-finances-database/"))
+  expect_equal(newest_address("efo_aggregates", links), paste0("https://obr.uk/", at$fiscal("march-2027")))
+  expect_true(is.na(newest_address("historical_forecasts", links)))
+})
+
+test_that("a long wait asked for by the website is reported, not slept through", {
+  sent <- NULL
+  httr2::with_mocked_responses(function(req) { sent <<- req; reply("x") }, obr_get("https://obr.uk/x"))
+  again <- sent$policies$retry_is_transient
+  expect_true(again(httr2::response(503L)))
+  expect_true(again(httr2::response(403L)))
+  expect_false(again(httr2::response(404L)))
+  expect_false(again(httr2::response(503L, headers = "Retry-After: 3600")))
+  expect_equal(sent$options$timeout, 300)
+})
+
+test_that("clear_cache() deletes this package's files and nobody else's", {
+  with_obr({
+    get_psnb()
+    mine <- c("thesis.docx", "forecasts.xlsx", "efo_economy_notes.xlsx")
+    file.create(file.path(obr_cache_dir(), c(mine, "efo_economy_march_2026.xlsx", "forecast_revisions__x.xlsx")))
+    clear_cache()
+    expect_setequal(saved(), mine)
+    get_psnb()
+    expect_equal(asked$for_, rep(c("data/", at$bank), 2L))
+  })
+})
+
+test_that("bad options are refused", {
+  with_obr({
+    for (bad in list(-1, "a week", NA_real_, c(1, 2))) {
+      options(obr.cache_ttl = bad)
+      expect_error(get_psnb(), "obr.cache_ttl")
+    }
+    options(obr.cache_dir = NA)
+    expect_error(clear_cache(), "obr.cache_dir")
+  })
 })

@@ -1,88 +1,70 @@
-# Small workbooks laid out like the OBR's, and a stand-in for its website, so
-# most tests run without the network.
+# The tests read small extracts of the OBR's own workbooks, in the folder
+# files/ (made by data-raw/test_files.R), and use a stand-in for obr.uk, so
+# only test-live.R needs the internet.
 
-# Rows of cells, given as character vectors, padded to a rectangle.
-sheet_of <- function(...) {
-  rows <- list(...)
-  width <- max(lengths(rows), 1L)
-  do.call(rbind, lapply(rows, function(r) c(as.character(r), rep(NA, width - length(r)))))
+at <- list(
+  bank     = "download/public-finances-databank-november-2026/",
+  forecast = "download/historical-official-forecasts-database-october-2026/",
+  measures = "download/policy-measures-database/",
+  efo      = "download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-zip-file/",
+  fiscal   = function(e) paste0("download/", e, "-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/"),
+  economy  = function(e) paste0("download/", e, "-economic-and-fiscal-outlook-detailed-forecast-tables-economy/")
+)
+
+# A reply from the stand-in: a file, or any other body.
+reply <- function(body = character(0), type = "text/html", status = 200L, url = "https://obr.uk/") {
+  if (is.character(body)) body <- charToRaw(paste(body, collapse = ""))
+  httr2::response(status, url = url, headers = paste("Content-Type:", type), body = body)
+}
+workbook <- function(name, url = "https://obr.uk/") {
+  path <- test_path("files", name)
+  reply(readBin(path, "raw", file.size(path)), "application/octet-stream", url = url)
 }
 
-# Write sheets (a named list of matrices from sheet_of()) to a workbook.
-workbook <- function(sheets, path = tempfile(fileext = ".xlsx")) {
-  skip_if_not_installed("writexl")
-  frames <- lapply(sheets, function(m) as.data.frame(m, stringsAsFactors = FALSE))
-  writexl::write_xlsx(frames, path, col_names = FALSE)
-  path
+# The whole of the OBR's site, as named replies: the name is the address after
+# https://obr.uk/. Anything else is a 404.
+whole_site <- function() {
+  site <- list(
+    workbook("databank.xlsx"), workbook("forecasts.xlsx"),
+    workbook("measures.xlsx", "https://obr.uk/docs/dlm_uploads/Policy_measures_database_October_2026.xlsx"),
+    workbook("fiscal_october_2026.xlsx"), workbook("fiscal_november_2025.xlsx"),
+    workbook("economy_october_2026.xlsx"), workbook("economy_october_2024.xlsx")
+  )
+  names(site) <- c(at$bank, at$forecast, at$measures, at$fiscal("october-2026"), at$fiscal("november-2025"),
+                   at$economy("october-2026"), at$economy("october-2024"))
+  site
 }
 
-file_bytes <- function(path) readBin(path, "raw", file.size(path))
-
-# Stand in for obr.uk until the calling test ends. `site` is a named list:
-# each name is an address after https://obr.uk/ and each value a path to a
-# workbook, an HTTP status, or list(file, final) for a redirect. Anything
-# else is a 404. The data page is at "data/"; `page` gives its links.
-# Returns a function that lists the addresses asked for so far.
-local_obr <- function(site = list(), page = character(0), env = parent.frame()) {
-  dir <- tempfile("obr_cache_")
+# Run code with the stand-in for obr.uk, in an empty folder for saved files.
+# `links` are the addresses on the data page. Messages are dropped; warnings
+# and errors are not. `asked$for_` lists the addresses that were asked for.
+asked <- new.env()
+with_obr <- function(code, site = whole_site(), links = c(at$bank, at$forecast, at$measures, at$efo)) {
+  dir <- tempfile("obr_")
   dir.create(dir)
-  op <- options(obr.cache_dir = dir, obr.cache_ttl = NULL, obr.efo_vintage = NULL)
-  held <- as.list(obr_session)
+  op <- options(obr.cache_dir = dir, obr.cache_ttl = NULL)
   rm(list = ls(obr_session), envir = obr_session)
-  asked <- character(0)
-  xlsx <- "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-  answer <- function(req) {
-    address <- sub("^https://obr.uk/", "", req$url)
-    asked <<- c(asked, address)
-    what <- site[[address]]
-    if (is.null(what) && address == "data/") {
-      html <- paste0('<a href="https://obr.uk/', c("data/", page), '">x</a>', collapse = "")
-      return(httr2::response(200L, url = req$url, headers = "Content-Type: text/html",
-                             body = charToRaw(html)))
-    }
-    if (is.null(what)) what <- 404L
-    if (is.function(what)) return(what(req))
-    if (is.numeric(what)) return(httr2::response(what, url = req$url))
-    final <- if (is.list(what)) what[[2L]] else req$url
-    httr2::response(200L, url = final, headers = paste0("Content-Type: ", xlsx),
-                    body = file_bytes(what[[1L]]))
-  }
-  httr2::local_mocked_responses(answer, env = env)
-  withr_defer <- function() {
+  asked$for_ <- character(0)
+  on.exit({
     options(op)
     rm(list = ls(obr_session), envir = obr_session)
-    list2env(held, envir = obr_session)
     unlink(dir, recursive = TRUE)
+  })
+  page <- paste0('<a href="https://obr.uk/', links, '?x=1">x</a>', collapse = "\n")
+  answer <- function(req) {
+    address <- sub("^https://obr.uk/", "", req$url)
+    asked$for_ <- c(asked$for_, address)
+    got <- site[[address]]
+    if (is.function(got)) return(got())
+    if (is.null(got)) got <- if (address == "data/") reply(page) else reply("Not found", status = 404L)
+    got
   }
-  do.call(on.exit, list(as.call(list(withr_defer)), add = TRUE), envir = env)
-  function() asked
+  httr2::with_mocked_responses(answer, suppressMessages(code))
 }
 
-# For the tests that read the OBR's own files. They need the network, and are
-# skipped if the OBR does not answer. Set OBR_TEST_CACHE to a folder to keep
-# the downloads between runs.
-local_live <- function(env = parent.frame()) {
-  skip_on_cran()
-  dir <- Sys.getenv("OBR_TEST_CACHE", file.path(tempdir(), "obr_live"))
-  if (!nzchar(Sys.getenv("OBR_TEST_CACHE"))) {
-    skip_if_offline("obr.uk")
-    # A page that has moved must fail the tests, so only a site that does not
-    # answer skips them.
-    if (obr_data_links()$status == "failed") skip("obr.uk did not answer")
-  }
-  op <- options(obr.cache_dir = dir, obr.efo_vintage = NULL)
-  do.call(on.exit, list(bquote(options(.(op))), add = TRUE), envir = env)
-}
-
-# A result without the messages about the cache.
-quiet <- function(expr) suppressMessages(expr)
-
-# One value from a result: value_of(x, period = "2029-30", series = "Net borrowing")
-value_of <- function(x, ..., column = "value") {
-  x <- as.data.frame(x)
-  for (f in names(list(...))) x <- x[x[[f]] %in% list(...)[[f]], ]
+# One value: pick(x, period = "2029-30", series = "Net borrowing")
+pick <- function(x, ..., column = "value") {
+  want <- list(...)
+  for (f in names(want)) x <- x[x[[f]] %in% want[[f]], ]
   x[[column]]
 }
-
-long_cols    <- c("period", "period_type", "series", "metric_type", "value", "unit")
-heading_cols <- c(long_cols, "heading")

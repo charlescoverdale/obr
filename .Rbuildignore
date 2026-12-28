@@ -10,4 +10,5 @@
 ^\.[^/]+$
 ^README\.Rmd$
 ^vignettes/.*\.orig$
-^vignettes/(precompute|setup)\.R$
+^vignettes/precompute\.R$
+^data-raw$
