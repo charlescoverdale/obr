@@ -1,6 +1,6 @@
 # obr
 
-> Provides clean, tidy access to data published by the 'Office for Budget Responsibility' ('OBR'), the UK's independent fiscal watchdog. Install with `install.packages("obr")`.
+> Reads data published by the 'Office for Budget Responsibility' ('OBR'), the UK's independent fiscal watchdog, from its Excel workbooks into data frames. Covers the Public Finances Databank (borrowing, debt, receipts and spending since 1946, with the latest forecast), the Historical Official Forecasts Database (every 'OBR' forecast of the main series since 2010 and earlier 'HM Treasury' ones), the detailed forecast tables of the Economic and Fiscal Outlook, the headroom against the government's stability rule, and the Policy Measures Database (the cost or yield of tax and spending measures). Any edition of the detailed forecast since March 2024 can be asked for by name, and each table records the file it came from. Files are downloaded from the 'OBR' website (https://obr.uk) on first use and saved for later calls. Install with `install.packages("obr")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/obr/main/llms-full.txt
 
@@ -8,37 +8,23 @@ Version: 0.6.3.9000. License: MIT.
 
 ## Functions
 
-- [`clear_cache()`](https://charlescoverdale.github.io/obr/reference/clear_cache.html): Clear cached OBR files
-- [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.html): Get EFO economy projections
-- [`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.html): Get EFO fiscal projections (net borrowing components)
-- [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.html): Get an EFO detailed forecast table
-- [`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_expenditure.html): Get Total Managed Expenditure
-- [`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.html): Get OBR forecast revisions
+- [`clear_cache()`](https://charlescoverdale.github.io/obr/reference/clear_cache.html): Delete the files that obr has saved
+- [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.html): Get a table from the OBR's detailed forecast
+- [`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_psnb.html): Get public sector net borrowing, net debt or total spending
 - [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.html): Get every official forecast of a series
-- [`get_incapacity_caseloads()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_caseloads.html): Get incapacity benefit caseloads
-- [`get_incapacity_spending()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_spending.html): Get incapacity benefits spending by type
-- [`get_monthly_profiles()`](https://charlescoverdale.github.io/obr/reference/get_monthly_profiles.html): Get the OBR monthly profiles for the public finances
-- [`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.html): Get OBR policy measures by fiscal event
-- [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.html): Get Public Sector Net Borrowing (PSNB)
-- [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnd.html): Get Public Sector Net Debt (PSND)
-- [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.html): Get all Public Finances Databank aggregates
-- [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.html): Get public sector receipts by tax type
-- [`get_welfare_spending()`](https://charlescoverdale.github.io/obr/reference/get_welfare_spending.html): Get working-age welfare spending
-- [`list_efo_economy_measures()`](https://charlescoverdale.github.io/obr/reference/list_efo_economy_measures.html): List available EFO economy measures
-- [`list_forecast_series()`](https://charlescoverdale.github.io/obr/reference/list_forecast_series.html): List available forecast series
-- [`obr_actual_vs_forecast()`](https://charlescoverdale.github.io/obr/reference/obr_actual_vs_forecast.html): Compare OBR forecasts with outturn
-- [`obr_as_of()`](https://charlescoverdale.github.io/obr/reference/obr_as_of.html): Find the OBR publication that was current on a given date
-- [`obr_compare_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_compare_vintages.html): Compare two EFO vintages
-- [`obr_efo_catalogue()`](https://charlescoverdale.github.io/obr/reference/obr_efo_catalogue.html): List the EFO detailed forecast tables this package can read
-- [`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.html): List OBR Economic and Fiscal Outlooks
-- [`obr_fiscal_rules()`](https://charlescoverdale.github.io/obr/reference/obr_fiscal_rules.html): Get the current UK fiscal rules
-- [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/obr_forecast_panel.html): Build a wide real-time panel of OBR forecasts
-- [`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.html): Compute the stability-rule margin from the EFO forecast
-- [`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.html): Pin a session-wide OBR EFO vintage
-- [`obr_pinned()`](https://charlescoverdale.github.io/obr/reference/obr_pinned.html): Show the currently pinned OBR EFO vintage
-- [`obr_provenance()`](https://charlescoverdale.github.io/obr/reference/obr_provenance.html): Extract OBR provenance metadata
-- [`obr_unpin()`](https://charlescoverdale.github.io/obr/reference/obr_unpin.html): Clear the pinned OBR EFO vintage
-- [`policy_measures_summary()`](https://charlescoverdale.github.io/obr/reference/policy_measures_summary.html): Summarise policy measures by fiscal event
+- [`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.html): Get the tax and spending measures of every Budget
+- [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.html): Get public sector net borrowing, net debt or total spending
+- [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.html): Get public sector net borrowing, net debt or total spending
+- [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.html): Get every aggregate in the Public Finances Databank
+- [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.html): Get public sector receipts by tax
+- [`list_forecast_series()`](https://charlescoverdale.github.io/obr/reference/list_forecast_series.html): List the series that have a history of forecasts
+- [`obr_efo_catalogue()`](https://charlescoverdale.github.io/obr/reference/obr_efo_catalogue.html): List the tables in the OBR's detailed forecast
+- [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.html): Get every official forecast of a series
+- [`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.html): Get the headroom against the stability rule
+
+## Guides
+
+- [Working with the detailed forecast](https://charlescoverdale.github.io/obr/articles/efo-forecasts.html)
 
 ## Documentation
 

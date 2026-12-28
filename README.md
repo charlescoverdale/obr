@@ -4,309 +4,276 @@
 
 # obr
 
-[![CRAN status](https://www.r-pkg.org/badges/version/obr)](https://CRAN.R-project.org/package=obr) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/obr)](https://cran.r-project.org/package=obr) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/obr)](https://CRAN.R-project.org/package=obr) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/obr)](https://CRAN.R-project.org/package=obr) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/obr)](https://cran.r-project.org/package=obr) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/obr)](https://CRAN.R-project.org/package=obr) [![R-CMD-check](https://github.com/charlescoverdale/obr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/obr/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
 
-An R package for data published by the [Office for Budget Responsibility](https://obr.uk/) (OBR), the UK's independent fiscal watchdog. The OBR was set up in 2010 to make the official forecasts for the economy and the public finances, which until then came from HM Treasury.
+Read the UK's official forecasts and public finance statistics from the Office for Budget Responsibility (OBR) into R.
 
-The OBR's data are free, but they come as Excel workbooks laid out for reading: headings over several rows, footnote numbers stuck to names, forecasts and outturn side by side, and the same row name used for different things. `obr` downloads them, returns tidy data frames, and records where each number came from.
+## What is the OBR?
+
+The [Office for Budget Responsibility](https://obr.uk/) is the UK's independent fiscal watchdog. HM Treasury decides how much to tax, spend and borrow. It also used to write the official forecast of how that would turn out. Since 2010 the OBR has written the forecast instead, so the people making the plans no longer mark their own work.
+
+Twice a year its *Economic and Fiscal Outlook* (EFO) says how much the government will borrow over five years, and whether the government is on course to meet its own rules. The margin, or "headroom", makes the headlines at every Budget.
+
+All of the numbers are free to download. They come as Excel workbooks laid out for reading, not for analysis:
+
+- **The files move.** Each edition has a new address
+- **The tables are renumbered.** Household disposable income was Table 1.13 in October 2024 and has been Table 1.12 since March 2025
+- **One name can mean several things.** "CPI" is both an inflation rate and an index in the same table
+- **Signs change.** The table behind the headroom showed a surplus until November 2025, and has shown a deficit since March 2026
+- **There are typing errors.** One table in the October 2026 edition has a column for "2023-30"
+
+`obr` deals with all of this. It finds the current file, saves it, and returns a data frame with one row for each number, its unit, and a note of the file it came from.
+
+## How is this different from what already exists?
+
+You can download the workbooks yourself. For one number from one edition, that looks like this:
+
+
+``` r
+# Without obr
+url <- "https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/"
+download.file(url, "efo.xlsx", mode = "wb")
+raw <- readxl::read_excel("efo.xlsx", sheet = "6.5", col_names = FALSE)
+# ... find the row that holds the years, find "Current budget deficit" (or, in
+# older editions, "Surplus on current budget"), turn text into numbers, and
+# do it again with a new address after the next Budget ...
+
+# With obr
+obr_headroom()
+```
+
+A search of CRAN in December 2026 found no other package that reads the OBR's files.
 
 ## Installation
 
 ```r
 install.packages("obr")
 
-# Development version
+# Or install the development version from GitHub
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/obr")
 ```
 
-## What it covers
+This page describes the development version. The [change log](https://charlescoverdale.github.io/obr/news/) lists what differs from the version on CRAN.
 
-| OBR publication | What is in it | Functions |
-|---|---|---|
-| [Public finances databank](https://obr.uk/data/) | Outturn since 1946-47 and the latest forecast for borrowing, debt, receipts and spending. Updated monthly. | `get_public_finances()`, `get_psnb()`, `get_psnd()`, `get_expenditure()`, `get_receipts()` |
-| [Historical official forecasts database](https://obr.uk/data/) | Every EFO forecast, and many Treasury forecasts back to 1970, for ten main series | `get_forecasts()`, `obr_forecast_panel()`, `obr_actual_vs_forecast()`, `list_forecast_series()` |
-| [Economic and fiscal outlook](https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/) (EFO) | The five-year forecast: 17 detailed tables on the public finances and 22 on the economy | `get_efo_table()`, `obr_efo_catalogue()`, `get_efo_fiscal()`, `get_efo_economy()`, `obr_compare_vintages()`, `obr_headroom()` |
-| [Monthly profiles](https://obr.uk/monthly-public-finances-briefing/) | The forecast for the current year split into months | `get_monthly_profiles()` |
-| [Forecast revisions database](https://obr.uk/data/) | Changes in the borrowing forecast since 2010, split into policy, classification and underlying changes | `get_forecast_revisions()` |
-| [Policy measures database](https://obr.uk/data/) | The effect of each tax measure since 1970 and each spending measure since June 2010 | `get_policy_measures()`, `policy_measures_summary()` |
-| [Welfare trends report](https://obr.uk/wtr/welfare-trends-report-october-2024/), October 2024 | Spending on incapacity benefits and the number of claimants | `get_welfare_spending()`, `get_incapacity_spending()`, `get_incapacity_caseloads()` |
+## Examples
 
-`obr_fiscal_rules()` describes the government's fiscal rules, with their source.
+How much is the government borrowing, and can you trust the forecast? Each example adds a piece to the answer.
 
-## A first look
+### 1. How much does the government borrow?
 
 
 ``` r
 library(obr)
-get_efo_fiscal()
-#> # obr_tbl: 48 rows x 7 cols
-#> # Source:       OBR Economic and Fiscal Outlook, October 2026
-#> # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Retrieved:    2026-12-26 09:37:27 GMT
-#> # File MD5:     09851806b48f
-#> # Package:      obr 0.6.3.9000
-#> # Note:         OBR table 6.5 Components of net borrowing
-#> 
-#>     period period_type              series metric_type    value   unit        heading
-#> 1  2026-27 fiscal_year    Current receipts       level 1315.971 gbp_bn Current budget
-#> 2  2027-28 fiscal_year    Current receipts       level 1392.025 gbp_bn Current budget
-#> 3  2028-29 fiscal_year    Current receipts       level 1448.986 gbp_bn Current budget
-#> 4  2029-30 fiscal_year    Current receipts       level 1513.185 gbp_bn Current budget
-#> 5  2030-31 fiscal_year    Current receipts       level 1571.493 gbp_bn Current budget
-#> 6  2031-32 fiscal_year    Current receipts       level 1629.320 gbp_bn Current budget
-#> 7  2026-27 fiscal_year Current expenditure       level 1278.433 gbp_bn Current budget
-#> 8  2027-28 fiscal_year Current expenditure       level 1326.805 gbp_bn Current budget
-#> 9  2028-29 fiscal_year Current expenditure       level 1370.322 gbp_bn Current budget
-#> 10 2029-30 fiscal_year Current expenditure       level 1408.826 gbp_bn Current budget
-#> # ... with 38 more rows
+
+finances <- get_public_finances()
+borrowing <- finances[finances$series == "Public sector net borrowing", ]
+gdp <- finances[finances$series == "Nominal GDP (£ billion)", ]
+borrowing <- borrowing[borrowing$period %in% gdp$period, ]
+borrowing$share <- 100 * borrowing$value / gdp$value[match(borrowing$period, gdp$period)]
+
+year <- as.numeric(substr(borrowing$period, 1, 4))
+past <- !borrowing$is_forecast
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(year[past], borrowing$share[past], type = "l", lwd = 2, col = "#1f4e79",
+     xlim = range(year), ylim = c(-5, 15), xlab = "", ylab = "Per cent of GDP")
+ahead <- year >= max(year[past])
+lines(year[ahead], borrowing$share[ahead], lwd = 2, lty = 3, col = "#1f4e79")
+abline(h = 0, col = "grey60")
+title("Public sector net borrowing (dotted: forecast)", adj = 0, font.main = 1)
 ```
 
-The lines at the top say which file the numbers came from. `obr_provenance()` returns them as a list, for a footnote or a log.
+<img src="man/figures/README-borrowing-1.png" alt="Line chart of UK public sector net borrowing as a share of GDP since 1948, with the latest forecast dotted"  />
 
-## Examples
 
-### 1. How much did the government borrow in the pandemic?
+
+Borrowing reached 14.7 per cent of GDP in the first year of the pandemic. It was 4.4 per cent in 2025-26, and the OBR expects 1.8 per cent by 2031-32. The last surplus was in 2000-01.
+
+### 2. Do the forecasts come true?
+
+The OBR also publishes every forecast it has made, and the Treasury's before it. Here is each one since 2010, against what happened:
 
 
 ``` r
-psnb <- get_psnb()
-psnb[psnb$period >= "2018-19" & psnb$period <= "2022-23", c("period", "value", "unit")]
-#> # obr_tbl: 5 rows x 3 cols
-#> # Source:       OBR Public Finances Databank, November 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
-#> # Retrieved:    2026-12-26 09:42:10 GMT
-#> # File MD5:     810ca33dbad2
-#> # Package:      obr 0.6.3.9000
-#> 
-#>     period   value   unit
-#> 73 2018-19  44.073 gbp_bn
-#> 74 2019-20  58.763 gbp_bn
-#> 75 2020-21 310.834 gbp_bn
-#> 76 2021-22 115.978 gbp_bn
-#> 77 2022-23 123.816 gbp_bn
+panel <- obr_forecast_panel("PSNB_pct")
+panel <- panel[match("June 2010", panel$forecast_date):nrow(panel), ]
+
+years <- names(panel)[names(panel) >= "2009-10" & names(panel) <= "2031-32"]
+x <- as.numeric(substr(years, 1, 4))
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+matplot(x, t(panel[years]), type = "l", lty = 1, col = "#b9c3cc",
+        ylim = c(-3, 20), xlab = "", ylab = "Per cent of GDP")
+abline(h = 0, col = "grey60")
+lines(year[past & year >= 2009], borrowing$share[past & year >= 2009], lwd = 3, col = "#1f4e79")
+legend("topright", c("Outturn", "Each forecast"), lwd = c(3, 1), col = c("#1f4e79", "#b9c3cc"), bty = "n")
+title("Public sector net borrowing", adj = 0, font.main = 1)
 ```
 
-Borrowing reached GBP 311bn in 2020-21, more than five times the GBP 59bn of the year before.
+<img src="man/figures/README-forecasts-1.png" alt="Line chart of every OBR forecast of borrowing since June 2010 against the outturn. Most forecasts fall towards zero while the outturn stays higher"  />
 
-### 2. How has the forecast for one year changed?
+
+
+Most forecasts have borrowing falling away. It usually has not. Of the 27 forecasts for three years ahead that can now be checked, 25 were too low. Official forecasts in other countries tend to be too optimistic as well: see Frankel (2011) below. Not all of the gap is the forecasters' doing: policy changed after they wrote, the pandemic came, and the definition of borrowing was revised.
+
+### 3. How much room is there now?
+
+The government's main rule asks for a surplus on day-to-day spending in 2029-30. The headroom is what is left over:
 
 
 ``` r
-forecasts <- get_forecasts("PSNB")
-one_year <- forecasts[forecasts$period == "2024-25", c("forecast_date", "value")]
-print(one_year, n = 20)
-#> # obr_tbl: 13 rows x 2 cols
-#> # Source:       OBR Historical Official Forecasts Database, October 2026
-#> # URL:          https://obr.uk/download/historical-official-forecasts-database-october-2026/
-#> # Retrieved:    2026-12-26 09:40:33 GMT
-#> # File MD5:     0b76f81d7985
-#> # Package:      obr 0.6.3.9000
-#> 
-#>     forecast_date     value
-#> 469    March 2020  57.92369
-#> 475 November 2020  99.57407
-#> 482    March 2021  74.43927
-#> 488  October 2021  46.32206
-#> 495    March 2022  36.52329
-#> 501 November 2022  84.32658
-#> 508    March 2023  85.39792
-#> 514 November 2023  84.57033
-#> 521    March 2024  87.22658
-#> 527  October 2024 127.49186
-#> 534    March 2025 137.32912
-#> 540 November 2025 149.45600
-#> 547    March 2026 152.74200
+editions <- c("October 2024", "March 2025", "November 2025", "March 2026", "October 2026")
+headroom <- lapply(editions, obr_headroom, target_year = "2029-30")
+data.frame(
+  forecast = editions,
+  gbp_bn = sapply(headroom, function(x) round(x$value[x$is_target_year], 1))
+)
+#>        forecast gbp_bn
+#> 1  October 2024    9.9
+#> 2    March 2025    9.9
+#> 3 November 2025   21.7
+#> 4    March 2026   23.6
+#> 5  October 2026   14.5
 ```
 
-The first forecast for 2024-25, in March 2020, was GBP 58bn. It fell as low as GBP 37bn in March 2022, and by March 2026 the estimate was GBP 153bn. `vignette("forecast-revisions")` shows how to find out why.
 
-### 3. When did the UK last run a surplus?
 
-`is_forecast` separates the OBR's forecast from the years that have happened.
+GBP 14.5bn is not much. The typical (median) miss in the second example was 1.6 per cent of GDP, which would be about GBP 57bn in 2029-30.
+
+### 4. Why did it shrink this year?
+
+Any table from the detailed forecast can be read, in any edition since March 2024. So line up the last two:
 
 
 ``` r
-surplus <- psnb[psnb$value < 0 & !psnb$is_forecast, c("period", "value")]
-nrow(surplus)
-#> [1] 10
-tail(surplus, 3)
-#> # obr_tbl: 3 rows x 2 cols
-#> # Source:       OBR Public Finances Databank, November 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
-#> # Retrieved:    2026-12-26 09:42:10 GMT
-#> # File MD5:     810ca33dbad2
-#> # Package:      obr 0.6.3.9000
-#> 
-#>     period   value
-#> 43 1988-89  -5.530
-#> 54 1999-00 -11.406
-#> 55 2000-01 -16.305
-any(psnb$value[psnb$is_forecast] < 0)
-#> [1] FALSE
+march   <- get_efo_table("6.5", vintage = "March 2026")
+october <- get_efo_table("6.5", vintage = "October 2026")
+
+change <- merge(march, october, by = c("period", "heading", "series"), suffixes = c("_march", "_october"))
+change <- change[change$period == "2029-30" & change$heading == "Current budget", ]
+change$change <- change$value_october - change$value_march
+change[c("series", "value_march", "value_october", "change")]
+#>                    series value_march value_october    change
+#> 29 Current budget deficit   -23.56364     -14.52672  9.036920
+#> 30    Current expenditure  1381.40371    1408.82630 27.422589
+#> 31       Current receipts  1491.94442    1513.18454 21.240126
+#> 32           Depreciation    86.97707      89.83153  2.854457
 ```
 
-The UK has run a surplus in only 10 years since 1946-47, the last in 2000-01. The OBR does not forecast another by 2031-32.
 
-### 4. Where does the money come from?
+
+The figures are in GBP billion, and a negative deficit is a surplus. The OBR now expects GBP 21.2bn more revenue in 2029-30 than it did in March, but GBP 27.4bn more day-to-day spending and GBP 2.9bn more depreciation. That takes GBP 9.0bn off the headroom.
+
+### 5. Was it the Budget?
+
+The policy measures database has the effect of each measure on borrowing. Positive means less borrowing, for tax and spending alike:
 
 
 ``` r
-receipts <- get_receipts()
-latest <- receipts[receipts$period == "2025-26", ]
-latest <- latest[order(-latest$value), ]
-head(latest[, c("series", "value", "unit")], 7)
-#> # obr_tbl: 7 rows x 3 cols
-#> # Source:       OBR Public Finances Databank, November 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
-#> # Retrieved:    2026-12-26 09:42:10 GMT
-#> # File MD5:     810ca33dbad2
-#> # Package:      obr 0.6.3.9000
-#> 
-#>                                                         series    value   unit
-#> 1017                            Public sector current receipts 1231.271 gbp_bn
-#> 1050                                   National accounts taxes 1104.645 gbp_bn
-#> 489                         Pay as your earn (PAYE) income tax  280.513 gbp_bn
-#> 852                    National insurance contributions (NICs)  204.429 gbp_bn
-#> 27                                    VAT (net of VAT refunds)  180.326 gbp_bn
-#> 621  Onshore corporation tax (includes Bank Surcharge and EGL)   98.087 gbp_bn
-#> 951                Public sector gross operating surplus (GOS)   82.910 gbp_bn
+measures <- get_policy_measures(since = "2029-30")
+budget <- measures[measures$event == "Budget 2026" & measures$fiscal_year == "2029-30", ]
+aggregate(value_mn ~ type, budget, function(x) round(sum(x)))
+#>       type value_mn
+#> 1 spending    -1699
+#> 2      tax     5759
+
+taxes <- aggregate(value_mn ~ head, budget[budget$type == "tax", ], function(x) round(sum(x)))
+head(taxes[order(-taxes$value_mn), ], 4)
+#>                         head value_mn
+#> 14                Income tax     3975
+#> 20                Onshore CT     2575
+#> 23                       VAT     1084
+#> 18 Landlord registration fee      213
 ```
 
-The names are the OBR's, and they include totals as well as single taxes, so do not add up the whole column.
-
-### 5. How much headroom is there against the fiscal rules?
-
-The stability rule asks for a surplus on the current budget in 2029-30.
 
 
-``` r
-headroom <- obr_headroom(target_year = "2029-30")
-headroom[headroom$is_target_year, c("period", "series", "value", "unit")]
-#> # obr_tbl: 1 rows x 4 cols
-#> # Source:       OBR Economic and Fiscal Outlook, October 2026
-#> # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Retrieved:    2026-12-26 09:37:27 GMT
-#> # File MD5:     09851806b48f
-#> # Package:      obr 0.6.3.9000
-#> # Note:         Current budget balance from EFO Table 6.5; positive is a surplus. Target year marked: 2029-30.
-#> 
-#>    period                 series    value   unit
-#> 4 2029-30 Current budget surplus 14.52672 gbp_bn
-```
+Taken together, the measures in the Budget lower borrowing in 2029-30 by GBP 4.1bn. The forecast for that year still went up by GBP 10.4bn. So the direct effect of the Budget is not the reason. [The OBR's report](https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/) puts the change mainly down to higher debt interest.
 
-### 6. What changed between two forecasts?
+The guide, [Working with the detailed forecast](https://charlescoverdale.github.io/obr/articles/efo-forecasts.html), goes further into the tables.
 
+## Functions
 
-``` r
-change <- obr_compare_vintages("March 2026", "October 2026")
-as.data.frame(change[change$series == "Net borrowing",
-                     c("period", "value_a", "value_b", "revision")])
-#>     period   value_a   value_b  revision
-#> 36 2026-27 115.46142 133.19601 17.734581
-#> 37 2027-28  96.46737 111.98047 15.513103
-#> 38 2028-29  86.01563  99.53613 13.520493
-#> 39 2029-30  63.40344  73.78046 10.377018
-#> 40 2030-31  59.01991  66.90011  7.880196
-```
+### Public finances since 1946
 
-### 7. Which taxes did a Budget change?
+From the [Public Finances Databank](https://obr.uk/data/). The latest forecast follows the past, and `is_forecast` tells them apart.
 
-
-``` r
-measures <- get_policy_measures(type = "tax", since = "2029-30")
-budget <- measures[measures$event == "Autumn Budget 2024" & measures$fiscal_year == "2029-30", ]
-by_head <- aggregate(value_mn ~ head, budget, sum)
-head(by_head[order(-by_head$value_mn), ], 5)
-#>                   head  value_mn
-#> 13                NICs 25748.798
-#> 10          Income tax  5082.066
-#> 20                 VAT  4299.560
-#> 11     Inheritance tax  2514.042
-#> 8  Energy profits levy  1041.202
-```
-
-GBP million. Positive numbers reduce borrowing, for tax and for spending measures.
-
-### 8. How many people claim incapacity benefits?
-
-
-``` r
-claims <- get_incapacity_caseloads()
-as.data.frame(claims[claims$series == "Claimants" & claims$period >= "2018-19",
-                     c("period", "value", "unit")])
-#>     period    value    unit
-#> 11 2018-19 2129.911 count_k
-#> 12 2019-20 2257.000 count_k
-#> 13 2020-21 2396.000 count_k
-#> 14 2021-22 2544.000 count_k
-#> 15 2022-23 2744.000 count_k
-#> 16 2023-24 2930.000 count_k
-```
-
-## Fixing the edition
-
-The newest EFO is the default, so the same code gives different numbers after each Budget. To make an analysis repeatable, name the edition:
-
-```r
-get_efo_fiscal(vintage = "October 2024")   # one call
-
-obr_pin("October 2024")                    # every EFO call in this session
-get_efo_economy("inflation")
-obr_unpin()
-
-obr_as_of("2024-12-15")                    # which edition was current that day?
-```
-
-If an edition cannot be downloaded you get an error, never a different edition. See `vignette("vintages")`.
-
-## Columns
-
-Most functions return the same columns, so tables can be stacked with `rbind()`:
-
-| Column | What it holds |
+| Function | Description |
 |---|---|
-| `period` | `"2026-27"`, `"2026Q4"`, `"2026"` or `"2026-10"` |
-| `period_type` | `"fiscal_year"`, `"quarter"`, `"calendar_year"`, `"month"` and a few rarer ones |
-| `series` | The OBR's name for the series |
-| `metric_type` | `"level"`, `"index"`, `"yoy_pct"`, `"pct"` or `"pct_pts"` |
-| `value` | The number |
-| `unit` | `"gbp_bn"`, `"pct"`, `"index"`, `"count_k"` and others |
+| `get_public_finances()` | All 27 totals: borrowing, debt, receipts, spending, GDP and more |
+| `get_psnb()` | Public sector net borrowing |
+| `get_psnd()` | Public sector net debt, since 1974-75 |
+| `get_expenditure()` | Total spending |
+| `get_receipts()` | Receipts by tax, since 1999-00 |
 
-Some add a column: `heading` in the EFO tables, `is_forecast` in the databank, `forecast_date` in the historical forecasts. The EFO tables often use one name for several series ("CPI" is a rate and an index), so filter on `unit`, `metric_type` or `heading` as well as `series`. The revisions and policy measures have their own columns, given in their help pages.
+### Every past forecast
 
-## Guides
+From the [Historical Official Forecasts Database](https://obr.uk/data/).
 
-- `vignette("efo-forecasts")`: reading the EFO tables
-- `vignette("vintages")`: fixing the edition, and what is recorded with the data
-- `vignette("forecast-revisions")`: why the borrowing forecast changed
-- `vignette("policy-measures")`: tax and spending measures since 1970
+| Function | Description |
+|---|---|
+| `list_forecast_series()` | The 10 series: borrowing, debt, receipts, spending, GDP and inflation |
+| `get_forecasts()` | Every forecast of one series, with one row for each year |
+| `obr_forecast_panel()` | The same, with a row for each forecast and a column for each year |
 
-## Limitations
+### The latest forecast in detail
 
-- The detailed fiscal tables can be read from March 2024, the economy tables from March 2020 and the monthly profiles from November 2020. Older editions are laid out differently. `get_forecasts()` covers the main series before that.
-- The EFO's separate workbooks on receipts, expenditure, policy and debt interest are not covered, nor are the long-run projections in the *Fiscal risks and sustainability* report. `get_pension_projections()` stopped working when the OBR changed those files in July 2026, and only gives an error.
-- The welfare functions read the October 2024 *Welfare trends report*. Later reports have been on other subjects.
-- The numbers are the OBR's, mistakes included. Where a table is plainly wrong the package says so: it corrects mistyped years with a message, and warns about numbers that cannot be right.
-- The first call needs the internet. Files are then kept for seven days (`options(obr.cache_ttl = )`, in hours). `refresh = TRUE` downloads again and `clear_cache()` deletes the files.
+From the workbooks that come with each [Economic and Fiscal Outlook](https://obr.uk/efo/).
 
-This is not an official OBR product.
+| Function | Description |
+|---|---|
+| `obr_efo_catalogue()` | The 39 tables that can be read |
+| `get_efo_table()` | One of them, from any edition. Economy tables start in March 2020 and fiscal tables in March 2024 |
+| `obr_headroom()` | The margin against the government's borrowing rule, from March 2024 |
+
+### Budget measures
+
+From the [Policy Measures Database](https://obr.uk/data/).
+
+| Function | Description |
+|---|---|
+| `get_policy_measures()` | The effect on borrowing of each tax measure since 1970 and each spending measure since 2010 |
+
+### Saved files
+
+| Function | Description |
+|---|---|
+| `clear_cache()` | Delete the files the package has saved |
+
+### Good to know
+
+- **To make an analysis repeatable, name the edition:** `get_efo_table("6.5", vintage = "October 2024")`. Without it you get the newest, which changes at each Budget
+- **Where a table came from** is printed above it, and `attr(x, "source")` returns it: the edition, address, date and fingerprint of the file
+- **Saved files.** Downloads are kept in `tools::R_user_dir("obr", "cache")`, and checked for a new edition once they are a week old. `refresh = TRUE` checks now. `options(obr.cache_dir = "path")` saves elsewhere
+- **When the site is down,** you get the saved copy and a warning with its date. An edition that you name is never replaced by another
+- **A mistake in the OBR's file.** The October 2026 forecasts database repeats the 2024-25 outturn for 2025-26. `get_forecasts()` leaves the number as published, and warns you
+- **The headroom needs a target year.** The rules change, so `obr_headroom()` leaves the choice to you. Its help page says which year the current rule uses
+
+## Academic references
+
+- Beetsma, R., Debrun, X., Fang, X., Kim, Y., Lledó, V., Mbaye, S. and Zhang, X. (2019). Independent fiscal councils: Recent trends and performance. *European Journal of Political Economy*, 57, 53-69. [doi:10.1016/j.ejpoleco.2018.07.004](https://doi.org/10.1016/j.ejpoleco.2018.07.004). Compares fiscal watchdogs across countries. Finds tentative evidence that they go with more accurate forecasts and better compliance with fiscal rules.
+- Calmfors, L. and Wren-Lewis, S. (2011). What should fiscal councils do? *Economic Policy*, 26(68), 649-695. [doi:10.1111/j.1468-0327.2011.00273.x](https://doi.org/10.1111/j.1468-0327.2011.00273.x). The case for independent fiscal watchdogs, with case studies of the Swedish council and the OBR.
+- Cloyne, J. (2013). Discretionary tax changes and the macroeconomy: New narrative evidence from the United Kingdom. *American Economic Review*, 103(4), 1507-1528. [doi:10.1257/aer.103.4.1507](https://doi.org/10.1257/aer.103.4.1507). Estimates what UK tax changes do to GDP. An example of the research that a record of tax measures makes possible.
+- Frankel, J. (2011). Over-optimism in forecasts by official budget agencies and its implications. *Oxford Review of Economic Policy*, 27(4), 536-562. [doi:10.1093/oxrep/grr025](https://doi.org/10.1093/oxrep/grr025). Finds that official budget forecasts in 33 countries are too optimistic on average, and more so three years ahead.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it adds |
 |---|---|
-| [`ons`](https://github.com/charlescoverdale/ons) | UK Office for National Statistics data |
-| [`hmrc`](https://github.com/charlescoverdale/hmrc) | HM Revenue & Customs tax data |
-| [`boe`](https://github.com/charlescoverdale/boe) | Bank of England data |
-| [`fred`](https://github.com/charlescoverdale/fred) | US Federal Reserve (FRED) data |
-| [`debtkit`](https://github.com/charlescoverdale/debtkit) | Debt sustainability analysis |
-| [`yieldcurves`](https://github.com/charlescoverdale/yieldcurves) | Yield curve fitting (Nelson-Siegel, Svensson) |
-| [`inflateR`](https://github.com/charlescoverdale/inflateR) | Inflation adjustment for UK price series |
-| [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation analysis |
-| [`greenbook`](https://github.com/charlescoverdale/greenbook) | HM Treasury Green Book CBA primitives |
-| [`magentabook`](https://github.com/charlescoverdale/magentabook) | HM Treasury Magenta Book evaluation primitives |
+| [ons](https://github.com/charlescoverdale/ons) | GDP, inflation and employment from the Office for National Statistics |
+| [hmrc](https://github.com/charlescoverdale/hmrc) | Tax receipts by month from HM Revenue and Customs |
+| [boe](https://github.com/charlescoverdale/boe) | Interest rates and gilt yields from the Bank of England |
+| [debtkit](https://github.com/charlescoverdale/debtkit) | Debt projections and stress tests |
+| [inflateR](https://github.com/charlescoverdale/inflateR) | Amounts in real terms |
+| [greenbook](https://github.com/charlescoverdale/greenbook) | Appraisal of public spending |
 
-## Issues
+## Licence
 
-Please report bugs or requests at <https://github.com/charlescoverdale/obr/issues>.
+The package is under the MIT licence. The data belong to the OBR, which lets you use them free of charge under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Please name the Office for Budget Responsibility as the source. The package is not made or endorsed by the OBR.
+
+Please report problems at [GitHub Issues](https://github.com/charlescoverdale/obr/issues).
+
+## Keywords
+
+Office for Budget Responsibility, OBR, UK public finances, government borrowing, public sector net debt, fiscal rules, headroom, Economic and Fiscal Outlook, EFO, Budget, tax receipts, public spending, official forecasts, policy measures
