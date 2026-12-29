@@ -225,7 +225,8 @@ obr_get <- function(url) {
 
 # Download a workbook to a temporary file in the folder of saved files. A
 # workbook is a zip archive, whose index is at the end, so one that was cut
-# short cannot be listed.
+# short cannot be listed. The OBR also has zip archives of several files, which
+# are not workbooks.
 obr_download <- function(url) {
   got <- obr_get(url)
   if (!is.null(got$problem)) return(got)
@@ -237,11 +238,15 @@ obr_download <- function(url) {
   }
   file <- tempfile("obr_", tmpdir = obr_cache_dir(), fileext = ".part")
   writeBin(body, file)
-  whole <- tryCatch(nrow(utils::unzip(file, list = TRUE)) > 0L,
-                    error = function(e) FALSE, warning = function(w) FALSE)
-  if (!whole) {
+  inside <- tryCatch(utils::unzip(file, list = TRUE)$Name,
+                     error = function(e) NULL, warning = function(w) NULL)
+  if (!"xl/workbook.xml" %in% inside) {
     unlink(file)
-    return(list(problem = "The download was cut short."))
+    return(list(problem = if (length(inside) == 0L) {
+      "The download was cut short."
+    } else {
+      paste0("The OBR's website sent another kind of zip file instead of a workbook from ", url)
+    }))
   }
   list(file = file, final_url = httr2::resp_url(got$resp))
 }
@@ -292,8 +297,11 @@ is_fresh <- function(path) {
 #'   default is `tools::R_user_dir("obr", "cache")`. In a folder of your own,
 #'   only files that obr downloaded are deleted.
 #' * `options(obr.cache_ttl = 24)` uses a copy for that number of hours. `Inf`
-#'   never downloads a file twice, which suits work that must give the same
-#'   numbers again.
+#'   never downloads the same edition twice.
+#'
+#' Neither option stops a new edition from being used once the OBR publishes it.
+#' To keep to one, name it with `vintage` in [get_efo_table()] or
+#' [obr_headroom()]. The other functions have no such argument.
 #'
 #' If the OBR's website cannot be reached, the newest saved copy is used
 #' however old it is, with a warning that gives its edition and date.

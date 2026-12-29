@@ -5,16 +5,16 @@ Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com",
     comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Reads data published by the 'Office for Budget Responsibility'
     ('OBR'), the UK's independent fiscal watchdog, from its Excel workbooks
-    into data frames. Covers the Public Finances Databank (borrowing, debt,
-    receipts and spending since 1946, with the latest forecast), the Historical
-    Official Forecasts Database (every 'OBR' forecast of the main series since
-    2010 and earlier 'HM Treasury' ones), the detailed forecast tables of the
-    Economic and Fiscal Outlook, the headroom against the government's
-    stability rule, and the Policy Measures Database (the cost or yield of tax
-    and spending measures). Any edition of the detailed forecast since March
-    2024 can be asked for by name, and each table records the file it came
-    from. Files are downloaded from the 'OBR' website <https://obr.uk> on first
-    use and saved for later calls.
+    into data frames. Covers the Public Finances Databank (borrowing, receipts
+    and spending since 1946 and debt since 1974, with the latest forecast), the
+    Historical Official Forecasts Database (every 'OBR' forecast of the main
+    series since 2010 and earlier 'HM Treasury' ones), the detailed forecast
+    tables of the Economic and Fiscal Outlook, the headroom against the
+    government's stability rule, and the Policy Measures Database (the cost or
+    yield of tax and spending measures). Any edition of the detailed forecast
+    since March 2024 can be asked for by name, and each table records the file
+    it came from. Files are downloaded from the 'OBR' website <https://obr.uk>
+    on first use and saved for later calls.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB

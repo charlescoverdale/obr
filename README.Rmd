@@ -20,7 +20,7 @@ Read the UK's official forecasts and public finance statistics from the Office f
 
 The [Office for Budget Responsibility](https://obr.uk/) is the UK's independent fiscal watchdog. HM Treasury decides how much to tax, spend and borrow. It also used to write the official forecast of how that would turn out. Since 2010 the OBR has written the forecast instead, so the people making the plans no longer mark their own work.
 
-Twice a year its *Economic and Fiscal Outlook* (EFO) says how much the government will borrow over five years, and whether the government is on course to meet its own rules. The margin, or "headroom", makes the headlines at every Budget.
+Twice a year its *Economic and Fiscal Outlook* (EFO) forecasts how much the government will borrow over the next five years. Once a year, at the Budget, it also says whether the government is on course to meet its own rules. The margin, or "headroom", makes the headlines.
 
 All of the numbers are free to download. They come as Excel workbooks laid out for reading, not for analysis:
 
@@ -103,11 +103,13 @@ Borrowing reached `r fmt(share[top])` per cent of GDP in the first year of the p
 
 ### 2. Do the forecasts come true?
 
-The OBR also publishes every forecast it has made, and the Treasury's before it. Here is each one since 2010, against what happened:
+The OBR also publishes every forecast it has made, and the Treasury's before it. Here is each one since June 2010, against what happened:
 
 ```{r forecasts, warning = FALSE, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Line chart of every OBR forecast of borrowing since June 2010 against the outturn. Most forecasts fall towards zero while the outturn stays higher"}
 panel <- obr_forecast_panel("PSNB_pct")
 panel <- panel[match("June 2010", panel$forecast_date):nrow(panel), ]
+# A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26
+panel[["2025-26"]][panel$forecast_date == "October 2026"] <- NA
 
 years <- names(panel)[names(panel) >= "2009-10" & names(panel) <= "2031-32"]
 x <- as.numeric(substr(years, 1, 4))
@@ -124,6 +126,8 @@ title("Public sector net borrowing", adj = 0, font.main = 1)
 # Forecasts for three years ahead, made since June 2010, against the outturn
 made <- as.data.frame(suppressWarnings(get_forecasts("PSNB_pct")))
 made <- made[made$forecast_date %in% panel$forecast_date, ]
+newest <- made[made$forecast_date == "October 2026", ]
+stopifnot(newest$value[newest$period == "2025-26"] == newest$value[newest$period == "2024-25"])
 when <- as.Date(paste(1, made$forecast_date), "%d %B %Y")
 in_year <- as.numeric(format(when, "%Y")) - (as.numeric(format(when, "%m")) < 4)
 made$ahead <- as.numeric(substr(made$period, 1, 4)) - in_year
@@ -238,7 +242,7 @@ From the workbooks that come with each [Economic and Fiscal Outlook](https://obr
 |---|---|
 | `obr_efo_catalogue()` | The `r nrow(obr_efo_catalogue())` tables that can be read |
 | `get_efo_table()` | One of them, from any edition. Economy tables start in March 2020 and fiscal tables in March 2024 |
-| `obr_headroom()` | The margin against the government's borrowing rule, from March 2024 |
+| `obr_headroom()` | The surplus on day-to-day spending, the test in the government's main rule since October 2024 |
 
 ### Budget measures
 
@@ -258,10 +262,10 @@ From the [Policy Measures Database](https://obr.uk/data/).
 
 - **To make an analysis repeatable, name the edition:** `get_efo_table("6.5", vintage = "October 2024")`. Without it you get the newest, which changes at each Budget
 - **Where a table came from** is printed above it, and `attr(x, "source")` returns it: the edition, address, date and fingerprint of the file
-- **Saved files.** Downloads are kept in `tools::R_user_dir("obr", "cache")`, and checked for a new edition once they are a week old. `refresh = TRUE` checks now. `options(obr.cache_dir = "path")` saves elsewhere
+- **Saved files.** Downloads are kept in `tools::R_user_dir("obr", "cache")` for a week, then fetched again in case the OBR has corrected them. A new edition is fetched within a day of the OBR listing it. `refresh = TRUE` does both now. `options(obr.cache_dir = "path")` saves elsewhere
 - **When the site is down,** you get the saved copy and a warning with its date. An edition that you name is never replaced by another
 - **A mistake in the OBR's file.** The October 2026 forecasts database repeats the 2024-25 outturn for 2025-26. `get_forecasts()` leaves the number as published, and warns you
-- **The headroom needs a target year.** The rules change, so `obr_headroom()` leaves the choice to you. Its help page says which year the current rule uses
+- **The headroom needs a target year.** The rules change, so `obr_headroom()` leaves the choice to you. Its help page says which year the current rule uses, and why the March 2024 figure is not the headroom quoted then
 
 ## Academic references
 

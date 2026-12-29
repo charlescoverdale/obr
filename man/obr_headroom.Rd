@@ -37,6 +37,12 @@ the forecast is made. Pass the year as \code{target_year} to have it marked. The
 function does not choose one, because the rules change: check the Charter
 that was in force at the time.
 
+\strong{Two editions to be careful with.} In March 2024 the main rule was a
+different one: debt had to fall as a share of GDP in the fifth year. The
+headroom quoted then, GBP 8.9 billion, was against that rule, and is not in
+this table. In March 2026 the OBR did not judge the rules, because it now
+does so once a year, at the Budget. The surplus is still in its table.
+
 \strong{The sign.} The OBR's table shows a surplus up to November 2025 and a
 deficit from March 2026. The result here is a surplus in every edition.
 }

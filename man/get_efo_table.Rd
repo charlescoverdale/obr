@@ -25,9 +25,9 @@ table has any and every row if not.}
 An \link{obr_tbl} with one row for each series and period, and columns:
 \describe{
 \item{period}{Such as \code{"2026Q4"}, \code{"2026"} or \code{"2026-27"}.}
-\item{period_type}{\code{"quarter"}, \code{"calendar_year"} or \code{"fiscal_year"}; in
-the student loan tables also \code{"academic_year"} or
-\code{"october_september_year"}.}
+\item{period_type}{\code{"quarter"}, \code{"calendar_year"} or \code{"fiscal_year"}. Two
+tables have their own: \code{"academic_year"} for student entrants (6.8) up to
+March 2025, and \code{"october_september_year"} for Table 6.6 in March 2026.}
 \item{series}{The OBR's name for the row or column.}
 \item{metric_type}{\code{"level"}, \code{"index"}, \code{"yoy_pct"} (growth on a year
 earlier), \code{"pct"} or \code{"pct_pts"} (percentage points).}
@@ -53,6 +53,12 @@ and the economy tables from March 2020. \code{table_id} means the same table in
 every edition, even where the OBR numbered it differently, but series keep
 the names they had, which sometimes change. All the editions are at
 \url{https://obr.uk/efo/}.
+
+The exception is Table 6.6, on the Bank of England's Asset Purchase
+Facility, where the OBR changed the contents. Up to November 2025 it is the
+lifetime cost, in March 2026 the run-off of the gilts held, and in October
+2026 the payments from HM Treasury to the Bank. Those payments are negative
+numbers in the first and positive in the last.
 
 \strong{One name, several series.} Many tables use a name more than once. Table
 1.7 has "CPI" as a growth rate and as an index, and Table 6.1 has

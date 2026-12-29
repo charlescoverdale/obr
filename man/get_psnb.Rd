@@ -22,7 +22,8 @@ An \link{obr_tbl} with the columns described in
 }
 \description{
 Three headline series from the Public Finances Databank, by financial year
-from 1946-47 to the end of the latest forecast, in GBP billion:
+to the end of the latest forecast, in GBP billion. Borrowing and spending
+start in 1946-47, and debt in 1974-75.
 \itemize{
 \item \code{get_psnb()}: public sector net borrowing, known as the deficit. A
 negative number is a surplus.

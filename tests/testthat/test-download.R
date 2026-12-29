@@ -43,6 +43,14 @@ bad_replies <- list(
     whole <- workbook("databank.xlsx")$body
     reply(whole[seq_len(length(whole) %/% 2L)], "application/octet-stream")
   },
+  "another kind of zip"     = {
+    # A zip archive that holds one empty file, as bytes, because zip() needs a
+    # program that a computer may not have
+    reply(as.raw(c(0x50, 0x4b, 3, 4, 10, rep(0, 21), 1, 0, 0, 0, 0x61,
+                   0x50, 0x4b, 1, 2, 10, 0, 10, rep(0, 21), 1, rep(0, 17), 0x61,
+                   0x50, 0x4b, 5, 6, 0, 0, 0, 0, 1, 0, 1, 0, 47, 0, 0, 0, 31, 0, 0, 0, 0, 0)),
+          "application/zip")
+  },
   "Could not resolve host"  = function() stop("Could not resolve host: obr.uk")
 )
 

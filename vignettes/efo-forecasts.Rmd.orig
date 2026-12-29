@@ -46,7 +46,7 @@ The lines at the top say which file the numbers came from. They stay with the ta
 | Column        | What it holds                                                                      |
 |---------------|------------------------------------------------------------------------------------|
 | `period`      | `"2026-27"`, `"2026Q4"` or `"2026"`                                                |
-| `period_type` | `"fiscal_year"`, `"quarter"`, `"calendar_year"`, and two rarer ones for student loans |
+| `period_type` | `"fiscal_year"`, `"quarter"`, `"calendar_year"`, and rarer ones in two tables       |
 | `series`      | The name of the row or column in the OBR's table                                   |
 | `metric_type` | `"level"`, `"index"`, `"yoy_pct"` (growth on a year earlier), `"pct"`, `"pct_pts"` |
 | `value`       | The number                                                                         |
@@ -120,7 +120,7 @@ setdiff(after$series, before$series)
 
 Here the surplus on the current budget became a deficit, so the sign changed as well as the name. `obr_headroom()` allows for that.
 
-The numbers of the tables move too. `table_id` means the same table in every edition, and a message says when the OBR's own number was different:
+The numbers of the tables move too. `table_id` means the same table in every edition, except for Table 6.6, where the OBR changed the contents (see `?get_efo_table`). A message says when the OBR's own number was different:
 
 ```{r, message = TRUE}
 income <- get_efo_table("1.12", vintage = "October 2024")
@@ -141,7 +141,7 @@ Three things help an analysis give the same numbers next year:
 
 1. **Name the edition** with `vintage`. The databank, the forecasts database and the policy measures have no such argument, because the OBR replaces those files. Save the numbers you used.
 2. **Record the source.** `attr(x, "source")` has the edition, the address, when the file was downloaded, and its MD5 fingerprint, which changes if the OBR changes the file.
-3. **Keep the files.** `options(obr.cache_dir = "data/obr", obr.cache_ttl = Inf)` saves them in a folder of your project and does not download them again.
+3. **Keep the files.** `options(obr.cache_dir = "data/obr", obr.cache_ttl = Inf)` saves them in a folder of your project, and an edition that you name is not downloaded again. Without a name you still get a new edition when there is one.
 
 ```{r}
 attr(after, "source")[c("publication", "vintage", "file_md5")]

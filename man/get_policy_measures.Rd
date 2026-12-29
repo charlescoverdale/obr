@@ -57,6 +57,10 @@ a measure turned out to raise, and they count direct effects only. The
 Treasury costed each measure for the two to five years after it was
 announced. The OBR carries each costing on in line with nominal GDP, so for
 an old measure most values are extrapolations, which the OBR calls uncertain.
+
+\strong{What is left out.} Before 2010, governments tended to publish only the
+measures that cost or raised more than GBP 50 million in a year. The OBR does
+not think that this changes the totals much.
 }
 \examples{
 \donttest{

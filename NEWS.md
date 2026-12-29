@@ -19,7 +19,7 @@ With less to keep up, it is quicker to repair when the OBR changes a file.
 | `obr_provenance(x)` | `attr(x, "source")` |
 | `obr_fiscal_rules()` | The Charter for Budget Responsibility; `?obr_headroom` has the target year |
 | `get_monthly_profiles()`, `get_forecast_revisions()`, `get_welfare_spending()`, `get_incapacity_spending()`, `get_incapacity_caseloads()` | The OBR's own files at <https://obr.uk/data/> |
-| `get_pension_projections()` | It only gave an error |
+| `get_pension_projections()` | It returned nothing (`NULL`, with a warning) since 0.5.1 |
 
 ## If you used a removed function
 
@@ -45,7 +45,8 @@ These faults are in version 0.6.3:
 * `get_efo_table()` gave the wrong table for some numbers in October 2024 and March 2024,
   because the OBR numbered its economy tables differently then: "1.20", the
   electricity price, gave food inflation. Tables are now found by title, and a
-  number means the same table in every edition.
+  number means the same table in every edition. The one exception is Table 6.6,
+  where the OBR changed the contents: see `?get_efo_table`.
 
 * Series that share a name can now be told apart. `get_efo_table()` has a new
   `heading` column. In Table 1.7, "CPI" was both a growth rate and an index, and
@@ -63,7 +64,8 @@ These faults are in version 0.6.3:
 
 * `obr_headroom()` works for every edition from March 2024. It failed for those
   before March 2026, in which the OBR gives a surplus where it now gives a
-  deficit.
+  deficit. The help now says which rule applied: in March 2024 it was about debt,
+  so the number for that edition is not the headroom quoted at the time.
 
 * `get_forecasts("GDP")` is nominal GDP in GBP billion. It was described and
   labelled as growth in per cent. `"real_GDP"` and `"CPI"` are for calendar
@@ -107,7 +109,7 @@ These faults are in version 0.6.3:
   could last an hour. A download that stalls stops after five minutes.
 
 * A failed, cut-off or empty download never replaces a good saved file, and
-  neither does a web page sent in place of a workbook.
+  neither does a web page or another zip file sent in place of a workbook.
 
 * `clear_cache()` deletes only files that obr downloaded. If you had pointed
   `options(obr.cache_dir = )` at a folder that held your own work, it

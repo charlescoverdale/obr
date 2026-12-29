@@ -15,6 +15,12 @@
 #' the names they had, which sometimes change. All the editions are at
 #' <https://obr.uk/efo/>.
 #'
+#' The exception is Table 6.6, on the Bank of England's Asset Purchase
+#' Facility, where the OBR changed the contents. Up to November 2025 it is the
+#' lifetime cost, in March 2026 the run-off of the gilts held, and in October
+#' 2026 the payments from HM Treasury to the Bank. Those payments are negative
+#' numbers in the first and positive in the last.
+#'
 #' **One name, several series.** Many tables use a name more than once. Table
 #' 1.7 has "CPI" as a growth rate and as an index, and Table 6.1 has
 #' "Consumption" for central government, local government and the Bank of
@@ -50,9 +56,9 @@
 #' @return An [obr_tbl] with one row for each series and period, and columns:
 #' \describe{
 #'   \item{period}{Such as `"2026Q4"`, `"2026"` or `"2026-27"`.}
-#'   \item{period_type}{`"quarter"`, `"calendar_year"` or `"fiscal_year"`; in
-#'     the student loan tables also `"academic_year"` or
-#'     `"october_september_year"`.}
+#'   \item{period_type}{`"quarter"`, `"calendar_year"` or `"fiscal_year"`. Two
+#'     tables have their own: `"academic_year"` for student entrants (6.8) up to
+#'     March 2025, and `"october_september_year"` for Table 6.6 in March 2026.}
 #'   \item{series}{The OBR's name for the row or column.}
 #'   \item{metric_type}{`"level"`, `"index"`, `"yoy_pct"` (growth on a year
 #'     earlier), `"pct"` or `"pct_pts"` (percentage points).}
@@ -165,6 +171,12 @@ obr_efo_catalogue <- function() {
 #' the forecast is made. Pass the year as `target_year` to have it marked. The
 #' function does not choose one, because the rules change: check the Charter
 #' that was in force at the time.
+#'
+#' **Two editions to be careful with.** In March 2024 the main rule was a
+#' different one: debt had to fall as a share of GDP in the fifth year. The
+#' headroom quoted then, GBP 8.9 billion, was against that rule, and is not in
+#' this table. In March 2026 the OBR did not judge the rules, because it now
+#' does so once a year, at the Budget. The surplus is still in its table.
 #'
 #' **The sign.** The OBR's table shows a surplus up to November 2025 and a
 #' deficit from March 2026. The result here is a surplus in every edition.

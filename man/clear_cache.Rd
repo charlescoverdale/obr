@@ -21,9 +21,12 @@ Two options change how files are saved:
 default is \code{tools::R_user_dir("obr", "cache")}. In a folder of your own,
 only files that obr downloaded are deleted.
 \item \code{options(obr.cache_ttl = 24)} uses a copy for that number of hours. \code{Inf}
-never downloads a file twice, which suits work that must give the same
-numbers again.
+never downloads the same edition twice.
 }
+
+Neither option stops a new edition from being used once the OBR publishes it.
+To keep to one, name it with \code{vintage} in \code{\link[=get_efo_table]{get_efo_table()}} or
+\code{\link[=obr_headroom]{obr_headroom()}}. The other functions have no such argument.
 
 If the OBR's website cannot be reached, the newest saved copy is used
 however old it is, with a warning that gives its edition and date.

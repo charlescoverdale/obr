@@ -53,6 +53,10 @@ read_measures <- function(path, type) {
 #' announced. The OBR carries each costing on in line with nominal GDP, so for
 #' an old measure most values are extrapolations, which the OBR calls uncertain.
 #'
+#' **What is left out.** Before 2010, governments tended to publish only the
+#' measures that cost or raised more than GBP 50 million in a year. The OBR does
+#' not think that this changes the totals much.
+#'
 #' @param type `"tax"`, `"spending"` or both, which is the default.
 #' @param search Optional text to look for in `measure` and `head`, ignoring
 #'   case, such as `"alcohol"`. It is read as a regular expression.

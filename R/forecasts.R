@@ -94,7 +94,10 @@ list_forecast_series <- function() {
 #'
 #' Two things to know before comparing forecasts:
 #' * Each is on the definitions of its day, so a change can come from how
-#'   something is counted and not from a new view.
+#'   something is counted and not from a new view. Before November 1994,
+#'   borrowing is the public sector borrowing requirement, and receipts and
+#'   spending are the cash totals of general government. Before 1998, real GDP
+#'   is at factor cost.
 #' * The first year or two of a forecast are often over by the time it is
 #'   published, and hold the outturn or estimate of the time.
 #'

@@ -110,7 +110,8 @@ get_public_finances <- function(refresh = FALSE) {
 #' Get public sector net borrowing, net debt or total spending
 #'
 #' Three headline series from the Public Finances Databank, by financial year
-#' from 1946-47 to the end of the latest forecast, in GBP billion:
+#' to the end of the latest forecast, in GBP billion. Borrowing and spending
+#' start in 1946-47, and debt in 1974-75.
 #' * `get_psnb()`: public sector net borrowing, known as the deficit. A
 #'   negative number is a surplus.
 #' * `get_psnd()`: public sector net debt at the end of March.

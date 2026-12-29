@@ -42,7 +42,7 @@ get_efo_table("6.5", vintage = "October 2026")
 #> # obr_tbl: 48 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Downloaded: 2026-12-26
+#> # Downloaded: 2026-12-28
 #> # Note:       Table 6.5 Components of net borrowing
 #> 
 #>     period period_type              series metric_type    value   unit        heading
@@ -66,7 +66,7 @@ The lines at the top say which file the numbers came from. They stay with the ta
 | Column        | What it holds                                                                      |
 |---------------|------------------------------------------------------------------------------------|
 | `period`      | `"2026-27"`, `"2026Q4"` or `"2026"`                                                |
-| `period_type` | `"fiscal_year"`, `"quarter"`, `"calendar_year"`, and two rarer ones for student loans |
+| `period_type` | `"fiscal_year"`, `"quarter"`, `"calendar_year"`, and rarer ones in two tables       |
 | `series`      | The name of the row or column in the OBR's table                                   |
 | `metric_type` | `"level"`, `"index"`, `"yoy_pct"` (growth on a year earlier), `"pct"`, `"pct_pts"` |
 | `value`       | The number                                                                         |
@@ -86,7 +86,7 @@ inflation[inflation$series == "CPI" & inflation$period == "2027Q4", ]
 #> # obr_tbl: 2 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-26
+#> # Downloaded: 2026-12-28
 #> # Note:       Table 1.7 Inflation
 #> 
 #>      period period_type series metric_type      value  unit             heading
@@ -103,7 +103,7 @@ cpi[cpi$period %in% c("2026Q4", "2027Q4", "2028Q4"), c("period", "value", "unit"
 #> # obr_tbl: 3 rows x 3 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-26
+#> # Downloaded: 2026-12-28
 #> # Note:       Table 1.7 Inflation
 #> 
 #>     period    value unit
@@ -122,7 +122,7 @@ spending[spending$series == "Consumption" & spending$period == "2026-27",
 #> # obr_tbl: 3 rows x 3 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Downloaded: 2026-12-26
+#> # Downloaded: 2026-12-28
 #> # Note:       Table 6.1 Breakdown of expenditure forecast by sector and economic category
 #> 
 #>          series                      heading       value
@@ -143,7 +143,7 @@ annual[annual$series == "CPI" & annual$metric_type == "yoy_pct" & annual$period 
 #> # obr_tbl: 7 rows x 2 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-26
+#> # Downloaded: 2026-12-28
 #> # Note:       Table 1.7 Inflation
 #> 
 #>     period    value
@@ -191,12 +191,12 @@ setdiff(after$series, before$series)
 
 Here the surplus on the current budget became a deficit, so the sign changed as well as the name. `obr_headroom()` allows for that.
 
-The numbers of the tables move too. `table_id` means the same table in every edition, and a message says when the OBR's own number was different:
+The numbers of the tables move too. `table_id` means the same table in every edition, except for Table 6.6, where the OBR changed the contents (see `?get_efo_table`). A message says when the OBR's own number was different:
 
 
 ``` r
 income <- get_efo_table("1.12", vintage = "October 2024")
-#> ℹ Using the October 2024 EFO economy tables saved on 2026-12-26.
+#> ℹ Using the October 2024 EFO economy tables saved on 2026-12-28.
 #> ℹ Household disposable income (table 1.12) is table 1.13 in the October 2024 edition.
 ```
 
@@ -211,7 +211,7 @@ borrowing[borrowing$period >= "2023-24", c("period", "value", "is_forecast")]
 #> # obr_tbl: 9 rows x 3 cols
 #> # Source:     OBR Public Finances Databank, November 2026
 #> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
-#> # Downloaded: 2026-12-26
+#> # Downloaded: 2026-12-28
 #> 
 #>     period     value is_forecast
 #> 78 2023-24 135.23400       FALSE
@@ -231,7 +231,7 @@ Three things help an analysis give the same numbers next year:
 
 1. **Name the edition** with `vintage`. The databank, the forecasts database and the policy measures have no such argument, because the OBR replaces those files. Save the numbers you used.
 2. **Record the source.** `attr(x, "source")` has the edition, the address, when the file was downloaded, and its MD5 fingerprint, which changes if the OBR changes the file.
-3. **Keep the files.** `options(obr.cache_dir = "data/obr", obr.cache_ttl = Inf)` saves them in a folder of your project and does not download them again.
+3. **Keep the files.** `options(obr.cache_dir = "data/obr", obr.cache_ttl = Inf)` saves them in a folder of your project, and an edition that you name is not downloaded again. Without a name you still get a new edition when there is one.
 
 
 ``` r
