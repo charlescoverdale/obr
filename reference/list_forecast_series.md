@@ -1,11 +1,11 @@
-# List available forecast series
+# List the series that have a history of forecasts
 
-Returns a data frame of the series names
+The series that
 [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-accepts, the sheet of the OBR's Historical Official Forecasts Database
-each comes from, and what it is. The database has about a hundred more
-sheets, mostly individual taxes, spending lines and economic variables
-since 2010.
+and
+[`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
+can return. The OBR's file has about a hundred more sheets, mostly
+single taxes, spending lines and economic variables since 2010.
 
 ## Usage
 
@@ -15,16 +15,13 @@ list_forecast_series()
 
 ## Value
 
-A data frame with columns `series`, `sheet`, and `description`.
+A data frame with columns `series` (the name to use), `sheet` (the sheet
+in the OBR's file) and `description`.
 
 ## See also
 
 Other forecasts:
-[`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.md),
-[`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md),
-[`obr_actual_vs_forecast()`](https://charlescoverdale.github.io/obr/reference/obr_actual_vs_forecast.md),
-[`obr_compare_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_compare_vintages.md),
-[`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/obr_forecast_panel.md)
+[`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
 
 ## Examples
 

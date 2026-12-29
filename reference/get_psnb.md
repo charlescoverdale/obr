@@ -1,34 +1,44 @@
-# Get Public Sector Net Borrowing (PSNB)
+# Get public sector net borrowing, net debt or total spending
 
-Downloads (and caches) the OBR's Public Finances Databank and returns
-annual public sector net borrowing in GBP billion, outturn and forecast.
-A positive value is a deficit and a negative value a surplus.
+Three headline series from the Public Finances Databank, by financial
+year to the end of the latest forecast, in GBP billion. Borrowing and
+spending start in 1946-47, and debt in 1974-75.
+
+- `get_psnb()`: public sector net borrowing, known as the deficit. A
+  negative number is a surplus.
+
+- `get_psnd()`: public sector net debt at the end of March.
+
+- `get_expenditure()`: total managed expenditure, the broadest measure
+  of government spending.
 
 ## Usage
 
 ``` r
 get_psnb(refresh = FALSE)
+
+get_psnd(refresh = FALSE)
+
+get_expenditure(refresh = FALSE)
 ```
 
 ## Arguments
 
 - refresh:
 
-  Logical. If `TRUE`, download again even if a cached copy exists.
-  Defaults to `FALSE`.
+  If `TRUE`, download the file again even if there is a saved copy.
 
 ## Value
 
-An `obr_tbl` with the columns described in
+An
+[obr_tbl](https://charlescoverdale.github.io/obr/reference/obr_tbl.md)
+with the columns described in
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
-`series` is `"PSNB"` and `unit` is `"gbp_bn"`. Rows with `is_forecast`
-`TRUE` are OBR forecasts.
+`series` is `"PSNB"`, `"PSND"` or `"TME"`.
 
 ## See also
 
 Other public finances:
-[`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_expenditure.md),
-[`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnd.md),
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md),
 [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.md)
 
@@ -38,17 +48,15 @@ Other public finances:
 # \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  psnb <- get_psnb()
-  # Outturn only
-  tail(psnb[!psnb$is_forecast, ])
+  borrowing <- get_psnb()
+  # The latest years that are not a forecast
+  tail(borrowing[!borrowing$is_forecast, ])
 })
-#> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
+#> ℹ Downloading the Public Finances Databank from the OBR.
 #> # obr_tbl: 6 rows x 7 cols
-#> # Source:       OBR Public Finances Databank, November 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
-#> # Retrieved:    2026-12-27 07:29:25 UTC
-#> # File MD5:     810ca33dbad2
-#> # Package:      obr 0.6.3.9000
+#> # Source:     OBR Public Finances Databank, November 2026
+#> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
+#> # Downloaded: 2026-12-29
 #> 
 #>     period period_type series metric_type   value   unit is_forecast
 #> 75 2020-21 fiscal_year   PSNB       level 310.834 gbp_bn       FALSE

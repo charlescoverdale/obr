@@ -2,65 +2,97 @@
 
 ## obr (development version)
 
-Every table was checked against the OBR’s workbooks, in every edition
-the package can read. Several functions returned wrong numbers or wrong
-labels. If you have used the functions below, please run your code
-again.
+### Cut to thirteen functions
+
+The package had 32 functions. It now has 13, for the four things people
+come to the Office for Budget Responsibility (OBR) for: the public
+finances since 1946, every past forecast, the detailed tables of any
+recent forecast, and the measures in each Budget. The rest were
+shortcuts to those, or read files that few people use. With less to keep
+up, it is quicker to repair when the OBR changes a file.
+
+| Removed | Use instead |
+|----|----|
+| `get_efo_fiscal()` | `get_efo_table("6.5")` |
+| `get_efo_economy()`, `list_efo_economy_measures()` | `get_efo_table("1.7")` for inflation, `"1.6"` for the labour market, `"1.14"` for the output gap; [`obr_efo_catalogue()`](https://charlescoverdale.github.io/obr/reference/obr_efo_catalogue.md) lists the tables |
+| `obr_pin()`, `obr_unpin()`, `obr_pinned()`, `obr_as_of()`, `obr_efo_vintages()` | The `vintage` argument of [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md) and [`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md). The editions are listed at <https://obr.uk/efo/> |
+| `obr_compare_vintages()` | Two calls of [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md) and [`merge()`](https://rdrr.io/r/base/merge.html): see [`vignette("efo-forecasts")`](https://charlescoverdale.github.io/obr/articles/efo-forecasts.md) |
+| `obr_actual_vs_forecast()` | [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md) and [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md), matched on `period` |
+| `policy_measures_summary()` | `aggregate(value_mn ~ type + event + fiscal_year, get_policy_measures(), sum)` |
+| `obr_provenance(x)` | `attr(x, "source")` |
+| `obr_fiscal_rules()` | The Charter for Budget Responsibility; [`?obr_headroom`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md) has the target year |
+| `get_monthly_profiles()`, `get_forecast_revisions()`, `get_welfare_spending()`, `get_incapacity_spending()`, `get_incapacity_caseloads()` | The OBR’s own files at <https://obr.uk/data/> |
+| `get_pension_projections()` | It returned nothing (`NULL`, with a warning) since 0.5.1 |
+
+### If you used a removed function
+
+These faults are in version 0.6.3:
+
+- `obr_actual_vs_forecast("PSND")` took a forecast in per cent of GDP
+  away from an outturn in GBP billion. For 2000-01 the “error” was
+  -290.8. For every series it also counted the databank’s forecast years
+  as outturn, so the March 2026 forecast for 2030-31 already had an
+  “actual”.
+- `get_efo_economy("inflation")` gave growth rates and index levels the
+  same name and the same unit. For the fourth quarter of 2027, CPI was
+  both 2.9 and 148.9 per cent.
+- `obr_compare_vintages()` matched every series with every other of the
+  same name.
+- `obr_efo_vintages()` had the March 2026 forecast on 26 March. It came
+  out on 3 March, so `obr_as_of()` was wrong between the two.
+- `get_monthly_profiles()` and `get_forecast_revisions()` had several
+  rows with the same name and no way to tell them apart.
+- `obr_fiscal_rules()` named the wrong Act. The rules rest on the Budget
+  Responsibility and National Audit Act 2011.
 
 ### Results that change
 
 - [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
-  and
-  [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
   gave the wrong table for some numbers in October 2024 and March 2024,
-  because the OBR numbered its economy tables differently then. Tables
-  are now found by title, and an id means the same table in every
-  edition.
+  because the OBR numbered its economy tables differently then: “1.20”,
+  the electricity price, gave food inflation. Tables are now found by
+  title, and a number means the same table in every edition. The one
+  exception is Table 6.6, where the OBR changed the contents: see
+  [`?get_efo_table`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md).
 
-- Series that share a name can now be told apart. The EFO tables and
-  [`get_monthly_profiles()`](https://charlescoverdale.github.io/obr/reference/get_monthly_profiles.md)
-  have a new `heading` column. In the inflation table, growth rates and
-  index levels were both called “CPI” and both labelled per cent. In
-  Table 6.1, “Consumption” stood for central government, local
-  government and the Bank of England.
+- Series that share a name can now be told apart.
+  [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
+  has a new `heading` column. In Table 1.7, “CPI” was both a growth rate
+  and an index, and both were labelled per cent. In Table 6.1,
+  “Consumption” stood for central government, local government and the
+  Bank of England.
 
-- Units are read from the sheet. They were partly guessed from the
-  series name, which gave wrong units for exchange rates, the
-  electricity price, effective interest rates, public sector net worth,
-  the databank’s GDP deflator, and the prices and ratios in the monthly
-  profiles.
+- Units are read from the sheet. They were partly guessed from the name
+  of the series, which gave wrong units for exchange rates, the
+  electricity price, effective interest rates, public sector net worth
+  and the databank’s GDP deflator.
 
-- `get_forecasts("GDP")` is nominal GDP in GBP billion. It was described
-  and labelled as growth in per cent. `"real_GDP"` and `"CPI"` are for
-  calendar years and were labelled as fiscal years.
-
-- [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-  reads the October 2026 database. It had stopped at spring 2026.
-
-- [`obr_actual_vs_forecast()`](https://charlescoverdale.github.io/obr/reference/obr_actual_vs_forecast.md)
-  compared some forecasts in per cent of GDP with outturn in GBP billion
-  (`"PSND"`, for example), and counted the databank’s forecast years as
-  outturn. Units now match, only outturn is used, and a `horizon` column
-  says how far ahead the forecast looked.
-
-- The databank functions have a new `is_forecast` column. The databank
-  runs on to the end of the latest forecast, and nothing marked where
-  outturn stopped. They also find the monthly editions, not only those
-  published with an EFO.
-
-- [`obr_compare_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_compare_vintages.md)
-  matched every series with every other of the same name. It now matches
-  one to one, and says which series are in only one of the editions.
+- [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
+  keeps columns that it used to drop without a message, such as business
+  investment in Table 1.1. The new `period_type` argument returns the
+  OBR’s own annual figures, which were dropped too.
 
 - [`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md)
   works for every edition from March 2024. It failed for those before
   March 2026, in which the OBR gives a surplus where it now gives a
-  deficit.
+  deficit. The help now says which rule applied: in March 2024 it was
+  about debt, so the number for that edition is not the headroom quoted
+  at the time.
 
-- [`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.md)
-  has a new `parent` column, because the parts of policy and of
-  underlying changes have the same names. Footnote numbers are gone from
-  the names, and the July 2020 forecast has a date like the others.
+- `get_forecasts("GDP")` is nominal GDP in GBP billion. It was described
+  and labelled as growth in per cent. `"real_GDP"` and `"CPI"` are for
+  calendar years and were labelled as financial years.
+
+- [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
+  and
+  [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
+  include the October 2026 forecast. They had stopped at March 2026.
+
+- The databank functions have a new `is_forecast` column. The databank
+  runs on to the end of the latest forecast, and nothing marked where
+  outturn stopped. They also use the newest databank, which can be more
+  recent than the forecast: borrowing in 2024-25 was 149.769 and is now
+  149.849.
 
 - [`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.md)
   returns the same numbers, but the help had the sign of spending
@@ -68,74 +100,61 @@ again.
   as for tax. Heads that differed only in capital letters are now the
   same.
 
-- [`policy_measures_summary()`](https://charlescoverdale.github.io/obr/reference/policy_measures_summary.md)
-  is in date order.
+- [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
+  stops with an error when an edition does not have the table, or only
+  refers to the EFO report. It returned `NULL` with a warning, which
+  failed later and further away.
 
-- [`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.md)
-  had the wrong date for March 2026: 3 March, not 26 March. This also
-  changes
-  [`obr_as_of()`](https://charlescoverdale.github.io/obr/reference/obr_as_of.md).
-
-- [`obr_fiscal_rules()`](https://charlescoverdale.github.io/obr/reference/obr_fiscal_rules.md)
-  follows the Charter of Autumn 2025, and names the right Act (2011).
+- Arguments that make no sense stop with a message that says what is
+  allowed. `get_policy_measures(type = NULL)` gave tax measures only,
+  `get_forecasts(NULL)` gave borrowing, and
+  `get_policy_measures(search = "")` gave everything.
 
 ### Downloads
 
+- The newest edition is found on the OBR’s data page, so a new forecast
+  needs no new version of this package.
+
 - If the OBR’s website refuses a request or fails, you get an error that
   says so. Before, the functions could go on to an older edition and
-  return it without a word. An edition you name is never replaced by
-  another. If the site cannot be reached and you asked for the newest
-  data, the newest copy on your computer is used, with a warning.
+  return it without a word. An edition that you name is never replaced
+  by another. If you asked for the newest and have a copy on your
+  computer, you get that, with a warning that gives its edition and
+  date.
 
-- A failed, cut-off or empty download never replaces a good cached file.
+- Lost connections and temporary errors are tried again, twice. If the
+  website asks for a wait of over 20 seconds, that is an error and not a
+  pause that could last an hour. A download that stalls stops after five
+  minutes.
 
-- Requests are limited to five in ten seconds, as intended; the first 30
-  used to go at once. If the website asks for a wait of over 20 seconds,
-  that is an error and not a pause that could last an hour. obr now
-  needs httr2 1.2.2 or later.
-
-- [`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.md)
-  says which files can be read for each edition. Many editions were
-  listed that no function could download. The economy tables now go back
-  to March 2020 and the monthly profiles to November 2020.
-
-- An edition newer than the package can be pinned or requested by name,
-  with a warning.
-
-### New
-
-- `period_type` in
-  [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
-  and
-  [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
-  returns the OBR’s own annual figures. They were dropped without a
-  message.
-
-- [`rbind()`](https://rdrr.io/r/base/cbind.html) stacks tables with
-  different columns and keeps the source of each.
-
-- Mistyped years in the OBR’s tables are corrected with a message. A
-  published total that does not equal its parts, or an outturn repeated
-  for two years, gives a warning; the numbers are left as published.
-
-- The guides and the README are now built by running their code. Several
-  examples in them returned nothing, and some of the text did not agree
-  with the data.
-
-### Bug fixes
+- A failed, cut-off or empty download never replaces a good saved file,
+  and neither does a web page or another zip file sent in place of a
+  workbook.
 
 - [`clear_cache()`](https://charlescoverdale.github.io/obr/reference/clear_cache.md)
   deletes only files that obr downloaded. If you had pointed
   `options(obr.cache_dir = )` at a folder that held your own work, it
-  deleted every file in it. The default cache folder was never affected.
+  deleted every file in it. The default folder was never affected.
 
-- Every request to the OBR now has a 20-second connection timeout and
-  aborts a transfer that stalls (under 1 byte per second for 60
-  seconds). Previously httr2’s default of no timeout applied, so a
-  server that accepted the connection and then stopped responding hung
-  the R session indefinitely instead of raising the usual “Failed to
-  download” error. Slow but live downloads of the large databanks are
-  unaffected.
+### Other changes
+
+- Tables print the edition, address and date of their file.
+  [`rbind()`](https://rdrr.io/r/base/cbind.html) returns a plain data
+  frame, because its rows can come from several files. The
+  [`summary()`](https://rdrr.io/r/base/summary.html) method is gone;
+  [`summary()`](https://rdrr.io/r/base/summary.html) now describes the
+  columns.
+
+- Mistyped years in the OBR’s tables are corrected with a message. An
+  outturn repeated for two years gives a warning, and the number is left
+  as published.
+
+- The guide and the README are built by running their code. Several
+  examples in them returned nothing, and some of the text did not agree
+  with the data. Three guides are gone with the functions they were
+  about.
+
+- obr now needs httr2 1.2.2 or later, and rlang.
 
 ## obr 0.6.3
 
@@ -151,12 +170,11 @@ the cache, which itself never expired.
 Every edition of a publication was cached under one fixed file name that
 never expired, so once a file was downloaded, later editions were never
 fetched: the provenance named the new edition while the numbers came
-from the old file. A machine that first ran
-[`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-in April 2026 was still returning the March 2026 EFO, labelled October
-2026. Each edition is now cached under its own name, and cached files
-are downloaded again after 7 days (`options(obr.cache_ttl = )`, in
-hours). If that download fails, the expired copy is used with a warning.
+from the old file. A machine that first ran `get_efo_fiscal()` in April
+2026 was still returning the March 2026 EFO, labelled October 2026. Each
+edition is now cached under its own name, and cached files are
+downloaded again after 7 days (`options(obr.cache_ttl = )`, in hours).
+If that download fails, the expired copy is used with a warning.
 
 ### Historical forecasts and policy measures download again
 
@@ -167,8 +185,8 @@ Policy Measures Database from undated addresses
 file. Every dated address the package probed, including the March 2025
 fallback, now returns 404, so
 [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md),
-[`obr_actual_vs_forecast()`](https://charlescoverdale.github.io/obr/reference/obr_actual_vs_forecast.md),
-[`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/obr_forecast_panel.md)
+`obr_actual_vs_forecast()`,
+[`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
 and
 [`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.md)
 errored on a cold cache. The undated addresses are now tried first and
@@ -182,9 +200,9 @@ Spring/Autumn forms the OBR uses in filenames.
 ### Public finances databank was a year old
 
 [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
-[`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnd.md),
+[`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
 [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.md),
-[`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_expenditure.md)
+[`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
 and
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
 read the databank from an undated address that, after the October 2026
@@ -197,7 +215,7 @@ vintage in provenance is read from the dated address (“October 2026”).
 
 The Spring 2026 database labels the July 1997 Budget “July 1996”, giving
 two forecasts with the same date.
-[`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/obr_forecast_panel.md)
+[`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
 kept only the first, with a warning from
 [`stats::reshape()`](https://rdrr.io/r/stats/reshape.html). The second
 label is now corrected to “July 1997” when it follows “November 1996”,
@@ -208,16 +226,12 @@ and every series was checked for other duplicate keys (none).
 Each Welfare Trends Report has its own theme. The June 2026 report is on
 fraud and error, and its chart numbers point at fraud and error rates.
 Resolving “the latest report”, which the package tried to do, therefore
-either failed
-([`get_welfare_spending()`](https://charlescoverdale.github.io/obr/reference/get_welfare_spending.md))
-or would have returned fraud and error rates labelled as incapacity
-spending
-([`get_incapacity_spending()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_spending.md),
-[`get_incapacity_caseloads()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_caseloads.md)).
-These three functions now read the October 2024 report, the most recent
-on incapacity benefits, and check each sheet’s chart title before
-parsing, so a renumbered workbook is an error rather than the wrong
-series.
+either failed (`get_welfare_spending()`) or would have returned fraud
+and error rates labelled as incapacity spending
+(`get_incapacity_spending()`, `get_incapacity_caseloads()`). These three
+functions now read the October 2024 report, the most recent on
+incapacity benefits, and check each sheet’s chart title before parsing,
+so a renumbered workbook is an error rather than the wrong series.
 
 ### Tables 6.11 and 6.15 returned a different table
 
@@ -242,15 +256,10 @@ now counts too.
 
 ### October 2026 EFO
 
-- [`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.md),
-  [`obr_as_of()`](https://charlescoverdale.github.io/obr/reference/obr_as_of.md)
-  and
-  [`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md)
-  know the October 2026 EFO (published 28 October 2026).
-  [`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-  and
-  [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
-  already resolved it; their offline fallbacks now point at it too.
+- `obr_efo_vintages()`, `obr_as_of()` and `obr_pin()` know the October
+  2026 EFO (published 28 October 2026). `get_efo_fiscal()` and
+  `get_efo_economy()` already resolved it; their offline fallbacks now
+  point at it too.
 
 ## obr 0.6.2
 
@@ -288,21 +297,18 @@ this setting. Caps of 8 seconds or above measured no better, because the
 uncapped backoff already completes inside them. A genuine transient 403
 still recovers, and a normal download is unaffected:
 [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
-and
-[`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-both return in around 2 seconds.
+and `get_efo_fiscal()` both return in around 2 seconds.
 
 ### DESCRIPTION no longer advertises the FSR pension projections
 
 The package Description still listed “the Fiscal Risks and
 Sustainability Report (50-year state pension projections)” among the
-sources covered.
-[`get_pension_projections()`](https://charlescoverdale.github.io/obr/reference/get_pension_projections.md)
-has been deprecated since 0.5.1 and returns NULL, so that clause has
-been wrong since then and shipped to CRAN in 0.6.0. Removed. The README
-limitation covering the same ground has been rewritten: it described the
-v0.4.x state, in which only 4 EFO detailed-forecast tables were exposed,
-when v0.5.0 took that to all 39.
+sources covered. `get_pension_projections()` has been deprecated since
+0.5.1 and returns NULL, so that clause has been wrong since then and
+shipped to CRAN in 0.6.0. Removed. The README limitation covering the
+same ground has been rewritten: it described the v0.4.x state, in which
+only 4 EFO detailed-forecast tables were exposed, when v0.5.0 took that
+to all 39.
 
 ### Examples hardened against an unreachable obr.uk
 
@@ -312,8 +318,7 @@ or rate-limited obr.uk produces a printed condition rather than an
 example ERROR. That covers 20 of the 24 `\donttest{}` blocks. The other
 four are already safe: three
 ([`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md),
-[`get_monthly_profiles()`](https://charlescoverdale.github.io/obr/reference/get_monthly_profiles.md),
-and one of the
+`get_monthly_profiles()`, and one of the
 [`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.md)
 examples) already guard their calls with
 [`tryCatch()`](https://rdrr.io/r/base/conditions.html), and
@@ -369,8 +374,7 @@ Returns the current budget surplus path from EFO Table 6.5: the margin
 against the Charter’s stability rule (“headroom”) in every forecast
 year. Pass `target_year` to flag the year the rule bites on. The target
 year is deliberately not guessed by the package because the Charter’s
-convention changes over time; see
-[`obr_fiscal_rules()`](https://charlescoverdale.github.io/obr/reference/obr_fiscal_rules.md).
+convention changes over time; see `obr_fiscal_rules()`.
 
 ### Autumn-EFO readiness fixes
 
@@ -383,11 +387,11 @@ convention changes over time; see
   Database resolvers.
 - The resolver now rejects candidate URLs that resolve to HTML pages
   (soft 404s), so a WordPress error page can never be cached as data.
-- [`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md)
-  and `vintage =` arguments now accept a well-formed vintage label that
-  is not yet in the package’s EFO calendar (e.g. `"November 2026"` on
-  Budget day, before a package update ships). The download URL is
-  constructed from the OBR’s slug convention, with a warning.
+- `obr_pin()` and `vintage =` arguments now accept a well-formed vintage
+  label that is not yet in the package’s EFO calendar (e.g.
+  `"November 2026"` on Budget day, before a package update ships). The
+  download URL is constructed from the OBR’s slug convention, with a
+  warning.
 
 ### `obr_compare_vintages()` covers all 39 tables
 
@@ -402,18 +406,18 @@ CRAN release: 2026-07-27
 
 ### Deprecated
 
-- [`get_pension_projections()`](https://charlescoverdale.github.io/obr/reference/get_pension_projections.md)
-  is deprecated and now returns `NULL` with a warning. In July 2026 the
-  OBR restructured the Fiscal Risks and Sustainability Report workbook
-  set: the executive-summary sheet this function read (`C1.2`, state
-  pension spending split into demographic and triple-lock scenarios) no
-  longer exists, so a live call errored with `"Sheet 'C1.2' not found"`.
-  The equivalent series is now published in the FSR Chapter 3 “Long-term
-  spending projections” workbook as Chart 3.11 (“State pension spending
-  under alternative uprating assumptions”), with a different scenario
-  structure. The stub is retained so existing scripts do not fail with
-  “object not found”; it will be removed in a future release. This
-  resolves the `donttest` check ERROR reported on CRAN for 0.2.5.
+- `get_pension_projections()` is deprecated and now returns `NULL` with
+  a warning. In July 2026 the OBR restructured the Fiscal Risks and
+  Sustainability Report workbook set: the executive-summary sheet this
+  function read (`C1.2`, state pension spending split into demographic
+  and triple-lock scenarios) no longer exists, so a live call errored
+  with `"Sheet 'C1.2' not found"`. The equivalent series is now
+  published in the FSR Chapter 3 “Long-term spending projections”
+  workbook as Chart 3.11 (“State pension spending under alternative
+  uprating assumptions”), with a different scenario structure. The stub
+  is retained so existing scripts do not fail with “object not found”;
+  it will be removed in a future release. This resolves the `donttest`
+  check ERROR reported on CRAN for 0.2.5.
 
 ## obr 0.5.0
 
@@ -440,13 +444,11 @@ of the November 2025 EFO).
   parsed contents back in the standard v0.4.0 schema (`period`,
   `period_type`, `series`, `metric_type`, `value`, `unit`).
 
-[`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-and
-[`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
-are now thin wrappers over the dispatcher and continue to work
-unchanged. Series names for the single-series Economy tables (output
-gap, nominal GDP, electricity price) are preserved via internal
-overrides so v0.4.x scripts still match.
+`get_efo_fiscal()` and `get_efo_economy()` are now thin wrappers over
+the dispatcher and continue to work unchanged. Series names for the
+single-series Economy tables (output gap, nominal GDP, electricity
+price) are preserved via internal overrides so v0.4.x scripts still
+match.
 
 ### New layouts handled
 
@@ -495,9 +497,8 @@ plotted, and reasoned about the same way regardless of which OBR
 publication produced them. Driven by feedback from Ben Northcott (Office
 for Budget Responsibility) on the v0.3.x release.
 
-The Forecast Revisions Database
-([`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.md))
-and Policy Measures Database
+The Forecast Revisions Database (`get_forecast_revisions()`) and Policy
+Measures Database
 ([`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.md))
 keep their existing multi-dimensional schemas in v0.4.0; migrating them
 to the standard schema is queued for a later release.
@@ -515,8 +516,7 @@ now share the columns:
   `"count_k"`, etc.
 
 [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-adds `forecast_date` as a leading column.
-[`get_pension_projections()`](https://charlescoverdale.github.io/obr/reference/get_pension_projections.md)
+adds `forecast_date` as a leading column. `get_pension_projections()`
 adds `scenario_type` as a trailing column.
 
 #### Migration
@@ -529,8 +529,8 @@ adds `scenario_type` as a trailing column.
 | `scenario` (FSR) | `series` |
 
 [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
-[`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnd.md),
-[`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_expenditure.md)
+[`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
+[`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
 now return the standard long schema and tag rows with `series = "PSNB"`,
 `"PSND"`, `"TME"` respectively rather than collapsing the value into a
 series-named column.
@@ -587,9 +587,8 @@ the OBR’s own Forecast Evaluation Report uses.
 - [`vignette("efo-forecasts")`](https://charlescoverdale.github.io/obr/articles/efo-forecasts.md)
   covers the v0.4.0 schema: how to read the Index vs YoY split, how to
   combine EFO with PFD outturn via the shared schema, and how to compare
-  two vintages. The existing
-  [`vignette("vintages")`](https://charlescoverdale.github.io/obr/articles/vintages.md)
-  is updated for the renamed `period` column.
+  two vintages. The existing `vignette("vintages")` is updated for the
+  renamed `period` column.
 
 ## obr 0.3.0
 
@@ -605,35 +604,26 @@ the OBR’s own Forecast Evaluation Report uses.
 - Print method shows a provenance header before the data.
 - [`summary()`](https://rdrr.io/r/base/summary.html) returns the full
   provenance card.
-- New helper
-  [`obr_provenance()`](https://charlescoverdale.github.io/obr/reference/obr_provenance.md)
-  extracts the metadata as a list.
+- New helper `obr_provenance()` extracts the metadata as a list.
 - Subsetting with `[` preserves the class and attributes;
   [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) strips
   them.
 
 ### New: vintage layer for reproducible analysis
 
-- [`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.md)
-  returns a structured table of every EFO published since the OBR was
-  created in June 2010, with publication dates and URL slugs.
+- `obr_efo_vintages()` returns a structured table of every EFO published
+  since the OBR was created in June 2010, with publication dates and URL
+  slugs.
 - `obr_as_of(date)` returns the EFO that was current on a given calendar
   date. Useful for reproducing analyses as they would have looked at a
   given point in time.
 - `obr_pin(vintage)` sets a session-wide EFO vintage that flows into
-  [`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-  and
-  [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md).
-  [`obr_unpin()`](https://charlescoverdale.github.io/obr/reference/obr_unpin.md)
-  clears it and
-  [`obr_pinned()`](https://charlescoverdale.github.io/obr/reference/obr_pinned.md)
-  returns the current pin.
-- [`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-  and
-  [`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md)
-  now accept a `vintage =` argument that overrides any pin and downloads
-  the file for that specific EFO. Cached files are vintage-tagged so
-  different vintages do not overwrite each other.
+  `get_efo_fiscal()` and `get_efo_economy()`. `obr_unpin()` clears it
+  and `obr_pinned()` returns the current pin.
+- `get_efo_fiscal()` and `get_efo_economy()` now accept a `vintage =`
+  argument that overrides any pin and downloads the file for that
+  specific EFO. Cached files are vintage-tagged so different vintages do
+  not overwrite each other.
 
 ### New: Policy Measures Database
 
@@ -646,33 +636,31 @@ the OBR’s own Forecast Evaluation Report uses.
 - Supports filters: `type` (“tax”, “spending”, or both), `search` (regex
   on description / head, case-insensitive), `since` (fiscal-year
   cut-off).
-- [`policy_measures_summary()`](https://charlescoverdale.github.io/obr/reference/policy_measures_summary.md)
-  aggregates the long format to net Exchequer effect by event and fiscal
-  year.
+- `policy_measures_summary()` aggregates the long format to net
+  Exchequer effect by event and fiscal year.
 - This is the only programmatic access to the PMD: the OBR otherwise
   distributes it as a single Excel workbook with non-standard layout.
 
 ### New: fiscal rules reference
 
-- [`obr_fiscal_rules()`](https://charlescoverdale.github.io/obr/reference/obr_fiscal_rules.md)
-  returns a structured table of the three numerical rules in the current
-  Charter for Budget Responsibility (Autumn 2024, updated Autumn 2025):
-  the stability rule (current budget surplus), the investment rule
-  (PSNFL/GDP falling), and the welfare cap. The metric, pass direction,
-  target-year mechanics, and source Charter / Act are shipped as data.
-  Numerical headroom is *not* shipped as a constant because it changes
-  at every fiscal event; users should derive it from current EFO output
-  via \[get_efo_fiscal()\] or read the EFO press release.
+- `obr_fiscal_rules()` returns a structured table of the three numerical
+  rules in the current Charter for Budget Responsibility (Autumn 2024,
+  updated Autumn 2025): the stability rule (current budget surplus), the
+  investment rule (PSNFL/GDP falling), and the welfare cap. The metric,
+  pass direction, target-year mechanics, and source Charter / Act are
+  shipped as data. Numerical headroom is *not* shipped as a constant
+  because it changes at every fiscal event; users should derive it from
+  current EFO output via \[get_efo_fiscal()\] or read the EFO press
+  release.
 
 ### New: Forecast Revisions Database and forecast panel
 
-- [`get_forecast_revisions()`](https://charlescoverdale.github.io/obr/reference/get_forecast_revisions.md)
-  provides programmatic access to the OBR’s Forecast Revisions Database,
-  which decomposes each EFO-to-EFO change in the headline PSNB forecast
-  into policy, classifications and one-offs, and underlying (economic
-  determinants) components. Available in both GBP billion and per cent
-  of GDP.
-- [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/obr_forecast_panel.md)
+- `get_forecast_revisions()` provides programmatic access to the OBR’s
+  Forecast Revisions Database, which decomposes each EFO-to-EFO change
+  in the headline PSNB forecast into policy, classifications and
+  one-offs, and underlying (economic determinants) components. Available
+  in both GBP billion and per cent of GDP.
+- [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
   pivots the long-format Historical Forecasts Database to a wide
   real-time panel: rows are forecast vintages, columns are fiscal years,
   cells are forecast values. Mirrors how the OBR’s own Forecast
@@ -765,39 +753,35 @@ CRAN release: 2026-03-12
 
 #### Economic and Fiscal Outlook (EFO)
 
-- [`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md)
-  for five-year fiscal projections (net borrowing components) from the
-  latest Budget
+- `get_efo_fiscal()` for five-year fiscal projections (net borrowing
+  components) from the latest Budget
 - `get_efo_economy(measure)` for quarterly economic projections:
   `"inflation"` (CPI, CPIH, RPI, RPIX), `"labour"` (employment,
   unemployment, participation), or `"output_gap"`
-- [`list_efo_economy_measures()`](https://charlescoverdale.github.io/obr/reference/list_efo_economy_measures.md)
-  lists available economy measures
+- `list_efo_economy_measures()` lists available economy measures
 
 #### Welfare Trends Report (WTR)
 
-- [`get_welfare_spending()`](https://charlescoverdale.github.io/obr/reference/get_welfare_spending.md)
-  returns working-age welfare spending split by incapacity and
-  non-incapacity (% of GDP, from 1978-79)
-- [`get_incapacity_spending()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_spending.md)
-  returns incapacity benefits spending by benefit type (ESA, IB,
-  Invalidity Benefit, Sickness Benefit, SDA) as % of GDP
-- [`get_incapacity_caseloads()`](https://charlescoverdale.github.io/obr/reference/get_incapacity_caseloads.md)
-  returns combined incapacity benefit caseloads and prevalence since
-  2008-09
+- `get_welfare_spending()` returns working-age welfare spending split by
+  incapacity and non-incapacity (% of GDP, from 1978-79)
+- `get_incapacity_spending()` returns incapacity benefits spending by
+  benefit type (ESA, IB, Invalidity Benefit, Sickness Benefit, SDA) as %
+  of GDP
+- `get_incapacity_caseloads()` returns combined incapacity benefit
+  caseloads and prevalence since 2008-09
 
 #### Fiscal Risks and Sustainability Report (FSR)
 
-- [`get_pension_projections()`](https://charlescoverdale.github.io/obr/reference/get_pension_projections.md)
-  returns 50-year state pension spending projections (% of GDP) under
-  alternative demographic and triple-lock scenarios
+- `get_pension_projections()` returns 50-year state pension spending
+  projections (% of GDP) under alternative demographic and triple-lock
+  scenarios
 
 ## obr 0.1.0
 
 - Initial release
 - [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
-  [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnd.md),
-  [`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_expenditure.md),
+  [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
+  [`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
   [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.md)
   for Public Finances Databank aggregates
 - [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)

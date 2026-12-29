@@ -1,8 +1,8 @@
-# Get an EFO detailed forecast table
+# Get a table from the OBR's detailed forecast
 
-Downloads (and caches) the workbook that holds a table of the OBR's
-*Economic and Fiscal Outlook* (EFO) detailed forecast tables and returns
-the table in tidy long format.
+Reads one of the detailed forecast tables that come with the *Economic
+and Fiscal Outlook* (EFO), the OBR's forecast at each Budget and spring
+forecast.
 [`obr_efo_catalogue()`](https://charlescoverdale.github.io/obr/reference/obr_efo_catalogue.md)
 lists the tables.
 
@@ -16,81 +16,112 @@ get_efo_table(table_id, vintage = NULL, refresh = FALSE, period_type = NULL)
 
 - table_id:
 
-  Character. The table, e.g. `"6.5"` or `"1.7"`. See
+  The table, as text: `"6.5"` or `"1.7"`. See
   [`obr_efo_catalogue()`](https://charlescoverdale.github.io/obr/reference/obr_efo_catalogue.md).
 
 - vintage:
 
-  Optional EFO edition, e.g. `"October 2024"`. If `NULL`, the edition
-  set with
-  [`obr_pin()`](https://charlescoverdale.github.io/obr/reference/obr_pin.md)
-  or, without one, the newest.
+  The EFO edition, such as `"October 2024"`. `NULL`, the default, is the
+  newest. An edition that cannot be downloaded is an error, never
+  replaced by another.
 
 - refresh:
 
-  Logical. If `TRUE`, download again even if a cached copy exists.
-  Defaults to `FALSE`.
+  If `TRUE`, download the file again even if there is a saved copy.
 
 - period_type:
 
-  Which rows to return: `"quarter"`, `"calendar_year"`, `"fiscal_year"`
-  or `"all"`. The default, `NULL`, returns the quarterly rows if the
-  table has any and every row if not.
+  The rows to return: `"quarter"`, `"calendar_year"`, `"fiscal_year"` or
+  `"all"`. `NULL`, the default, is the quarters if the table has any and
+  every row if not.
 
 ## Value
 
-An `obr_tbl` with columns `period`, `period_type`, `series`,
-`metric_type`, `value`, `unit` and `heading`. Table 6.4 also has
-`sub_sector`. `period_type` is `"academic_year"` or
-`"october_september_year"` in the few tables on those years. The sheet's
-own title is in the `notes` of
-[`obr_provenance()`](https://charlescoverdale.github.io/obr/reference/obr_provenance.md).
+An
+[obr_tbl](https://charlescoverdale.github.io/obr/reference/obr_tbl.md)
+with one row for each series and period, and columns:
 
-`NULL`, with a warning, if the edition does not have the table or its
-sheet holds only a reference to the EFO report.
+- period:
+
+  Such as `"2026Q4"`, `"2026"` or `"2026-27"`.
+
+- period_type:
+
+  `"quarter"`, `"calendar_year"` or `"fiscal_year"`. Two tables have
+  their own: `"academic_year"` for student entrants (6.8) up to March
+  2025, and `"october_september_year"` for Table 6.6 in March 2026.
+
+- series:
+
+  The OBR's name for the row or column.
+
+- metric_type:
+
+  `"level"`, `"index"`, `"yoy_pct"` (growth on a year earlier), `"pct"`
+  or `"pct_pts"` (percentage points).
+
+- value:
+
+  The number.
+
+- unit:
+
+  Such as `"gbp_bn"` (GBP billion), `"pct"`, `"index"` or `"count_k"`
+  (thousands).
+
+- heading:
+
+  The headings above the series, or `""`.
+
+- sub_sector:
+
+  In Table 6.4 only.
+
+A table that the edition does not have, or has only as a reference to
+the EFO report, is an error.
 
 ## Details
 
-**Which series a row belongs to.** Many tables repeat the same row or
-column name under several headings: Table 6.1 has "Consumption" for
-central government, local government and the Bank of England, and Table
-1.7 has "CPI" twice, as a growth rate and as an index. `heading` holds
-the headings a row sits under, outermost first and joined by `" > "`, or
-`""` if it has none. Use `heading` and `series` together, or `series`
-with `unit`, to pick one series.
+**Editions.** The newest EFO is the default, so the same code gives
+different numbers after the next one. Name the edition with `vintage` to
+make an analysis repeatable. The fiscal tables can be read from March
+2024 and the economy tables from March 2020. `table_id` means the same
+table in every edition, even where the OBR numbered it differently, but
+series keep the names they had, which sometimes change. All the editions
+are at <https://obr.uk/efo/>.
 
-**Units.** `unit` and `metric_type` come from the sheet: the label if it
-states a unit, otherwise the nearest heading, the unit line or the
-title. For the few series whose unit the OBR leaves to the reader (hours
-worked, oil prices) the package supplies it.
+The exception is Table 6.6, on the Bank of England's Asset Purchase
+Facility, where the OBR changed the contents. Up to November 2025 it is
+the lifetime cost, in March 2026 the run-off of the gilts held, and in
+October 2026 the payments from HM Treasury to the Bank. Those payments
+are negative numbers in the first and positive in the last.
 
-**Quarters and years.** Most economy tables have quarterly,
-calendar-year and fiscal-year rows. The default is the quarterly rows
-where there are any, and every row otherwise. Use `period_type` for the
-others. The annual rows are the OBR's own, not sums or averages made
-here.
+**One name, several series.** Many tables use a name more than once.
+Table 1.7 has "CPI" as a growth rate and as an index, and Table 6.1 has
+"Consumption" for central government, local government and the Bank of
+England. `heading` holds the headings a row sits under, outermost first
+and joined by `" > "`. Use it, or `unit`, together with `series`.
 
-**Editions.** The economy tables can be read from March 2020 and the
-fiscal tables from March 2024
-([`obr_efo_vintages()`](https://charlescoverdale.github.io/obr/reference/obr_efo_vintages.md)
-shows which edition has which). `table_id` means the same table in every
-edition, even where the OBR numbered it differently. Labels are kept as
-published, so a series can change its name between editions.
+**Quarters and years.** Most economy tables have rows for quarters,
+calendar years and financial years. You get the quarters where there are
+any, and every row otherwise; `period_type` gives the others. The annual
+figures are the OBR's own.
 
-**Corrections.** Where the OBR has plainly mistyped a year, as in the
-rent growth table of October 2026 ("2028-29", "2023-30", "2030-31"), it
-is put right with a message. The electricity price is in pounds per
-megawatt-hour in every edition, although editions before October 2026
-head it "Pence per MWh".
+**Units.** These come from the sheet: the label if it states a unit,
+otherwise the nearest heading, the line above the numbers or the title.
+For the few series whose unit the OBR leaves to the reader, such as oil
+prices, the package supplies it.
+
+**Corrections.** Where the OBR has plainly mistyped a year ("2028-29",
+"2023-30", "2030-31"), it is put right with a message. The electricity
+price is in pounds per megawatt-hour in every edition, although those
+before October 2026 head it "Pence per MWh".
 
 ## See also
 
 Other EFO:
-[`get_efo_economy()`](https://charlescoverdale.github.io/obr/reference/get_efo_economy.md),
-[`get_efo_fiscal()`](https://charlescoverdale.github.io/obr/reference/get_efo_fiscal.md),
-[`get_monthly_profiles()`](https://charlescoverdale.github.io/obr/reference/get_monthly_profiles.md),
-[`list_efo_economy_measures()`](https://charlescoverdale.github.io/obr/reference/list_efo_economy_measures.md),
-[`obr_efo_catalogue()`](https://charlescoverdale.github.io/obr/reference/obr_efo_catalogue.md)
+[`obr_efo_catalogue()`](https://charlescoverdale.github.io/obr/reference/obr_efo_catalogue.md),
+[`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md)
 
 ## Examples
 
@@ -98,54 +129,33 @@ Other EFO:
 # \donttest{
 op <- options(obr.cache_dir = tempdir())
 try({
-  # Components of net borrowing
-  get_efo_table("6.5")
-
-  # CPI inflation by category, by calendar year
-  get_efo_table("1.19", period_type = "calendar_year")
-
-  # Table 6.1 has the same rows for each part of the public sector
-  spending <- get_efo_table("6.1")
-  spending[spending$series == "Consumption", ]
-
-  # An earlier edition
+  # How borrowing adds up, in one edition
   get_efo_table("6.5", vintage = "October 2024")
+
+  # CPI inflation by financial year
+  prices <- get_efo_table("1.7", period_type = "fiscal_year")
+  prices[prices$series == "CPI" & prices$metric_type == "yoy_pct", ]
 })
-#> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> # obr_tbl: 56 rows x 7 cols
-#> # Source:       OBR Economic and Fiscal Outlook, October 2024
-#> # URL:          https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Retrieved:    2026-12-27 07:29:22 UTC
-#> # File MD5:     e647b168d466
-#> # Package:      obr 0.6.3.9000
-#> # Note:         OBR table 6.5 Components of net borrowing
+#> ℹ Downloading the October 2024 EFO fiscal tables from the OBR.
+#> ℹ Downloading the EFO economy tables from the OBR.
+#> # obr_tbl: 24 rows x 7 cols
+#> # Source:     OBR Economic and Fiscal Outlook, October 2026
+#> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
+#> # Downloaded: 2026-12-29
+#> # Note:       Table 1.7 Inflation
 #> 
-#>     period period_type              series metric_type    value   unit
-#> 1  2023-24 fiscal_year    Current receipts       level 1100.811 gbp_bn
-#> 2  2024-25 fiscal_year    Current receipts       level 1148.687 gbp_bn
-#> 3  2025-26 fiscal_year    Current receipts       level 1229.480 gbp_bn
-#> 4  2026-27 fiscal_year    Current receipts       level 1290.534 gbp_bn
-#> 5  2027-28 fiscal_year    Current receipts       level 1345.979 gbp_bn
-#> 6  2028-29 fiscal_year    Current receipts       level 1389.767 gbp_bn
-#> 7  2029-30 fiscal_year    Current receipts       level 1439.914 gbp_bn
-#> 8  2023-24 fiscal_year Current expenditure       level 1087.805 gbp_bn
-#> 9  2024-25 fiscal_year Current expenditure       level 1134.438 gbp_bn
-#> 10 2025-26 fiscal_year Current expenditure       level 1182.846 gbp_bn
-#>           heading
-#> 1  Current budget
-#> 2  Current budget
-#> 3  Current budget
-#> 4  Current budget
-#> 5  Current budget
-#> 6  Current budget
-#> 7  Current budget
-#> 8  Current budget
-#> 9  Current budget
-#> 10 Current budget
-#> # ... with 46 more rows
+#>     period period_type series metric_type     value unit             heading
+#> 46 2008-09 fiscal_year    CPI     yoy_pct 3.7692248  pct Year-on-year growth
+#> 47 2009-10 fiscal_year    CPI     yoy_pct 2.2387477  pct Year-on-year growth
+#> 48 2010-11 fiscal_year    CPI     yoy_pct 3.5112380  pct Year-on-year growth
+#> 49 2011-12 fiscal_year    CPI     yoy_pct 4.3005446  pct Year-on-year growth
+#> 50 2012-13 fiscal_year    CPI     yoy_pct 2.6538215  pct Year-on-year growth
+#> 51 2013-14 fiscal_year    CPI     yoy_pct 2.3043253  pct Year-on-year growth
+#> 52 2014-15 fiscal_year    CPI     yoy_pct 1.0507486  pct Year-on-year growth
+#> 53 2015-16 fiscal_year    CPI     yoy_pct 0.1013485  pct Year-on-year growth
+#> 54 2016-17 fiscal_year    CPI     yoy_pct 1.1074606  pct Year-on-year growth
+#> 55 2017-18 fiscal_year    CPI     yoy_pct 2.8249160  pct Year-on-year growth
+#> # ... with 14 more rows
 options(op)
 # }
 ```

@@ -1,7 +1,9 @@
-# Clear cached OBR files
+# Delete the files that obr has saved
 
-Deletes all files downloaded and cached by the obr package. The next
-function call will re-download fresh data from the OBR website.
+The package saves each workbook it downloads and uses the saved copy for
+seven days. This deletes the copies, so the next call downloads again.
+To replace one file only, use `refresh = TRUE` in the function that
+reads it.
 
 ## Usage
 
@@ -11,28 +13,34 @@ clear_cache()
 
 ## Value
 
-Invisibly returns `NULL`.
+`NULL`, invisibly.
 
 ## Details
 
-Files are cached in `tools::R_user_dir("obr", "cache")`, or the
-directory set with `options(obr.cache_dir = )`. Each edition of a
-publication is cached separately, and a cached file is used for 7 days
-before it is downloaded again, because the OBR sometimes corrects an
-edition after publishing it; set `options(obr.cache_ttl = )` to a number
-of hours to change this. If the OBR's website cannot be reached, the
-newest copy you have is used, with a warning that names its edition.
+Two options change how files are saved:
 
-In a folder set with `options(obr.cache_dir = )`, only files that obr
-downloaded are deleted. Anything else there is left alone.
+- `options(obr.cache_dir = "data/obr")` saves them in that folder. The
+  default is `tools::R_user_dir("obr", "cache")`. In a folder of your
+  own, only files that obr downloaded are deleted.
+
+- `options(obr.cache_ttl = 24)` uses a copy for that number of hours.
+  `Inf` never downloads the same edition twice.
+
+Neither option stops a new edition from being used once the OBR
+publishes it. To keep to one, name it with `vintage` in
+[`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
+or
+[`obr_headroom()`](https://charlescoverdale.github.io/obr/reference/obr_headroom.md).
+The other functions have no such argument.
+
+If the OBR's website cannot be reached, the newest saved copy is used
+however old it is, with a warning that gives its edition and date.
 
 ## Examples
 
 ``` r
-# \donttest{
 op <- options(obr.cache_dir = file.path(tempdir(), "obr"))
 clear_cache()
-#> Removed 0 cached files.
+#> Deleted 0 saved files.
 options(op)
-# }
 ```

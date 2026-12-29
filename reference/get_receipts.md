@@ -1,9 +1,9 @@
-# Get public sector receipts by tax type
+# Get public sector receipts by tax
 
-Downloads (and caches) the OBR's Public Finances Databank and returns
-public sector current receipts by tax in GBP billion, from 1999-00 to
-the end of the forecast. The last two series, "Public sector current
-receipts" and "National accounts taxes", are totals.
+What each tax and other source of income brings in, by financial year
+from 1999-00 to the end of the latest forecast, in GBP billion. The last
+two series, "Public sector current receipts" and "National accounts
+taxes", are totals, so do not add up the whole column.
 
 ## Usage
 
@@ -15,21 +15,20 @@ get_receipts(refresh = FALSE)
 
 - refresh:
 
-  Logical. If `TRUE`, download again even if a cached copy exists.
-  Defaults to `FALSE`.
+  If `TRUE`, download the file again even if there is a saved copy.
 
 ## Value
 
-An `obr_tbl` with the columns described in
+An
+[obr_tbl](https://charlescoverdale.github.io/obr/reference/obr_tbl.md)
+with the columns described in
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
-`unit` is `"gbp_bn"`. Rows with `is_forecast` `TRUE` are OBR forecasts.
+`unit` is `"gbp_bn"`.
 
 ## See also
 
 Other public finances:
-[`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_expenditure.md),
 [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
-[`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnd.md),
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
 
 ## Examples
@@ -39,39 +38,37 @@ Other public finances:
 op <- options(obr.cache_dir = tempdir())
 try({
   receipts <- get_receipts()
-  receipts[grepl("income tax", receipts$series, ignore.case = TRUE), ]
+  receipts[receipts$series == "VAT (net of VAT refunds)", ]
 })
-#> ℹ Loading from cache. Use `refresh = TRUE` to re-download.
-#> # obr_tbl: 99 rows x 7 cols
-#> # Source:       OBR Public Finances Databank, November 2026
-#> # URL:          https://obr.uk/download/public-finances-databank-november-2026/
-#> # Retrieved:    2026-12-27 07:29:25 UTC
-#> # File MD5:     810ca33dbad2
-#> # Package:      obr 0.6.3.9000
+#> ℹ Using the Public Finances Databank saved on 2026-12-29.
+#> # obr_tbl: 33 rows x 7 cols
+#> # Source:     OBR Public Finances Databank, November 2026
+#> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
+#> # Downloaded: 2026-12-29
 #> 
-#>      period period_type                             series metric_type   value
-#> 463 1999-00 fiscal_year Pay as your earn (PAYE) income tax       level  80.320
-#> 464 2000-01 fiscal_year Pay as your earn (PAYE) income tax       level  89.778
-#> 465 2001-02 fiscal_year Pay as your earn (PAYE) income tax       level  92.128
-#> 466 2002-03 fiscal_year Pay as your earn (PAYE) income tax       level  94.681
-#> 467 2003-04 fiscal_year Pay as your earn (PAYE) income tax       level 100.323
-#> 468 2004-05 fiscal_year Pay as your earn (PAYE) income tax       level 107.546
-#> 469 2005-06 fiscal_year Pay as your earn (PAYE) income tax       level 114.908
-#> 470 2006-07 fiscal_year Pay as your earn (PAYE) income tax       level 123.424
-#> 471 2007-08 fiscal_year Pay as your earn (PAYE) income tax       level 131.866
-#> 472 2008-09 fiscal_year Pay as your earn (PAYE) income tax       level 126.418
-#>       unit is_forecast
-#> 463 gbp_bn       FALSE
-#> 464 gbp_bn       FALSE
-#> 465 gbp_bn       FALSE
-#> 466 gbp_bn       FALSE
-#> 467 gbp_bn       FALSE
-#> 468 gbp_bn       FALSE
-#> 469 gbp_bn       FALSE
-#> 470 gbp_bn       FALSE
-#> 471 gbp_bn       FALSE
-#> 472 gbp_bn       FALSE
-#> # ... with 89 more rows
+#>     period period_type                   series metric_type  value   unit
+#> 1  1999-00 fiscal_year VAT (net of VAT refunds)       level 56.923 gbp_bn
+#> 2  2000-01 fiscal_year VAT (net of VAT refunds)       level 59.040 gbp_bn
+#> 3  2001-02 fiscal_year VAT (net of VAT refunds)       level 61.738 gbp_bn
+#> 4  2002-03 fiscal_year VAT (net of VAT refunds)       level 63.988 gbp_bn
+#> 5  2003-04 fiscal_year VAT (net of VAT refunds)       level 70.460 gbp_bn
+#> 6  2004-05 fiscal_year VAT (net of VAT refunds)       level 72.311 gbp_bn
+#> 7  2005-06 fiscal_year VAT (net of VAT refunds)       level 73.303 gbp_bn
+#> 8  2006-07 fiscal_year VAT (net of VAT refunds)       level 78.903 gbp_bn
+#> 9  2007-08 fiscal_year VAT (net of VAT refunds)       level 80.853 gbp_bn
+#> 10 2008-09 fiscal_year VAT (net of VAT refunds)       level 75.817 gbp_bn
+#>    is_forecast
+#> 1        FALSE
+#> 2        FALSE
+#> 3        FALSE
+#> 4        FALSE
+#> 5        FALSE
+#> 6        FALSE
+#> 7        FALSE
+#> 8        FALSE
+#> 9        FALSE
+#> 10       FALSE
+#> # ... with 23 more rows
 options(op)
 # }
 ```

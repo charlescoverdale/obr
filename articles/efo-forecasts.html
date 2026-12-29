@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Working with EFO forecasts • obr</title>
+<title>Working with the detailed forecast • obr</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Working with EFO forecasts">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Working with the detailed forecast">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,10 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/efo-forecasts.html">Working with EFO forecasts</a></li>
-    <li><a class="dropdown-item" href="../articles/vintages.html">Pinning to a specific OBR publication</a></li>
-    <li><a class="dropdown-item" href="../articles/policy-measures.html">Tracking fiscal policy measures since 1970</a></li>
-    <li><a class="dropdown-item" href="../articles/forecast-revisions.html">Anatomy of a forecast revision</a></li>
+<li><a class="dropdown-item" href="../articles/efo-forecasts.html">Working with the detailed forecast</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -58,7 +55,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Working with EFO forecasts</h1>
+      <h1>Working with the detailed forecast</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/obr/blob/main/vignettes/efo-forecasts.Rmd" class="external-link"><code>vignettes/efo-forecasts.Rmd</code></a></small>
@@ -69,14 +66,14 @@
     
 <!-- The .Rmd file is made from the .Rmd.orig file by precompute.R. Edit that one. -->
 <p>The OBR publishes its forecast in the <em>Economic and Fiscal
-Outlook</em> (EFO), at each Budget and at the Spring forecast. The
-detailed numbers are in Excel workbooks. This guide shows how to read
-them and how to pick out the series you want.</p>
+Outlook</em> (EFO), at each Budget and each spring forecast. The
+detailed numbers are in Excel workbooks. This guide shows how to find a
+table, pick out the series you want, and compare editions.</p>
 <div class="section level2">
 <h2 id="finding-a-table">Finding a table<a class="anchor" aria-label="anchor" href="#finding-a-table"></a>
 </h2>
-<p><code><a href="../reference/obr_efo_catalogue.html">obr_efo_catalogue()</a></code> lists the tables the package can
-read: 17 on the public finances and 22 on the economy.</p>
+<p><code><a href="../reference/obr_efo_catalogue.html">obr_efo_catalogue()</a></code> lists the tables that the package
+can read: 17 on the public finances and 22 on the economy.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/obr/">obr</a></span><span class="op">)</span></span>
 <span></span>
@@ -89,17 +86,15 @@ read: 17 on the public finances and 22 on the economy.</p>
 <span><span class="co">#&gt; 25      6.3           General government transactions by economic category</span></span>
 <span><span class="co">#&gt; 26      6.4 Public sector transactions by sub-sector and economic category</span></span>
 <span><span class="co">#&gt; 27      6.5                                    Components of net borrowing</span></span></code></pre></div>
-<p><code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> reads one of them from the newest
-EFO.</p>
+<p><code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> reads one of them. Name the edition with
+<code>vintage</code>, or leave it out for the newest.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.5"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.5"</span>, vintage <span class="op">=</span> <span class="st">"October 2026"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # obr_tbl: 48 rows x 7 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     09851806b48f</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
-<span><span class="co">#&gt; # Note:         OBR table 6.5 Components of net borrowing</span></span>
+<span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
+<span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Note:       Table 6.5 Components of net borrowing</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period period_type              series metric_type    value   unit        heading</span></span>
 <span><span class="co">#&gt; 1  2026-27 fiscal_year    Current receipts       level 1315.971 gbp_bn Current budget</span></span>
@@ -113,9 +108,8 @@ EFO.</p>
 <span><span class="co">#&gt; 9  2028-29 fiscal_year Current expenditure       level 1370.322 gbp_bn Current budget</span></span>
 <span><span class="co">#&gt; 10 2029-30 fiscal_year Current expenditure       level 1408.826 gbp_bn Current budget</span></span>
 <span><span class="co">#&gt; # ... with 38 more rows</span></span></code></pre></div>
-<p><code><a href="../reference/get_efo_fiscal.html">get_efo_fiscal()</a></code> is a shortcut for this table.
-<code><a href="../reference/get_efo_economy.html">get_efo_economy()</a></code> is one for inflation, the labour market
-and the output gap.</p>
+<p>The lines at the top say which file the numbers came from. They stay
+with the table if you take part of it.</p>
 </div>
 <div class="section level2">
 <h2 id="the-columns">The columns<a class="anchor" aria-label="anchor" href="#the-columns"></a>
@@ -133,16 +127,15 @@ and the output gap.</p>
 <tr class="odd">
 <td><code>period</code></td>
 <td>
-<code>"2026-27"</code>, <code>"2026Q4"</code>, <code>"2026"</code>
-or <code>"2026-10"</code>
+<code>"2026-27"</code>, <code>"2026Q4"</code> or
+<code>"2026"</code>
 </td>
 </tr>
 <tr class="even">
 <td><code>period_type</code></td>
 <td>
 <code>"fiscal_year"</code>, <code>"quarter"</code>,
-<code>"calendar_year"</code>, <code>"month"</code> and a few rarer
-ones</td>
+<code>"calendar_year"</code>, and rarer ones in two tables</td>
 </tr>
 <tr class="odd">
 <td><code>series</code></td>
@@ -163,8 +156,8 @@ ones</td>
 <tr class="even">
 <td><code>unit</code></td>
 <td>
-<code>"gbp_bn"</code>, <code>"gbp_mn"</code>, <code>"pct"</code>,
-<code>"index"</code>, <code>"count_k"</code> (thousands) and others</td>
+<code>"gbp_bn"</code>, <code>"pct"</code>, <code>"index"</code>,
+<code>"count_k"</code> (thousands) and others</td>
 </tr>
 <tr class="odd">
 <td><code>heading</code></td>
@@ -174,9 +167,8 @@ ones</td>
 </tr>
 </tbody>
 </table>
-<p><code><a href="../reference/get_forecasts.html">get_forecasts()</a></code>, <code><a href="../reference/get_public_finances.html">get_public_finances()</a></code> and
-the welfare functions use the same columns without
-<code>heading</code>.</p>
+<p><code><a href="../reference/get_forecasts.html">get_forecasts()</a></code> and <code><a href="../reference/get_public_finances.html">get_public_finances()</a></code>
+use the same columns without <code>heading</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="one-name-several-series">One name, several series<a class="anchor" aria-label="anchor" href="#one-name-several-series"></a>
@@ -184,15 +176,13 @@ the welfare functions use the same columns without
 <p>Many of the OBR’s tables use the same name more than once. In the
 inflation table, “CPI” is both a rate and an index:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">inflation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_economy.html">get_efo_economy</a></span><span class="op">(</span><span class="st">"inflation"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">inflation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"1.7"</span>, vintage <span class="op">=</span> <span class="st">"October 2026"</span><span class="op">)</span></span>
 <span><span class="va">inflation</span><span class="op">[</span><span class="va">inflation</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"CPI"</span> <span class="op">&amp;</span> <span class="va">inflation</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2027Q4"</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt; # obr_tbl: 2 rows x 7 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     bd587076a435</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
-<span><span class="co">#&gt; # Note:         OBR table 1.7 Inflation</span></span>
+<span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
+<span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Note:       Table 1.7 Inflation</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;      period period_type series metric_type      value  unit             heading</span></span>
 <span><span class="co">#&gt; 265  2027Q4     quarter    CPI     yoy_pct   2.890205   pct Year-on-year growth</span></span>
@@ -203,31 +193,27 @@ inflation table, “CPI” is both a rate and an index:</p>
 <code class="sourceCode R"><span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="va">inflation</span><span class="op">[</span><span class="va">inflation</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"CPI"</span> <span class="op">&amp;</span> <span class="va">inflation</span><span class="op">$</span><span class="va">metric_type</span> <span class="op">==</span> <span class="st">"yoy_pct"</span>, <span class="op">]</span></span>
 <span><span class="va">cpi</span><span class="op">[</span><span class="va">cpi</span><span class="op">$</span><span class="va">period</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2026Q4"</span>, <span class="st">"2027Q4"</span>, <span class="st">"2028Q4"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; # obr_tbl: 3 rows x 3 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     bd587076a435</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
-<span><span class="co">#&gt; # Note:         OBR table 1.7 Inflation</span></span>
+<span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
+<span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Note:       Table 1.7 Inflation</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period    value unit</span></span>
 <span><span class="co">#&gt; 261 2026Q4 3.523087  pct</span></span>
 <span><span class="co">#&gt; 265 2027Q4 2.890205  pct</span></span>
 <span><span class="co">#&gt; 269 2028Q4 1.913753  pct</span></span></code></pre></div>
-<p>In the fiscal tables the same thing happens with sub-sectors. Table
+<p>The fiscal tables do the same with parts of the public sector. Table
 6.1 has several rows called “Consumption”, told apart by
 <code>heading</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">spending</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.1"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">spending</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.1"</span>, vintage <span class="op">=</span> <span class="st">"October 2026"</span><span class="op">)</span></span>
 <span><span class="va">spending</span><span class="op">[</span><span class="va">spending</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Consumption"</span> <span class="op">&amp;</span> <span class="va">spending</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2026-27"</span>,</span>
 <span>         <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"series"</span>, <span class="st">"heading"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; # obr_tbl: 3 rows x 3 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     09851806b48f</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
-<span><span class="co">#&gt; # Note:         OBR table 6.1 Breakdown of expenditure forecast by sector and economic category</span></span>
+<span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
+<span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Note:       Table 6.1 Breakdown of expenditure forecast by sector and economic category</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;          series                      heading       value</span></span>
 <span><span class="co">#&gt; 7   Consumption Central Government &gt; Current 486.5142359</span></span>
@@ -237,20 +223,18 @@ inflation table, “CPI” is both a rate and an index:</p>
 <div class="section level2">
 <h2 id="quarters-and-years">Quarters and years<a class="anchor" aria-label="anchor" href="#quarters-and-years"></a>
 </h2>
-<p>The economy tables hold quarterly, calendar-year and fiscal-year
-figures. You get the quarterly ones unless you ask for others. The
+<p>Most economy tables hold figures for quarters, calendar years and
+financial years. You get the quarters unless you ask for others. The
 annual figures are the OBR’s own.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">annual</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_economy.html">get_efo_economy</a></span><span class="op">(</span><span class="st">"inflation"</span>, period_type <span class="op">=</span> <span class="st">"fiscal_year"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">annual</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"1.7"</span>, vintage <span class="op">=</span> <span class="st">"October 2026"</span>, period_type <span class="op">=</span> <span class="st">"fiscal_year"</span><span class="op">)</span></span>
 <span><span class="va">annual</span><span class="op">[</span><span class="va">annual</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"CPI"</span> <span class="op">&amp;</span> <span class="va">annual</span><span class="op">$</span><span class="va">metric_type</span> <span class="op">==</span> <span class="st">"yoy_pct"</span> <span class="op">&amp;</span> <span class="va">annual</span><span class="op">$</span><span class="va">period</span> <span class="op">&gt;=</span> <span class="st">"2025-26"</span>,</span>
 <span>       <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; # obr_tbl: 7 rows x 2 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, October 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     bd587076a435</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
-<span><span class="co">#&gt; # Note:         OBR table 1.7 Inflation</span></span>
+<span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
+<span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Note:       Table 1.7 Inflation</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period    value</span></span>
 <span><span class="co">#&gt; 63 2025-26 3.445116</span></span>
@@ -262,21 +246,56 @@ annual figures are the OBR’s own.</p>
 <span><span class="co">#&gt; 69 2031-32 1.999932</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="comparing-two-editions">Comparing two editions<a class="anchor" aria-label="anchor" href="#comparing-two-editions"></a>
+</h2>
+<p>Read the table twice and match the rows on <code>period</code>,
+<code>heading</code> and <code>series</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">before</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.5"</span>, vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span></span>
+<span><span class="va">after</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"6.5"</span>, vintage <span class="op">=</span> <span class="st">"October 2026"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">before</span>, <span class="va">after</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"heading"</span>, <span class="st">"series"</span><span class="op">)</span>, suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_2024"</span>, <span class="st">"_2026"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">both</span><span class="op">$</span><span class="va">change</span> <span class="op">&lt;-</span> <span class="va">both</span><span class="op">$</span><span class="va">value_2026</span> <span class="op">-</span> <span class="va">both</span><span class="op">$</span><span class="va">value_2024</span></span>
+<span><span class="va">both</span><span class="op">[</span><span class="va">both</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value_2024"</span>, <span class="st">"value_2026"</span>, <span class="st">"change"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     period value_2024 value_2026    change</span></span>
+<span><span class="co">#&gt; 1  2026-27   88.45967  133.19601 44.736336</span></span>
+<span><span class="co">#&gt; 8  2027-28   72.16790  111.98047 39.812572</span></span>
+<span><span class="co">#&gt; 15 2028-29   71.90672   99.53613 27.629411</span></span>
+<span><span class="co">#&gt; 22 2029-30   70.58379   73.78046  3.196675</span></span></code></pre></div>
+<p>For 2026-27 the forecast rose by GBP 44.7bn in two years.</p>
+<p>Check what <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> left out. The OBR sometimes renames a
+series, and a renamed one matches nothing:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">before</span><span class="op">$</span><span class="va">series</span>, <span class="va">after</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Surplus on current budget"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">after</span><span class="op">$</span><span class="va">series</span>, <span class="va">before</span><span class="op">$</span><span class="va">series</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Current budget deficit"</span></span></code></pre></div>
+<p>Here the surplus on the current budget became a deficit, so the sign
+changed as well as the name. <code><a href="../reference/obr_headroom.html">obr_headroom()</a></code> allows for
+that.</p>
+<p>The numbers of the tables move too. <code>table_id</code> means the
+same table in every edition, except for Table 6.6, where the OBR changed
+the contents (see <code><a href="../reference/get_efo_table.html">?get_efo_table</a></code>). A message says when the
+OBR’s own number was different:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">income</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"1.12"</span>, vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ Using the October 2024 EFO economy tables saved on 2026-12-28.</span></span>
+<span><span class="co">#&gt; ℹ Household disposable income (table 1.12) is table 1.13 in the October 2024 edition.</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="joining-the-forecast-to-the-past">Joining the forecast to the past<a class="anchor" aria-label="anchor" href="#joining-the-forecast-to-the-past"></a>
 </h2>
-<p>The EFO tables start in the current year or the one before. The
-Public Finances Databank has the long run of outturn, followed by the
-same forecast, and its <code>is_forecast</code> column tells them
+<p>The EFO tables on the public finances start in the current year or a
+little before. The Public Finances Databank has the past since 1946,
+followed by the same forecast. <code>is_forecast</code> tells them
 apart.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">borrowing</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_psnb.html">get_psnb</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">borrowing</span><span class="op">[</span><span class="va">borrowing</span><span class="op">$</span><span class="va">period</span> <span class="op">&gt;=</span> <span class="st">"2023-24"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"is_forecast"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; # obr_tbl: 9 rows x 3 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Public Finances Databank, November 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/public-finances-databank-november-2026/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:42:10 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     810ca33dbad2</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
+<span><span class="co">#&gt; # Source:     OBR Public Finances Databank, November 2026</span></span>
+<span><span class="co">#&gt; # Address:    https://obr.uk/download/public-finances-databank-november-2026/</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period     value is_forecast</span></span>
 <span><span class="co">#&gt; 78 2023-24 135.23400       FALSE</span></span>
@@ -290,35 +309,40 @@ apart.</p>
 <span><span class="co">#&gt; 86 2031-32  68.33916        TRUE</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="comparing-two-editions">Comparing two editions<a class="anchor" aria-label="anchor" href="#comparing-two-editions"></a>
+<h2 id="making-it-repeatable">Making it repeatable<a class="anchor" aria-label="anchor" href="#making-it-repeatable"></a>
 </h2>
-<p><code><a href="../reference/obr_compare_vintages.html">obr_compare_vintages()</a></code> lines up the same table in two
-editions. It says which series are in only one of them.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/obr_compare_vintages.html">obr_compare_vintages</a></span><span class="op">(</span><span class="st">"October 2024"</span>, <span class="st">"March 2026"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ Loading from cache. Use `refresh = TRUE` to re-download.</span></span>
-<span><span class="co">#&gt; ℹ Loading from cache. Use `refresh = TRUE` to re-download.</span></span>
-<span><span class="co">#&gt; Some series are not in both editions, so are left out:</span></span>
-<span><span class="co">#&gt; • only in October 2024 (1): "surplus on current budget"</span></span>
-<span><span class="co">#&gt; • only in March 2026 (1): "current budget deficit"</span></span>
-<span><span class="va">change</span><span class="op">[</span><span class="va">change</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Net borrowing"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value_a"</span>, <span class="st">"value_b"</span>, <span class="st">"revision"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # obr_tbl: 5 rows x 4 cols</span></span>
-<span><span class="co">#&gt; # Source:       OBR Economic and Fiscal Outlook, March 2026</span></span>
-<span><span class="co">#&gt; # URL:          https://obr.uk/download/march-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Retrieved:    2026-12-26 09:37:27 GMT</span></span>
-<span><span class="co">#&gt; # File MD5:     5b5eeaf79b96</span></span>
-<span><span class="co">#&gt; # Package:      obr 0.6.3.9000</span></span>
-<span><span class="co">#&gt; # Note:         value_a is October 2024 (https://obr.uk/download/october-2024-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/), value_b is March 2026; revision = value_b - value_a.</span></span>
+<p>Three things help an analysis give the same numbers next year:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Name the edition</strong> with <code>vintage</code>. The
+databank, the forecasts database and the policy measures have no such
+argument, because the OBR replaces those files. Save the numbers you
+used.</li>
+<li>
+<strong>Record the source.</strong> <code>attr(x, "source")</code>
+has the edition, the address, when the file was downloaded, and its MD5
+fingerprint, which changes if the OBR changes the file.</li>
+<li>
+<strong>Keep the files.</strong>
+<code>options(obr.cache_dir = "data/obr", obr.cache_ttl = Inf)</code>
+saves them in a folder of your project, and an edition that you name is
+not downloaded again. Without a name you still get a new edition when
+there is one.</li>
+</ol>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">after</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"publication"</span>, <span class="st">"vintage"</span>, <span class="st">"file_md5"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; $publication</span></span>
+<span><span class="co">#&gt; [1] "Economic and Fiscal Outlook"</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     period   value_a   value_b  revision</span></span>
-<span><span class="co">#&gt; 31 2025-26 105.57651 132.73508 27.158562</span></span>
-<span><span class="co">#&gt; 32 2026-27  88.45967 115.46142 27.001754</span></span>
-<span><span class="co">#&gt; 33 2027-28  72.16790  96.46737 24.299469</span></span>
-<span><span class="co">#&gt; 34 2028-29  71.90672  86.01563 14.108919</span></span>
-<span><span class="co">#&gt; 35 2029-30  70.58379  63.40344 -7.180343</span></span></code></pre></div>
-<p>The economy tables can be read from March 2020 onwards and the fiscal
-tables from March 2024. Earlier editions did not have them in this form.
-<code><a href="../articles/vintages.html">vignette("vintages")</a></code> has more on editions.</p>
+<span><span class="co">#&gt; $vintage</span></span>
+<span><span class="co">#&gt; [1] "October 2026"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $file_md5</span></span>
+<span><span class="co">#&gt; [1] "09851806b48ffa5381c120a94d390634"</span></span></code></pre></div>
+<p>The economy tables can be read from March 2020 and the fiscal tables
+from March 2024. All the editions are listed at <a href="https://obr.uk/efo/" class="external-link uri">https://obr.uk/efo/</a>. For
+earlier forecasts of the main series, use <code><a href="../reference/get_forecasts.html">get_forecasts()</a></code>,
+which goes back to 1970 for borrowing.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
