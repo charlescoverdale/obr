@@ -36,7 +36,7 @@ get_efo_table("6.5", vintage = "October 2026")
 #> # obr_tbl: 48 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Downloaded: 2026-12-28
+#> # Downloaded: 2026-12-25
 #> # Note:       Table 6.5 Components of net borrowing
 #> 
 #>     period period_type              series metric_type    value   unit        heading
@@ -85,7 +85,7 @@ inflation[inflation$series == "CPI" & inflation$period == "2027Q4", ]
 #> # obr_tbl: 2 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-28
+#> # Downloaded: 2026-12-25
 #> # Note:       Table 1.7 Inflation
 #> 
 #>      period period_type series metric_type      value  unit             heading
@@ -102,7 +102,7 @@ cpi[cpi$period %in% c("2026Q4", "2027Q4", "2028Q4"), c("period", "value", "unit"
 #> # obr_tbl: 3 rows x 3 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-28
+#> # Downloaded: 2026-12-25
 #> # Note:       Table 1.7 Inflation
 #> 
 #>     period    value unit
@@ -122,7 +122,7 @@ spending[spending$series == "Consumption" & spending$period == "2026-27",
 #> # obr_tbl: 3 rows x 3 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Downloaded: 2026-12-28
+#> # Downloaded: 2026-12-25
 #> # Note:       Table 6.1 Breakdown of expenditure forecast by sector and economic category
 #> 
 #>          series                      heading       value
@@ -145,7 +145,7 @@ annual[annual$series == "CPI" & annual$metric_type == "yoy_pct" & annual$period 
 #> # obr_tbl: 7 rows x 2 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-28
+#> # Downloaded: 2026-12-25
 #> # Note:       Table 1.7 Inflation
 #> 
 #>     period    value
@@ -205,8 +205,8 @@ A message says when the OBR’s own number was different:
 ``` r
 
 income <- get_efo_table("1.12", vintage = "October 2024")
-#> ℹ Using the October 2024 EFO economy tables saved on 2026-12-28.
-#> ℹ Household disposable income (table 1.12) is table 1.13 in the October 2024 edition.
+#> ℹ Downloading the October 2024 EFO economy tables from the OBR.
+#> ℹ Household disposable income (table 1.12) is on sheet 1.13 in the October 2024 edition.
 ```
 
 ## Joining the forecast to the past
@@ -222,7 +222,7 @@ borrowing[borrowing$period >= "2023-24", c("period", "value", "is_forecast")]
 #> # obr_tbl: 9 rows x 3 cols
 #> # Source:     OBR Public Finances Databank, November 2026
 #> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
-#> # Downloaded: 2026-12-28
+#> # Downloaded: 2026-12-29
 #> 
 #>     period     value is_forecast
 #> 78 2023-24 135.23400       FALSE

@@ -25,6 +25,13 @@ with the columns described in
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
 `unit` is `"gbp_bn"`.
 
+## Details
+
+Receipts are counted in the year the tax is due (accrued), as in the
+national accounts, not when it is paid. HMRC's monthly figures count
+cash, so the two differ: VAT most of all in 2020-21, when businesses
+could pay later.
+
 ## See also
 
 Other public finances:

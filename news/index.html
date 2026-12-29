@@ -39,6 +39,13 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="obr-development-version">obr (development version)<a class="anchor" aria-label="anchor" href="#obr-development-version"></a></h2>
 <div class="section level3">
+<h3 id="a-row-with-no-year-is-no-longer-dropped-without-a-word-development-version">A row with no year is no longer dropped without a word<a class="anchor" aria-label="anchor" href="#a-row-with-no-year-is-no-longer-dropped-without-a-word-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> warns when the OBR has left the period of a row or column of figures blank. It happens once in the 19 files tested, the editions from March 2020 to October 2026: household income in November 2020 has no label on its last row, for 2025, and the package left the row out in silence.</li>
+<li>The help now says that receipts are counted when tax is due and not when it is paid, that the ONS has newer figures for borrowing than the databank, and that the database of policy measures lists some measures on several lines.</li>
+<li>The README gives the OBR’s own figure for its typical miss, GBP 34bn, beside the package’s.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="cut-to-thirteen-functions-development-version">Cut to thirteen functions<a class="anchor" aria-label="anchor" href="#cut-to-thirteen-functions-development-version"></a></h3>
 <p>The package had 32 functions. It now has 13, for the four things people come to the Office for Budget Responsibility (OBR) for: the public finances since 1946, every past forecast, the detailed tables of any recent forecast, and the measures in each Budget. The rest were shortcuts to those, or read files that few people use. With less to keep up, it is quicker to repair when the OBR changes a file.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>

@@ -103,8 +103,9 @@ title("Public sector net borrowing (dotted: forecast)", adj = 0, font.main = 1)
 dotted](reference/figures/README-borrowing-1.png)
 
 Borrowing reached 14.7 per cent of GDP in the first year of the
-pandemic. It was 4.4 per cent in 2025-26, and the OBR expects 1.8 per
-cent by 2031-32. The last surplus was in 2000-01.
+pandemic. It was 4.4 per cent in 2025-26 in the OBR’s November 2026
+file, and the OBR expects 1.8 per cent by 2031-32. The last surplus was
+in 2000-01.
 
 ### 2. Do the forecasts come true?
 
@@ -162,7 +163,11 @@ data.frame(
 ```
 
 GBP 14.5bn is not much. The typical (median) miss in the second example
-was 1.6 per cent of GDP, which would be about GBP 57bn in 2029-30.
+was 1.6 per cent of GDP, which would be about GBP 57bn in 2029-30. The
+OBR’s own figure for the typical miss three years ahead is lower, at GBP
+34bn ([October 2026
+forecast](https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/),
+paragraph 1.26). That is still more than twice the headroom.
 
 ### 4. Why did it shrink this year?
 

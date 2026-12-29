@@ -93,7 +93,7 @@ can read: 17 on the public finances and 22 on the economy.</p>
 <span><span class="co">#&gt; # obr_tbl: 48 rows x 7 cols</span></span>
 <span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
 <span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-25</span></span>
 <span><span class="co">#&gt; # Note:       Table 6.5 Components of net borrowing</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period period_type              series metric_type    value   unit        heading</span></span>
@@ -181,7 +181,7 @@ inflation table, “CPI” is both a rate and an index:</p>
 <span><span class="co">#&gt; # obr_tbl: 2 rows x 7 cols</span></span>
 <span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
 <span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
-<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-25</span></span>
 <span><span class="co">#&gt; # Note:       Table 1.7 Inflation</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;      period period_type series metric_type      value  unit             heading</span></span>
@@ -195,7 +195,7 @@ inflation table, “CPI” is both a rate and an index:</p>
 <span><span class="co">#&gt; # obr_tbl: 3 rows x 3 cols</span></span>
 <span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
 <span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
-<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-25</span></span>
 <span><span class="co">#&gt; # Note:       Table 1.7 Inflation</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period    value unit</span></span>
@@ -212,7 +212,7 @@ inflation table, “CPI” is both a rate and an index:</p>
 <span><span class="co">#&gt; # obr_tbl: 3 rows x 3 cols</span></span>
 <span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
 <span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/</span></span>
-<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-25</span></span>
 <span><span class="co">#&gt; # Note:       Table 6.1 Breakdown of expenditure forecast by sector and economic category</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;          series                      heading       value</span></span>
@@ -233,7 +233,7 @@ annual figures are the OBR’s own.</p>
 <span><span class="co">#&gt; # obr_tbl: 7 rows x 2 cols</span></span>
 <span><span class="co">#&gt; # Source:     OBR Economic and Fiscal Outlook, October 2026</span></span>
 <span><span class="co">#&gt; # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span></span>
-<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-25</span></span>
 <span><span class="co">#&gt; # Note:       Table 1.7 Inflation</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period    value</span></span>
@@ -279,8 +279,8 @@ the contents (see <code><a href="../reference/get_efo_table.html">?get_efo_table
 OBR’s own number was different:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">income</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_efo_table.html">get_efo_table</a></span><span class="op">(</span><span class="st">"1.12"</span>, vintage <span class="op">=</span> <span class="st">"October 2024"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ Using the October 2024 EFO economy tables saved on 2026-12-28.</span></span>
-<span><span class="co">#&gt; ℹ Household disposable income (table 1.12) is table 1.13 in the October 2024 edition.</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Downloading the October 2024 EFO economy tables from the OBR.</span></span>
+<span><span class="co">#&gt; ℹ Household disposable income (table 1.12) is on sheet 1.13 in the October 2024 edition.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="joining-the-forecast-to-the-past">Joining the forecast to the past<a class="anchor" aria-label="anchor" href="#joining-the-forecast-to-the-past"></a>
@@ -295,7 +295,7 @@ apart.</p>
 <span><span class="co">#&gt; # obr_tbl: 9 rows x 3 cols</span></span>
 <span><span class="co">#&gt; # Source:     OBR Public Finances Databank, November 2026</span></span>
 <span><span class="co">#&gt; # Address:    https://obr.uk/download/public-finances-databank-november-2026/</span></span>
-<span><span class="co">#&gt; # Downloaded: 2026-12-28</span></span>
+<span><span class="co">#&gt; # Downloaded: 2026-12-29</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     period     value is_forecast</span></span>
 <span><span class="co">#&gt; 78 2023-24 135.23400       FALSE</span></span>

@@ -70,6 +70,10 @@ matches. The columns are:
   Effect on the public finances in GBP million. Positive reduces
   borrowing.
 
+The OBR lists some measures on several lines that have the same words in
+every column. They are separate amounts, so add them up, and do not join
+tables on these columns.
+
 ## Details
 
 **The sign.** A positive number reduces borrowing and a negative number

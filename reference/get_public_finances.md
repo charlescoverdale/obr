@@ -58,8 +58,11 @@ with one row for each series and year, and columns:
 The databank joins outturn from the Office for National Statistics to
 the forecast in the latest *Economic and Fiscal Outlook*. `is_forecast`
 marks the forecast years, going by the OBR's note on the sheet. For
-history only, use `x[!x$is_forecast, ]`. The OBR updates the databank
-between forecasts, and outturn is revised.
+history only, use `x[!x$is_forecast, ]`.
+
+Outturn is revised, and the databank catches up only when the OBR next
+issues it. The ONS has newer figures every month: `ons_get("DZLS")` in
+the ons package gives borrowing.
 
 ## See also
 
