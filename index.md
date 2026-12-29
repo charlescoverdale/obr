@@ -1,37 +1,32 @@
 # obr
 
-Read the UK’s official forecasts and public finance statistics from the
-Office for Budget Responsibility (OBR) into R.
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
 
-## What is the OBR?
+Read the UK’s official economic and fiscal forecasts, and its public
+finance statistics, from the Office for Budget Responsibility (OBR) into
+R.
+
+## About the data
 
 The [Office for Budget Responsibility](https://obr.uk/) is the UK’s
-independent fiscal watchdog. HM Treasury decides how much to tax, spend
-and borrow. It also used to write the official forecast of how that
-would turn out. Since 2010 the OBR has written the forecast instead, so
-the people making the plans no longer mark their own work.
+independent fiscal watchdog. Since 2010 it has written the official
+forecasts of the economy and of government borrowing. They come out
+twice a year, in the *Economic and Fiscal Outlook*. Once a year it also
+says whether the government is on course to meet its fiscal rules, and
+by what margin. That margin is often called headroom.
 
-Twice a year its *Economic and Fiscal Outlook* (EFO) forecasts how much
-the government will borrow over the next five years. Once a year, at the
-Budget, it also says whether the government is on course to meet its own
-rules. The margin, or “headroom”, makes the headlines.
+The numbers are free, and come as Excel workbooks. `obr` downloads the
+workbooks and returns data frames, with one row for each number, its
+unit, and the file it came from. It handles these steps:
 
-All of the numbers are free to download. They come as Excel workbooks
-laid out for reading, not for analysis:
+- Each edition has a new address, and tables are renumbered between
+  editions
+- The same name can be used for an index and for a growth rate
+- The sign of a series can change from one edition to the next
 
-- **The files move.** Each edition has a new address
-- **The tables are renumbered.** Household disposable income was Table
-  1.13 in October 2024 and has been Table 1.12 since March 2025
-- **One name can mean several things.** “CPI” is both an inflation rate
-  and an index in the same table
-- **Signs change.** The table behind the headroom showed a surplus until
-  November 2025, and has shown a deficit since March 2026
-- **There are typing errors.** One table in the October 2026 edition has
-  a column for “2023-30”
-
-`obr` deals with all of this. It finds the current file, saves it, and
-returns a data frame with one row for each number, its unit, and a note
-of the file it came from.
+Files are saved on your computer after the first download.
 
 ## How is this different from what already exists?
 
@@ -89,18 +84,13 @@ borrowing$share <- 100 * borrowing$value / gdp$value[match(borrowing$period, gdp
 
 year <- as.numeric(substr(borrowing$period, 1, 4))
 past <- !borrowing$is_forecast
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(year[past], borrowing$share[past], type = "l", lwd = 2, col = "#1f4e79",
-     xlim = range(year), ylim = c(-5, 15), xlab = "", ylab = "Per cent of GDP")
-ahead <- year >= max(year[past])
-lines(year[ahead], borrowing$share[ahead], lwd = 2, lty = 3, col = "#1f4e79")
-abline(h = 0, col = "grey60")
-title("Public sector net borrowing (dotted: forecast)", adj = 0, font.main = 1)
 ```
 
 ![Line chart of UK public sector net borrowing as a share of GDP since
 1948, with the latest forecast
 dotted](reference/figures/README-borrowing-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/obr/blob/main/README.Rmd).)
 
 Borrowing reached 14.7 per cent of GDP in the first year of the
 pandemic. It was 4.4 per cent in 2025-26 in the OBR’s November 2026
@@ -121,13 +111,6 @@ panel[["2025-26"]][panel$forecast_date == "October 2026"] <- NA
 
 years <- names(panel)[names(panel) >= "2009-10" & names(panel) <= "2031-32"]
 x <- as.numeric(substr(years, 1, 4))
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-matplot(x, t(panel[years]), type = "l", lty = 1, col = "#b9c3cc",
-        ylim = c(-3, 20), xlab = "", ylab = "Per cent of GDP")
-abline(h = 0, col = "grey60")
-lines(year[past & year >= 2009], borrowing$share[past & year >= 2009], lwd = 3, col = "#1f4e79")
-legend("topright", c("Outturn", "Each forecast"), lwd = c(3, 1), col = c("#1f4e79", "#b9c3cc"), bty = "n")
-title("Public sector net borrowing", adj = 0, font.main = 1)
 ```
 
 ![Line chart of every OBR forecast of borrowing since June 2010 against

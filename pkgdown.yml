@@ -3,7 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   efo-forecasts: efo-forecasts.html
-last_built: 2026-12-29T11:13Z
+last_built: 2026-12-29T20:21Z
 urls:
   reference: https://charlescoverdale.github.io/obr/reference
   article: https://charlescoverdale.github.io/obr/articles
