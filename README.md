@@ -42,7 +42,7 @@ raw <- readxl::read_excel("efo.xlsx", sheet = "6.5", col_names = FALSE)
 obr_headroom()
 ```
 
-A search of CRAN in December 2026 found no other package that reads the OBR's files.
+We found no other package on CRAN that reads the OBR's files (December 2026), so we built `obr`. It finds the workbook and the table for you, for the latest edition or an older one.
 
 ## Installation
 
