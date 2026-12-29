@@ -99,7 +99,7 @@ stopifnot(names(share)[top] == "2020-21", share[[end]] < share[[last]], max(surp
           max(share) < 15, min(share) > -5)
 ```
 
-Borrowing reached `r fmt(share[top])` per cent of GDP in the first year of the pandemic. It was `r fmt(share[[last]])` per cent in `r last`, and the OBR expects `r fmt(share[[end]])` per cent by `r end`. The last surplus was in `r max(surplus)`.
+Borrowing reached `r fmt(share[top])` per cent of GDP in the first year of the pandemic. It was `r fmt(share[[last]])` per cent in `r last` in the OBR's `r attr(finances, "source")$vintage` file, and the OBR expects `r fmt(share[[end]])` per cent by `r end`. The last surplus was in `r max(surplus)`.
 
 ### 2. Do the forecasts come true?
 
@@ -159,10 +159,10 @@ room <- sapply(headroom, function(x) x$value[x$is_target_year])
 names(room) <- editions
 stopifnot(room[["October 2026"]] > 0, room[["October 2026"]] < room[["March 2026"]])
 typical <- median(abs(miss[ok])) / 100 * gdp$value[gdp$period == "2029-30"]
-stopifnot(typical > 3 * room[["October 2026"]])
+stopifnot(typical > 3 * room[["October 2026"]], 34 > 2 * room[["October 2026"]])
 ```
 
-GBP `r fmt(room[["October 2026"]])`bn is not much. The typical (median) miss in the second example was `r fmt(median(abs(miss[ok])))` per cent of GDP, which would be about GBP `r fmt(typical, 0)`bn in 2029-30.
+GBP `r fmt(room[["October 2026"]])`bn is not much. The typical (median) miss in the second example was `r fmt(median(abs(miss[ok])))` per cent of GDP, which would be about GBP `r fmt(typical, 0)`bn in 2029-30. The OBR's own figure for the typical miss three years ahead is lower, at GBP 34bn ([October 2026 forecast](https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/), paragraph 1.26). That is still more than twice the headroom.
 
 ### 4. Why did it shrink this year?
 

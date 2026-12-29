@@ -34,8 +34,11 @@ series start in 1946-47.
 The databank joins outturn from the Office for National Statistics to the
 forecast in the latest \emph{Economic and Fiscal Outlook}. \code{is_forecast} marks
 the forecast years, going by the OBR's note on the sheet. For history only,
-use \code{x[!x$is_forecast, ]}. The OBR updates the databank between forecasts,
-and outturn is revised.
+use \code{x[!x$is_forecast, ]}.
+
+Outturn is revised, and the databank catches up only when the OBR next issues
+it. The ONS has newer figures every month: \code{ons_get("DZLS")} in the ons package
+gives borrowing.
 }
 \examples{
 \donttest{

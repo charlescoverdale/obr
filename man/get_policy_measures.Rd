@@ -37,6 +37,9 @@ rows if nothing matches. The columns are:
 \item{value_mn}{Effect on the public finances in GBP million. Positive
 reduces borrowing.}
 }
+The OBR lists some measures on several lines that have the same words in every
+column. They are separate amounts, so add them up, and do not join tables on
+these columns.
 }
 \description{
 The cost or saving of every tax measure since the 1970 Budget and every

@@ -1,5 +1,17 @@
 # obr (development version)
 
+## A row with no year is no longer dropped without a word
+
+* `get_efo_table()` warns when the OBR has left the period of a row or column of figures
+  blank. It happens once in the 19 files tested, the editions from March 2020 to October
+  2026: household income in November 2020 has no label on its last row, for 2025, and the
+  package left the row out in silence.
+* The help now says that receipts are counted when tax is due and not when it is paid,
+  that the ONS has newer figures for borrowing than the databank, and that the database of
+  policy measures lists some measures on several lines.
+* The README gives the OBR's own figure for its typical miss, GBP 34bn, beside the
+  package's.
+
 ## Cut to thirteen functions
 
 The package had 32 functions. It now has 13, for the four things people come to

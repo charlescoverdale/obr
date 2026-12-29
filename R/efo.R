@@ -107,7 +107,7 @@ get_efo_table <- function(table_id, vintage = NULL, refresh = FALSE, period_type
   edition <- src$vintage
   table   <- read_efo_table(src$path, meta, edition)
   if (table$sheet != table_id) {
-    cli::cli_inform(c("i" = "{meta$title} (table {table_id}) is table {table$sheet} in the {edition} edition."))
+    cli::cli_inform(c("i" = "{meta$title} (table {table_id}) is on sheet {table$sheet} in the {edition} edition."))
   }
 
   data <- table$data

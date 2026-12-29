@@ -120,3 +120,25 @@ test_that("bad arguments stop with a clear message, before any download", {
   })
   expect_equal(anyDuplicated(obr_efo_catalogue()$table_id), 0L)
 })
+
+test_that("figures without a period are left out with a warning", {
+  meta <- efo_catalogue_table()
+  meta <- meta[meta$table_id == "1.12", ]
+  title <- "1.12 Household disposable income (GBP billion)"
+  down <- rbind(c(title, NA, NA), c(NA, "Wages", "Total"),
+                c("2023", "10", "20"), c("2024", "11", "21"), c(NA, "12", "22"), c(NA, NA, NA),
+                c("2023-24", "10", "20"), c("2024-25", "11", "21"), c("Source: ONS", NA, NA))
+  # As in the OBR's table of November 2020, whose last calendar year has no label
+  expect_warning(x <- read_periods_down(down, meta, title), "row of figures with no period.*\"2024\"")
+  expect_equal(unique(x$period), c("2023", "2024", "2023-24", "2024-25"))
+  down[5, 1] <- "2025"
+  expect_no_warning(x <- read_periods_down(down, meta, title))
+  expect_equal(x$value[x$period == "2025"], c(12, 22))
+
+  across <- rbind(c(title, NA, NA, NA), c(NA, "2023-24", "2024-25", NA),
+                  c("Wages", "10", "11", "12"), c("Total", "20", "21", "22"))
+  expect_warning(x <- read_periods_across(across, meta, title), "column of figures with no period.*\"2024-25\"")
+  expect_equal(x$value, c(10, 11, 20, 21))
+  across[2, 4] <- "Change"
+  expect_no_warning(read_periods_across(across, meta, title))
+})

@@ -378,7 +378,7 @@ read_periods_down <- function(cells, meta, title) {
   if (length(n_periods) == 0L || max(n_periods) < 2L) return(NULL)
   pcol <- which.max(n_periods)
   per  <- read_periods(cells[, pcol], title)
-  is_p <- !is.na(per$period)
+  is_p <- structure(!is.na(per$period), label = per$period)
   if (pcol >= ncol(cells)) return(NULL)
   vcols <- (pcol + 1L):ncol(cells)
 
@@ -387,6 +387,8 @@ read_periods_down <- function(cells, meta, title) {
   head_rows <- if (top < first) top:(first - 1L) else integer(0)
   header <- cells[head_rows, , drop = FALSE]
   header <- header[rowSums(!is.na(header)) > 0L, , drop = FALSE]
+
+  warn_no_period(cells[, vcols, drop = FALSE], is_p, is.na(cells[, pcol]), "row", title)
 
   runs <- cumsum(is_p & !c(FALSE, is_p[-length(is_p)]))
   out <- list()
@@ -419,6 +421,24 @@ read_periods_down <- function(cells, meta, title) {
     }
   }
   bind_long(out)
+}
+
+# A line of figures next to the periods whose own period the OBR left blank, as
+# in its table of household income in November 2020. It cannot be read without
+# guessing the year, so it is left out, and the user is told. `x` has the lines
+# as its rows.
+warn_no_period <- function(x, is_p, blank, line, title) {
+  is_number <- !is.na(cell_number(x))
+  dim(is_number) <- dim(x)
+  usual <- stats::median(rowSums(is_number)[is_p])
+  after <- c(FALSE, is_p[-length(is_p)])
+  odd   <- which(after & blank & usual > 0 & rowSums(is_number) >= usual / 2)
+  for (i in odd) {
+    cli::cli_warn(c(
+      "The OBR's table {.val {title}} has a {line} of figures with no period, after the one for {.val {attr(is_p, 'label')[[i - 1L]]}}. It is left out.",
+      "i" = "Look at the OBR's file if you need it: {.code attr(x, \"source\")} has the address."
+    ), call = NULL)
+  }
 }
 
 # The row that holds the table's title, or 0.
@@ -480,8 +500,11 @@ read_periods_across <- function(cells, meta, title) {
   if (length(year_row) == 0L) return(NULL)
   year_row <- year_row[[1L]]
   per <- read_periods(cells[year_row, ], title)
-  pcols <- which(!is.na(per$period))
+  is_p  <- structure(!is.na(per$period), label = per$period)
+  pcols <- which(is_p)
   first <- pcols[[1L]]
+  below <- seq_len(nrow(cells)) > year_row
+  warn_no_period(t(cells[below, , drop = FALSE]), is_p, is.na(cells[year_row, ]), "column", title)
 
   # Lines above the years: the unit, "Outturn" and "Forecast" and, in one
   # table, the basis of the year.

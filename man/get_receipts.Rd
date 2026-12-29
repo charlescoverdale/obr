@@ -20,6 +20,11 @@ What each tax and other source of income brings in, by financial year from
 series, "Public sector current receipts" and "National accounts taxes", are
 totals, so do not add up the whole column.
 }
+\details{
+Receipts are counted in the year the tax is due (accrued), as in the national
+accounts, not when it is paid. HMRC's monthly figures count cash, so the two
+differ: VAT most of all in 2020-21, when businesses could pay later.
+}
 \examples{
 \donttest{
 op <- options(obr.cache_dir = tempdir())

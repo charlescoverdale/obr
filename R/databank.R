@@ -71,8 +71,11 @@ databank_series <- function(name, short, refresh, call = rlang::caller_env()) {
 #' The databank joins outturn from the Office for National Statistics to the
 #' forecast in the latest *Economic and Fiscal Outlook*. `is_forecast` marks
 #' the forecast years, going by the OBR's note on the sheet. For history only,
-#' use `x[!x$is_forecast, ]`. The OBR updates the databank between forecasts,
-#' and outturn is revised.
+#' use `x[!x$is_forecast, ]`.
+#'
+#' Outturn is revised, and the databank catches up only when the OBR next issues
+#' it. The ONS has newer figures every month: `ons_get("DZLS")` in the ons package
+#' gives borrowing.
 #'
 #' @param refresh If `TRUE`, download the file again even if there is a saved
 #'   copy.
@@ -158,6 +161,10 @@ get_expenditure <- function(refresh = FALSE) {
 #' 1999-00 to the end of the latest forecast, in GBP billion. The last two
 #' series, "Public sector current receipts" and "National accounts taxes", are
 #' totals, so do not add up the whole column.
+#'
+#' Receipts are counted in the year the tax is due (accrued), as in the national
+#' accounts, not when it is paid. HMRC's monthly figures count cash, so the two
+#' differ: VAT most of all in 2020-21, when businesses could pay later.
 #'
 #' @inheritParams get_public_finances
 #'
