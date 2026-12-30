@@ -194,7 +194,7 @@ try({
   measures <- get_policy_measures(since = "2029-30")
   budget <- measures[measures$event == "Autumn Budget 2024" &
                        measures$fiscal_year == "2029-30", ]
-  # What it added to borrowing that year, GBP million
+  # Effect on the public finances that year, GBP million: positive reduces borrowing
   aggregate(value_mn ~ type, budget, sum)
 })
 options(op)
