@@ -124,7 +124,8 @@ get_public_finances <- function(refresh = FALSE) {
 #' @inheritParams get_public_finances
 #'
 #' @return An [obr_tbl] with the columns described in
-#'   [get_public_finances()]. `series` is `"PSNB"`, `"PSND"` or `"TME"`.
+#'   [get_public_finances()]. `series` is `"PSNB"`, `"PSND"` or `"TME"`, in GBP
+#'   billion. In [get_forecasts()], `"PSND"` is a share of GDP.
 #'
 #' @examples
 #' \donttest{

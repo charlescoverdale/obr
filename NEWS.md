@@ -9,6 +9,8 @@
 * The help now says that receipts are counted when tax is due and not when it is paid,
   that the ONS has newer figures for borrowing than the databank, and that the database of
   policy measures lists some measures on several lines.
+* The help of `get_psnd()` says that it is in GBP billion, where `get_forecasts("PSND")`
+  is a share of GDP.
 * The README gives the OBR's own figure for its typical miss, GBP 34bn, beside the
   package's.
 

@@ -18,7 +18,8 @@ copy.}
 }
 \value{
 An \link{obr_tbl} with the columns described in
-\code{\link[=get_public_finances]{get_public_finances()}}. \code{series} is \code{"PSNB"}, \code{"PSND"} or \code{"TME"}.
+\code{\link[=get_public_finances]{get_public_finances()}}. \code{series} is \code{"PSNB"}, \code{"PSND"} or \code{"TME"}, in GBP
+billion. In \code{\link[=get_forecasts]{get_forecasts()}}, \code{"PSND"} is a share of GDP.
 }
 \description{
 Three headline series from the Public Finances Databank, by financial year
