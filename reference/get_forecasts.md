@@ -8,12 +8,6 @@ start in 1970. Forecasts before June 2010 were made by HM Treasury.
 
 ``` r
 get_forecasts(series = "PSNB", refresh = FALSE)
-
-obr_forecast_panel(
-  series = "PSNB",
-  refresh = FALSE,
-  order_chronologically = TRUE
-)
 ```
 
 ## Arguments
@@ -29,14 +23,9 @@ obr_forecast_panel(
 
   If `TRUE`, download the file again even if there is a saved copy.
 
-- order_chronologically:
-
-  If `TRUE`, the rows run from the earliest forecast to the latest. If
-  `FALSE`, they are in the order of the OBR's sheet.
-
 ## Value
 
-`get_forecasts()` returns an
+An
 [obr_tbl](https://charlescoverdale.github.io/obr/reference/obr_tbl.md)
 with columns:
 
@@ -70,20 +59,14 @@ with columns:
 
   `"gbp_bn"` (GBP billion) or `"pct"`.
 
-`obr_forecast_panel()` returns an
-[obr_tbl](https://charlescoverdale.github.io/obr/reference/obr_tbl.md)
-with `forecast_date` and a numeric column for each year. `NA` means that
-the forecast did not cover the year.
-
 There is a warning if the file repeats one year's outturn for the next,
 as the October 2026 edition does.
 
 ## Details
 
-`get_forecasts()` has one row for each forecast and year.
-`obr_forecast_panel()` has one row for each forecast and one column for
-each year, as in the OBR's file: read down a column to see how the
-forecast for one year changed.
+There is one row for each forecast and year. The last example turns them
+into a table with one column for each year, as in the OBR's file: read
+down a column to see how the forecast for one year changed.
 
 Two things to know before comparing forecasts:
 
@@ -115,32 +98,23 @@ try({
   borrowing <- get_forecasts("PSNB")
   borrowing[borrowing$period == "2024-25", ]
 
-  panel <- obr_forecast_panel("PSNB")
-  tail(panel[c("forecast_date", "2024-25", "2025-26", "2026-27")])
+  # One row for each forecast, one column for each year
+  panel <- reshape(as.data.frame(borrowing)[c("forecast_date", "period", "value")],
+                   direction = "wide", idvar = "forecast_date", timevar = "period")
+  tail(panel[c("forecast_date", "value.2025-26", "value.2026-27")])
 })
 #> ℹ Downloading the Historical Official Forecasts Database from the OBR.
 #> Warning: The October 2026 forecasts database gives PSNB for 2025-26 the same value as
 #> 2024-25 (149.8).
 #> ℹ That is a mistake in the OBR's file. It affects the 2025-26 value of the
 #>   newest forecast, which is outturn. `get_public_finances()` has the outturn.
-#> ℹ Using the Historical Official Forecasts Database saved on 2026-12-30.
-#> Warning: The October 2026 forecasts database gives PSNB for 2025-26 the same value as
-#> 2024-25 (149.8).
-#> ℹ That is a mistake in the OBR's file. It affects the 2025-26 value of the
-#>   newest forecast, which is outturn. `get_public_finances()` has the outturn.
-#> # obr_tbl: 6 rows x 4 cols
-#> # Source:     OBR Historical Official Forecasts Database, October 2026
-#> # Address:    https://obr.uk/download/historical-official-forecasts-database-october-2026/
-#> # Downloaded: 2026-12-30
-#> # Note:       Forecasts of PSNB
-#> 
-#>     forecast_date   2024-25   2025-26   2026-27
-#> 101    March 2024  87.22658  77.48232  68.66064
-#> 102  October 2024 127.49186 105.57651  88.45967
-#> 103    March 2025 137.32912 117.68750  97.16124
-#> 104 November 2025 149.45600 138.27003 112.09563
-#> 105    March 2026 152.74200 132.73508 115.46142
-#> 106  October 2026        NA 149.76900 133.19601
+#>     forecast_date value.2025-26 value.2026-27
+#> 519    March 2024      77.48232      68.66064
+#> 526  October 2024     105.57651      88.45967
+#> 533    March 2025     117.68750      97.16124
+#> 540 November 2025     138.27003     112.09563
+#> 547    March 2026     132.73508     115.46142
+#> 554  October 2026     149.76900     133.19601
 options(op)
 # }
 ```

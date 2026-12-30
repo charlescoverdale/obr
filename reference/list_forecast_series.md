@@ -2,8 +2,6 @@
 
 The series that
 [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-and
-[`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
 can return. The OBR's file has about a hundred more sheets, mostly
 single taxes, spending lines and economic variables since 2010.
 

@@ -35,7 +35,6 @@ could pay later.
 ## See also
 
 Other public finances:
-[`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
 
 ## Examples

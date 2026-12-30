@@ -105,9 +105,9 @@ add a column with the edition before stacking.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>obr.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">borrowing</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_psnb.html">get_psnb</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">borrowing</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">borrowing</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">$</span><span class="va">vintage</span></span></span>
+<span class="r-in"><span>  <span class="va">finances</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_public_finances.html">get_public_finances</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">finances</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">finances</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">$</span><span class="va">vintage</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Using the Public Finances Databank saved on 2026-12-30.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "November 2026"</span>

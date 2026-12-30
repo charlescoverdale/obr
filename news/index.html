@@ -43,15 +43,23 @@
 <ul><li>
 <code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> warns when the OBR has left the period of a row or column of figures blank. It happens once in the 19 files tested, the editions from March 2020 to October 2026: household income in November 2020 has no label on its last row, for 2025, and the package left the row out in silence.</li>
 <li>The help now says that receipts are counted when tax is due and not when it is paid, that the ONS has newer figures for borrowing than the databank, and that the database of policy measures lists some measures on several lines.</li>
-<li>The help of <code><a href="../reference/get_psnb.html">get_psnd()</a></code> says that it is in GBP billion, where <code>get_forecasts("PSND")</code> is a share of GDP.</li>
 <li>The README gives the OBR’s own figure for its typical miss, GBP 34bn, beside the package’s.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="cut-to-thirteen-functions-development-version">Cut to thirteen functions<a class="anchor" aria-label="anchor" href="#cut-to-thirteen-functions-development-version"></a></h3>
-<p>The package had 32 functions. It now has 13, for the four things people come to the Office for Budget Responsibility (OBR) for: the public finances since 1946, every past forecast, the detailed tables of any recent forecast, and the measures in each Budget. The rest were shortcuts to those, or read files that few people use. With less to keep up, it is quicker to repair when the OBR changes a file.</p>
+<h3 id="cut-to-nine-functions-development-version">Cut to nine functions<a class="anchor" aria-label="anchor" href="#cut-to-nine-functions-development-version"></a></h3>
+<p>The package had 32 functions. It now has nine, for the four things people come to the Office for Budget Responsibility (OBR) for: the public finances since 1946, every past forecast, the detailed tables of any recent forecast, and the measures in each Budget. The rest were shortcuts to those, or read files that few people use. With less to keep up, it is quicker to repair when the OBR changes a file.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
 <th>Use instead</th>
-</tr></thead><tbody><tr><td><code>get_efo_fiscal()</code></td>
+</tr></thead><tbody><tr><td>
+<code>get_psnb()</code>, <code>get_psnd()</code>, <code>get_expenditure()</code>
+</td>
+<td>
+<code>x &lt;- get_public_finances()</code>, then <code>x[x$series == "Public sector net borrowing", ]</code>, or <code>"Public sector net debt"</code> or <code>"Total managed expenditure"</code>
+</td>
+</tr><tr><td><code>obr_forecast_panel()</code></td>
+<td>
+<code><a href="../reference/get_forecasts.html">get_forecasts()</a></code>. The help shows how to give each year a column</td>
+</tr><tr><td><code>get_efo_fiscal()</code></td>
 <td><code>get_efo_table("6.5")</code></td>
 </tr><tr><td>
 <code>get_efo_economy()</code>, <code>list_efo_economy_measures()</code>
@@ -108,7 +116,7 @@
 <li><p><code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> keeps columns that it used to drop without a message, such as business investment in Table 1.1. The new <code>period_type</code> argument returns the OBR’s own annual figures, which were dropped too.</p></li>
 <li><p><code><a href="../reference/obr_headroom.html">obr_headroom()</a></code> works for every edition from March 2024. It failed for those before March 2026, in which the OBR gives a surplus where it now gives a deficit. The help now says which rule applied: in March 2024 it was about debt, so the number for that edition is not the headroom quoted at the time.</p></li>
 <li><p><code>get_forecasts("GDP")</code> is nominal GDP in GBP billion. It was described and labelled as growth in per cent. <code>"real_GDP"</code> and <code>"CPI"</code> are for calendar years and were labelled as financial years.</p></li>
-<li><p><code><a href="../reference/get_forecasts.html">get_forecasts()</a></code> and <code><a href="../reference/get_forecasts.html">obr_forecast_panel()</a></code> include the October 2026 forecast. They had stopped at March 2026.</p></li>
+<li><p><code><a href="../reference/get_forecasts.html">get_forecasts()</a></code> includes the October 2026 forecast. It had stopped at March 2026.</p></li>
 <li><p>The databank functions have a new <code>is_forecast</code> column. The databank runs on to the end of the latest forecast, and nothing marked where outturn stopped. They also use the newest databank, which can be more recent than the forecast: borrowing in 2024-25 was 149.769 and is now 149.849.</p></li>
 <li><p><code><a href="../reference/get_policy_measures.html">get_policy_measures()</a></code> returns the same numbers, but the help had the sign of spending measures the wrong way round. Positive reduces borrowing, for spending as for tax. Heads that differed only in capital letters are now the same.</p></li>
 <li><p><code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> stops with an error when an edition does not have the table, or only refers to the EFO report. It returned <code>NULL</code> with a warning, which failed later and further away.</p></li>
@@ -139,16 +147,16 @@
 </div>
 <div class="section level3">
 <h3 id="historical-forecasts-and-policy-measures-download-again-0-6-3">Historical forecasts and policy measures download again<a class="anchor" aria-label="anchor" href="#historical-forecasts-and-policy-measures-download-again-0-6-3"></a></h3>
-<p>The OBR now serves the Historical Official Forecasts Database and the Policy Measures Database from undated addresses (<code>/download/historical-official-forecasts-database/</code> and <code>/download/policy-measures-database/</code>) that redirect to the current file. Every dated address the package probed, including the March 2025 fallback, now returns 404, so <code><a href="../reference/get_forecasts.html">get_forecasts()</a></code>, <code>obr_actual_vs_forecast()</code>, <code><a href="../reference/get_forecasts.html">obr_forecast_panel()</a></code> and <code><a href="../reference/get_policy_measures.html">get_policy_measures()</a></code> errored on a cold cache. The undated addresses are now tried first and are the fallback.</p>
+<p>The OBR now serves the Historical Official Forecasts Database and the Policy Measures Database from undated addresses (<code>/download/historical-official-forecasts-database/</code> and <code>/download/policy-measures-database/</code>) that redirect to the current file. Every dated address the package probed, including the March 2025 fallback, now returns 404, so <code><a href="../reference/get_forecasts.html">get_forecasts()</a></code>, <code>obr_actual_vs_forecast()</code>, <code>obr_forecast_panel()</code> and <code><a href="../reference/get_policy_measures.html">get_policy_measures()</a></code> errored on a cold cache. The undated addresses are now tried first and are the fallback.</p>
 <p>The vintage recorded in provenance is now read from the file the address redirects to, so these tables report “Spring 2026” and “March 2026” rather than <code>NA</code>. <code>obr_url_vintage()</code> accepts the underscore and Spring/Autumn forms the OBR uses in filenames.</p>
 </div>
 <div class="section level3">
 <h3 id="public-finances-databank-was-a-year-old-0-6-3">Public finances databank was a year old<a class="anchor" aria-label="anchor" href="#public-finances-databank-was-a-year-old-0-6-3"></a></h3>
-<p><code><a href="../reference/get_psnb.html">get_psnb()</a></code>, <code><a href="../reference/get_psnb.html">get_psnd()</a></code>, <code><a href="../reference/get_receipts.html">get_receipts()</a></code>, <code><a href="../reference/get_psnb.html">get_expenditure()</a></code> and <code><a href="../reference/get_public_finances.html">get_public_finances()</a></code> read the databank from an undated address that, after the October 2026 EFO, still served the November 2025 edition. Each edition now has a dated address (<code>public-finances-databank-october-2026-efo</code>); these are probed newest first, with the undated one as the fallback, and the vintage in provenance is read from the dated address (“October 2026”).</p>
+<p><code>get_psnb()</code>, <code>get_psnd()</code>, <code><a href="../reference/get_receipts.html">get_receipts()</a></code>, <code>get_expenditure()</code> and <code><a href="../reference/get_public_finances.html">get_public_finances()</a></code> read the databank from an undated address that, after the October 2026 EFO, still served the November 2025 edition. Each edition now has a dated address (<code>public-finances-databank-october-2026-efo</code>); these are probed newest first, with the undated one as the fallback, and the vintage in provenance is read from the dated address (“October 2026”).</p>
 </div>
 <div class="section level3">
 <h3 id="duplicate-forecast-vintage-in-the-historical-database-0-6-3">Duplicate forecast vintage in the historical database<a class="anchor" aria-label="anchor" href="#duplicate-forecast-vintage-in-the-historical-database-0-6-3"></a></h3>
-<p>The Spring 2026 database labels the July 1997 Budget “July 1996”, giving two forecasts with the same date. <code><a href="../reference/get_forecasts.html">obr_forecast_panel()</a></code> kept only the first, with a warning from <code><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">stats::reshape()</a></code>. The second label is now corrected to “July 1997” when it follows “November 1996”, and every series was checked for other duplicate keys (none).</p>
+<p>The Spring 2026 database labels the July 1997 Budget “July 1996”, giving two forecasts with the same date. <code>obr_forecast_panel()</code> kept only the first, with a warning from <code><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">stats::reshape()</a></code>. The second label is now corrected to “July 1997” when it follows “November 1996”, and every series was checked for other duplicate keys (none).</p>
 </div>
 <div class="section level3">
 <h3 id="welfare-trends-report-functions-pinned-to-the-incapacity-edition-0-6-3">Welfare Trends Report functions pinned to the incapacity edition<a class="anchor" aria-label="anchor" href="#welfare-trends-report-functions-pinned-to-the-incapacity-edition-0-6-3"></a></h3>
@@ -178,7 +186,7 @@
 <div class="section level3">
 <h3 id="retry-time-is-now-bounded-0-6-2">Retry time is now bounded<a class="anchor" aria-label="anchor" href="#retry-time-is-now-bounded-0-6-2"></a></h3>
 <p><code>req_retry()</code> treats a 403 from obr.uk as transient, which is right for a real user hitting the CDN’s rate limiting, but wrong for a machine the CDN refuses outright: every request sat through the full 2 + 4 + 8 second backoff before failing. Wrapping the examples in <code><a href="https://rdrr.io/r/base/try.html" class="external-link">try()</a></code> stopped that being an ERROR but left it slow, and the package being slow on CRAN’s builders is what started this.</p>
-<p>Both retry blocks now set <code>max_seconds = 5</code>. Measured against an always-403 endpoint, a refused request costs 15.2s uncapped and 6.6s at this setting. Caps of 8 seconds or above measured no better, because the uncapped backoff already completes inside them. A genuine transient 403 still recovers, and a normal download is unaffected: <code><a href="../reference/get_psnb.html">get_psnb()</a></code> and <code>get_efo_fiscal()</code> both return in around 2 seconds.</p>
+<p>Both retry blocks now set <code>max_seconds = 5</code>. Measured against an always-403 endpoint, a refused request costs 15.2s uncapped and 6.6s at this setting. Caps of 8 seconds or above measured no better, because the uncapped backoff already completes inside them. A genuine transient 403 still recovers, and a normal download is unaffected: <code>get_psnb()</code> and <code>get_efo_fiscal()</code> both return in around 2 seconds.</p>
 </div>
 <div class="section level3">
 <h3 id="description-no-longer-advertises-the-fsr-pension-projections-0-6-2">DESCRIPTION no longer advertises the FSR pension projections<a class="anchor" aria-label="anchor" href="#description-no-longer-advertises-the-fsr-pension-projections-0-6-2"></a></h3>
@@ -316,7 +324,7 @@
 </tr><tr><td>
 <code>scenario</code> (FSR)</td>
 <td><code>series</code></td>
-</tr></tbody></table><p><code><a href="../reference/get_psnb.html">get_psnb()</a></code>, <code><a href="../reference/get_psnb.html">get_psnd()</a></code>, <code><a href="../reference/get_psnb.html">get_expenditure()</a></code> now return the standard long schema and tag rows with <code>series = "PSNB"</code>, <code>"PSND"</code>, <code>"TME"</code> respectively rather than collapsing the value into a series-named column.</p>
+</tr></tbody></table><p><code>get_psnb()</code>, <code>get_psnd()</code>, <code>get_expenditure()</code> now return the standard long schema and tag rows with <code>series = "PSNB"</code>, <code>"PSND"</code>, <code>"TME"</code> respectively rather than collapsing the value into a series-named column.</p>
 </div>
 </div>
 <div class="section level3">
@@ -393,7 +401,7 @@
 <ul><li>
 <code>get_forecast_revisions()</code> provides programmatic access to the OBR’s Forecast Revisions Database, which decomposes each EFO-to-EFO change in the headline PSNB forecast into policy, classifications and one-offs, and underlying (economic determinants) components. Available in both GBP billion and per cent of GDP.</li>
 <li>
-<code><a href="../reference/get_forecasts.html">obr_forecast_panel()</a></code> pivots the long-format Historical Forecasts Database to a wide real-time panel: rows are forecast vintages, columns are fiscal years, cells are forecast values. Mirrors how the OBR’s own Forecast Evaluation Report lays out forecast performance and lets users read the h-step-ahead forecast for any vintage off the diagonal.</li>
+<code>obr_forecast_panel()</code> pivots the long-format Historical Forecasts Database to a wide real-time panel: rows are forecast vintages, columns are fiscal years, cells are forecast values. Mirrors how the OBR’s own Forecast Evaluation Report lays out forecast performance and lets users read the h-step-ahead forecast for any vintage off the diagonal.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="breaking-ish-changes-0-3-0">Breaking-ish changes<a class="anchor" aria-label="anchor" href="#breaking-ish-changes-0-3-0"></a></h3>
@@ -480,7 +488,7 @@
 <h2 class="pkg-version" data-toc-text="0.1.0" id="obr-010">obr 0.1.0<a class="anchor" aria-label="anchor" href="#obr-010"></a></h2>
 <ul><li>Initial release</li>
 <li>
-<code><a href="../reference/get_psnb.html">get_psnb()</a></code>, <code><a href="../reference/get_psnb.html">get_psnd()</a></code>, <code><a href="../reference/get_psnb.html">get_expenditure()</a></code>, <code><a href="../reference/get_receipts.html">get_receipts()</a></code> for Public Finances Databank aggregates</li>
+<code>get_psnb()</code>, <code>get_psnd()</code>, <code>get_expenditure()</code>, <code><a href="../reference/get_receipts.html">get_receipts()</a></code> for Public Finances Databank aggregates</li>
 <li>
 <code><a href="../reference/get_public_finances.html">get_public_finances()</a></code> for all Databank series in tidy long format</li>
 <li>

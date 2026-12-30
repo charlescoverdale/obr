@@ -6,10 +6,6 @@ The Public Finances Databank, with the latest forecast.
 
 - [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
   : Get every aggregate in the Public Finances Databank
-- [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
-  [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
-  [`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
-  : Get public sector net borrowing, net debt or total spending
 - [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.md)
   : Get public sector receipts by tax
 
@@ -20,7 +16,6 @@ The Historical Official Forecasts Database.
 - [`list_forecast_series()`](https://charlescoverdale.github.io/obr/reference/list_forecast_series.md)
   : List the series that have a history of forecasts
 - [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-  [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
   : Get every official forecast of a series
 
 ## The latest forecast in detail

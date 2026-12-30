@@ -125,13 +125,13 @@
 </h3>
 <p>The OBR also publishes every forecast it has made, and the Treasury’s before it. Here is each one since June 2010, against what happened:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_forecasts.html">obr_forecast_panel</a></span><span class="op">(</span><span class="st">"PSNB_pct"</span><span class="op">)</span></span>
-<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="st">"June 2010"</span>, <span class="va">panel</span><span class="op">$</span><span class="va">forecast_date</span><span class="op">)</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co"># A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26</span></span>
-<span><span class="va">panel</span><span class="op">[[</span><span class="st">"2025-26"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">panel</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">==</span> <span class="st">"October 2026"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<code class="sourceCode R"><span><span class="va">forecasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_forecasts.html">get_forecasts</a></span><span class="op">(</span><span class="st">"PSNB_pct"</span><span class="op">)</span></span>
+<span><span class="va">made_on</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">forecasts</span><span class="op">$</span><span class="va">forecast_date</span><span class="op">)</span>, <span class="st">"%d %B %Y"</span><span class="op">)</span></span>
+<span><span class="va">forecasts</span> <span class="op">&lt;-</span> <span class="va">forecasts</span><span class="op">[</span><span class="va">made_on</span> <span class="op">&gt;=</span> <span class="st">"2010-06-01"</span>, <span class="op">]</span></span>
 <span></span>
-<span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="st">"2009-10"</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="st">"2031-32"</span><span class="op">]</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">years</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26</span></span>
+<span><span class="va">wrong</span> <span class="op">&lt;-</span> <span class="va">forecasts</span><span class="op">$</span><span class="va">forecast_date</span> <span class="op">==</span> <span class="st">"October 2026"</span> <span class="op">&amp;</span> <span class="va">forecasts</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2025-26"</span></span>
+<span><span class="va">forecasts</span> <span class="op">&lt;-</span> <span class="va">forecasts</span><span class="op">[</span><span class="op">!</span><span class="va">wrong</span>, <span class="op">]</span></span></code></pre></div>
 <p><img src="reference/figures/README-forecasts-1.png" alt="Line chart of every OBR forecast of borrowing since June 2010 against the outturn. Most forecasts fall towards zero while the outturn stays higher"></p>
 <p>Most forecasts have borrowing falling away. It usually has not. Of the 27 forecasts for three years ahead that can now be checked, 25 were too low. Official forecasts in other countries tend to be too optimistic as well: see Frankel (2011) below. Not all of the gap is the forecasters’ doing: policy changed after they wrote, the pandemic came, and the definition of borrowing was revised.</p>
 </div>
@@ -218,18 +218,6 @@
 <td>All 27 totals: borrowing, debt, receipts, spending, GDP and more</td>
 </tr>
 <tr>
-<td><code><a href="reference/get_psnb.html">get_psnb()</a></code></td>
-<td>Public sector net borrowing</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_psnb.html">get_psnd()</a></code></td>
-<td>Public sector net debt, since 1974-75</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_psnb.html">get_expenditure()</a></code></td>
-<td>Total spending</td>
-</tr>
-<tr>
 <td><code><a href="reference/get_receipts.html">get_receipts()</a></code></td>
 <td>Receipts by tax, since 1999-00</td>
 </tr>
@@ -257,10 +245,6 @@
 <tr>
 <td><code><a href="reference/get_forecasts.html">get_forecasts()</a></code></td>
 <td>Every forecast of one series, with one row for each year</td>
-</tr>
-<tr>
-<td><code><a href="reference/get_forecasts.html">obr_forecast_panel()</a></code></td>
-<td>The same, with a row for each forecast and a column for each year</td>
 </tr>
 </tbody>
 </table>

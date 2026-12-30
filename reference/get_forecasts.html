@@ -49,13 +49,7 @@ OBR's Historical Official Forecasts Database. The longest series start in
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_forecasts</span><span class="op">(</span>series <span class="op">=</span> <span class="st">"PSNB"</span>, refresh <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">obr_forecast_panel</span><span class="op">(</span></span>
-<span>  series <span class="op">=</span> <span class="st">"PSNB"</span>,</span>
-<span>  refresh <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  order_chronologically <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_forecasts</span><span class="op">(</span>series <span class="op">=</span> <span class="st">"PSNB"</span>, refresh <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -71,16 +65,10 @@ in GBP billion). <code><a href="list_forecast_series.html">list_forecast_series(
 <dd><p>If <code>TRUE</code>, download the file again even if there is a saved
 copy.</p></dd>
 
-
-<dt id="arg-order-chronologically">order_chronologically<a class="anchor" aria-label="anchor" href="#arg-order-chronologically"></a></dt>
-<dd><p>If <code>TRUE</code>, the rows run from the earliest
-forecast to the latest. If <code>FALSE</code>, they are in the order of the OBR's
-sheet.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>get_forecasts()</code> returns an <a href="obr_tbl.html">obr_tbl</a> with columns:</p><dl><dt>forecast_date</dt>
+    <p>An <a href="obr_tbl.html">obr_tbl</a> with columns:</p><dl><dt>forecast_date</dt>
 <dd><p>When the forecast was published, such as <code>"March 2024"</code>.</p></dd>
 
 <dt>period</dt>
@@ -104,18 +92,14 @@ sheet.</p></dd>
 <dd><p><code>"gbp_bn"</code> (GBP billion) or <code>"pct"</code>.</p></dd>
 
 
-</dl><p><code>obr_forecast_panel()</code> returns an <a href="obr_tbl.html">obr_tbl</a> with <code>forecast_date</code> and a
-numeric column for each year. <code>NA</code> means that the forecast did not cover the
-year.</p>
-<p>There is a warning if the file repeats one year's outturn for the next, as
+</dl><p>There is a warning if the file repeats one year's outturn for the next, as
 the October 2026 edition does.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>get_forecasts()</code> has one row for each forecast and year.
-<code>obr_forecast_panel()</code> has one row for each forecast and one column for each
-year, as in the OBR's file: read down a column to see how the forecast for
-one year changed.</p>
+    <p>There is one row for each forecast and year. The last example turns them into a
+table with one column for each year, as in the OBR's file: read down a column
+to see how the forecast for one year changed.</p>
 <p>Two things to know before comparing forecasts:</p><ul><li><p>Each is on the definitions of its day, so a change can come from how
 something is counted and not from a new view. Before November 1994,
 borrowing is the public sector borrowing requirement, and receipts and
@@ -142,32 +126,23 @@ labelled "July 1996" in the file; this is corrected.</p>
 <span class="r-in"><span>  <span class="va">borrowing</span> <span class="op">&lt;-</span> <span class="fu">get_forecasts</span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">borrowing</span><span class="op">[</span><span class="va">borrowing</span><span class="op">$</span><span class="va">period</span> <span class="op">==</span> <span class="st">"2024-25"</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu">obr_forecast_panel</span><span class="op">(</span><span class="st">"PSNB"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"2024-25"</span>, <span class="st">"2025-26"</span>, <span class="st">"2026-27"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># One row for each forecast, one column for each year</span></span></span>
+<span class="r-in"><span>  <span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">borrowing</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>                   direction <span class="op">=</span> <span class="st">"wide"</span>, idvar <span class="op">=</span> <span class="st">"forecast_date"</span>, timevar <span class="op">=</span> <span class="st">"period"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forecast_date"</span>, <span class="st">"value.2025-26"</span>, <span class="st">"value.2026-27"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading the Historical Official Forecasts Database from the OBR.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The October 2026 forecasts database gives PSNB for 2025-26 the same value as</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> 2024-25 (149.8).</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> That is a mistake in the OBR's file. It affects the 2025-26 value of the</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   newest forecast, which is outturn. `get_public_finances()` has the outturn.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Using the Historical Official Forecasts Database saved on 2026-12-30.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The October 2026 forecasts database gives PSNB for 2025-26 the same value as</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> 2024-25 (149.8).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> That is a mistake in the OBR's file. It affects the 2025-26 value of the</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   newest forecast, which is outturn. `get_public_finances()` has the outturn.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # obr_tbl: 6 rows x 4 cols</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Source:     OBR Historical Official Forecasts Database, October 2026</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Address:    https://obr.uk/download/historical-official-forecasts-database-october-2026/</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Downloaded: 2026-12-30</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Note:       Forecasts of PSNB</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     forecast_date   2024-25   2025-26   2026-27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 101    March 2024  87.22658  77.48232  68.66064</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 102  October 2024 127.49186 105.57651  88.45967</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 103    March 2025 137.32912 117.68750  97.16124</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 104 November 2025 149.45600 138.27003 112.09563</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 105    March 2026 152.74200 132.73508 115.46142</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 106  October 2026        NA 149.76900 133.19601</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     forecast_date value.2025-26 value.2026-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 519    March 2024      77.48232      68.66064</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 526  October 2024     105.57651      88.45967</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 533    March 2025     117.68750      97.16124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 540 November 2025     138.27003     112.09563</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 547    March 2026     132.73508     115.46142</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 554  October 2026     149.76900     133.19601</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

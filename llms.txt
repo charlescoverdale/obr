@@ -105,13 +105,13 @@ before it. Here is each one since June 2010, against what happened:
 
 ``` r
 
-panel <- obr_forecast_panel("PSNB_pct")
-panel <- panel[match("June 2010", panel$forecast_date):nrow(panel), ]
-# A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26
-panel[["2025-26"]][panel$forecast_date == "October 2026"] <- NA
+forecasts <- get_forecasts("PSNB_pct")
+made_on <- as.Date(paste(1, forecasts$forecast_date), "%d %B %Y")
+forecasts <- forecasts[made_on >= "2010-06-01", ]
 
-years <- names(panel)[names(panel) >= "2009-10" & names(panel) <= "2031-32"]
-x <- as.numeric(substr(years, 1, 4))
+# A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26
+wrong <- forecasts$forecast_date == "October 2026" & forecasts$period == "2025-26"
+forecasts <- forecasts[!wrong, ]
 ```
 
 ![Line chart of every OBR forecast of borrowing since June 2010 against
@@ -222,9 +222,6 @@ forecast follows the past, and `is_forecast` tells them apart.
 | Function | Description |
 |----|----|
 | [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md) | All 27 totals: borrowing, debt, receipts, spending, GDP and more |
-| [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md) | Public sector net borrowing |
-| [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md) | Public sector net debt, since 1974-75 |
-| [`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md) | Total spending |
 | [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.md) | Receipts by tax, since 1999-00 |
 
 ### Every past forecast
@@ -235,7 +232,6 @@ From the [Historical Official Forecasts Database](https://obr.uk/data/).
 |----|----|
 | [`list_forecast_series()`](https://charlescoverdale.github.io/obr/reference/list_forecast_series.md) | The 10 series: borrowing, debt, receipts, spending, GDP and inflation |
 | [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md) | Every forecast of one series, with one row for each year |
-| [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md) | The same, with a row for each forecast and a column for each year |
 
 ### The latest forecast in detail
 
@@ -351,10 +347,6 @@ The Public Finances Databank, with the latest forecast.
 
 - [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md)
   : Get every aggregate in the Public Finances Databank
-- [`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
-  [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
-  [`get_expenditure()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
-  : Get public sector net borrowing, net debt or total spending
 - [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.md)
   : Get public sector receipts by tax
 
@@ -365,7 +357,6 @@ The Historical Official Forecasts Database.
 - [`list_forecast_series()`](https://charlescoverdale.github.io/obr/reference/list_forecast_series.md)
   : List the series that have a history of forecasts
 - [`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
-  [`obr_forecast_panel()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md)
   : Get every official forecast of a series
 
 ## The latest forecast in detail

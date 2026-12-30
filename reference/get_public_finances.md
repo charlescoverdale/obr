@@ -60,6 +60,9 @@ the forecast in the latest *Economic and Fiscal Outlook*. `is_forecast`
 marks the forecast years, going by the OBR's note on the sheet. For
 history only, use `x[!x$is_forecast, ]`.
 
+Borrowing below zero is a surplus. Debt is at the end of March, in GBP
+billion, where `get_forecasts("PSND")` is a share of GDP.
+
 Outturn is revised, and the databank catches up only when the OBR next
 issues it. The ONS has newer figures every month: `ons_get("DZLS")` in
 the ons package gives borrowing.
@@ -67,7 +70,6 @@ the ons package gives borrowing.
 ## See also
 
 Other public finances:
-[`get_psnb()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md),
 [`get_receipts()`](https://charlescoverdale.github.io/obr/reference/get_receipts.md)
 
 ## Examples
@@ -78,35 +80,38 @@ op <- options(obr.cache_dir = tempdir())
 try({
   finances <- get_public_finances()
   unique(finances$series)
+
+  finances[finances$series == "Public sector net borrowing", ]
 })
-#> ℹ Using the Public Finances Databank saved on 2026-12-30.
-#>  [1] "Public sector current receipts"                      
-#>  [2] "Total managed expenditure"                           
-#>  [3] "Public sector current expenditure"                   
-#>  [4] "Public sector net investment"                        
-#>  [5] "Depreciation"                                        
-#>  [6] "Public sector gross investment"                      
-#>  [7] "National account taxes"                              
-#>  [8] "Cyclically-adjusted current budget deficit"          
-#>  [9] "Primary balance"                                     
-#> [10] "Cyclically-adjusted primary balance"                 
-#> [11] "Cyclically-adjusted net borrowing"                   
-#> [12] "Public sector net borrowing"                         
-#> [13] "Current budget deficit"                              
-#> [14] "Public sector net financial liabilities"             
-#> [15] "Central government net cash requirement"             
-#> [16] "Public sector net cash requirement"                  
-#> [17] "Central government debt interest, net of APF"        
-#> [18] "Public sector net debt"                              
-#> [19] "Public Sector Net Debt ex BoE"                       
-#> [20] "Public sector net worth (inverted)"                  
-#> [21] "General government net borrowing"                    
-#> [22] "Cyclically-adjusted general government net borrowing"
-#> [23] "General Government Gross Debt"                       
-#> [24] "Nominal GDP (£ billion)"                             
-#> [25] "Nominal GDP, centred end-March (£ billion)"          
-#> [26] "Output gap (per cent of GDP)"                        
-#> [27] "GDP Deflator (2025-26=100)"                          
+#> ℹ Downloading the Public Finances Databank from the OBR.
+#> # obr_tbl: 86 rows x 7 cols
+#> # Source:     OBR Public Finances Databank, November 2026
+#> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
+#> # Downloaded: 2026-12-30
+#> 
+#>      period period_type                      series metric_type  value   unit
+#> 860 1946-47 fiscal_year Public sector net borrowing       level  0.629 gbp_bn
+#> 861 1947-48 fiscal_year Public sector net borrowing       level  0.079 gbp_bn
+#> 862 1948-49 fiscal_year Public sector net borrowing       level -0.496 gbp_bn
+#> 863 1949-50 fiscal_year Public sector net borrowing       level -0.587 gbp_bn
+#> 864 1950-51 fiscal_year Public sector net borrowing       level -0.466 gbp_bn
+#> 865 1951-52 fiscal_year Public sector net borrowing       level -0.069 gbp_bn
+#> 866 1952-53 fiscal_year Public sector net borrowing       level  0.209 gbp_bn
+#> 867 1953-54 fiscal_year Public sector net borrowing       level  0.418 gbp_bn
+#> 868 1954-55 fiscal_year Public sector net borrowing       level  0.257 gbp_bn
+#> 869 1955-56 fiscal_year Public sector net borrowing       level -0.038 gbp_bn
+#>     is_forecast
+#> 860       FALSE
+#> 861       FALSE
+#> 862       FALSE
+#> 863       FALSE
+#> 864       FALSE
+#> 865       FALSE
+#> 866       FALSE
+#> 867       FALSE
+#> 868       FALSE
+#> 869       FALSE
+#> # ... with 76 more rows
 options(op)
 # }
 ```
