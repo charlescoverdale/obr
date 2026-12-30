@@ -47,21 +47,6 @@ databank <- function(sheet, refresh, call = rlang::caller_env()) {
   new_obr_tbl(read_databank(src$path, sheet), "Public Finances Databank", src)
 }
 
-# One aggregate under a short name.
-databank_series <- function(name, short, refresh, call = rlang::caller_env()) {
-  out <- databank("Aggregates (\u00a3bn)", refresh, call)
-  out <- out[out$series == name, ]
-  if (nrow(out) == 0L) {
-    cli::cli_abort(c(
-      "The databank has no series called {.val {name}}.",
-      "i" = "The OBR may have renamed it. {.fn get_public_finances} returns every series."
-    ), call = call)
-  }
-  out$series <- short
-  rownames(out) <- NULL
-  out
-}
-
 #' Get every aggregate in the Public Finances Databank
 #'
 #' Receipts, spending, borrowing and debt in their various measures, nominal
@@ -72,6 +57,9 @@ databank_series <- function(name, short, refresh, call = rlang::caller_env()) {
 #' forecast in the latest *Economic and Fiscal Outlook*. `is_forecast` marks
 #' the forecast years, going by the OBR's note on the sheet. For history only,
 #' use `x[!x$is_forecast, ]`.
+#'
+#' Borrowing below zero is a surplus. Debt is at the end of March, in GBP billion, where
+#' `get_forecasts("PSND")` is a share of GDP.
 #'
 #' Outturn is revised, and the databank catches up only when the OBR next issues
 #' it. The ONS has newer figures every month: `ons_get("DZLS")` in the ons package
@@ -100,6 +88,8 @@ databank_series <- function(name, short, refresh, call = rlang::caller_env()) {
 #' try({
 #'   finances <- get_public_finances()
 #'   unique(finances$series)
+#'
+#'   finances[finances$series == "Public sector net borrowing", ]
 #' })
 #' options(op)
 #' }
@@ -108,52 +98,6 @@ databank_series <- function(name, short, refresh, call = rlang::caller_env()) {
 #' @export
 get_public_finances <- function(refresh = FALSE) {
   databank("Aggregates (\u00a3bn)", refresh)
-}
-
-#' Get public sector net borrowing, net debt or total spending
-#'
-#' Three headline series from the Public Finances Databank, by financial year
-#' to the end of the latest forecast, in GBP billion. Borrowing and spending
-#' start in 1946-47, and debt in 1974-75.
-#' * `get_psnb()`: public sector net borrowing, known as the deficit. A
-#'   negative number is a surplus.
-#' * `get_psnd()`: public sector net debt at the end of March.
-#' * `get_expenditure()`: total managed expenditure, the broadest measure of
-#'   government spending.
-#'
-#' @inheritParams get_public_finances
-#'
-#' @return An [obr_tbl] with the columns described in
-#'   [get_public_finances()]. `series` is `"PSNB"`, `"PSND"` or `"TME"`, in GBP
-#'   billion. In [get_forecasts()], `"PSND"` is a share of GDP.
-#'
-#' @examples
-#' \donttest{
-#' op <- options(obr.cache_dir = tempdir())
-#' try({
-#'   borrowing <- get_psnb()
-#'   # The latest years that are not a forecast
-#'   tail(borrowing[!borrowing$is_forecast, ])
-#' })
-#' options(op)
-#' }
-#'
-#' @family public finances
-#' @export
-get_psnb <- function(refresh = FALSE) {
-  databank_series("Public sector net borrowing", "PSNB", refresh)
-}
-
-#' @rdname get_psnb
-#' @export
-get_psnd <- function(refresh = FALSE) {
-  databank_series("Public sector net debt", "PSND", refresh)
-}
-
-#' @rdname get_psnb
-#' @export
-get_expenditure <- function(refresh = FALSE) {
-  databank_series("Total managed expenditure", "TME", refresh)
 }
 
 #' Get public sector receipts by tax

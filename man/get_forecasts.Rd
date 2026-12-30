@@ -2,16 +2,9 @@
 % Please edit documentation in R/forecasts.R
 \name{get_forecasts}
 \alias{get_forecasts}
-\alias{obr_forecast_panel}
 \title{Get every official forecast of a series}
 \usage{
 get_forecasts(series = "PSNB", refresh = FALSE)
-
-obr_forecast_panel(
-  series = "PSNB",
-  refresh = FALSE,
-  order_chronologically = TRUE
-)
 }
 \arguments{
 \item{series}{The series, by default \code{"PSNB"} (public sector net borrowing
@@ -19,13 +12,9 @@ in GBP billion). \code{\link[=list_forecast_series]{list_forecast_series()}} lis
 
 \item{refresh}{If \code{TRUE}, download the file again even if there is a saved
 copy.}
-
-\item{order_chronologically}{If \code{TRUE}, the rows run from the earliest
-forecast to the latest. If \code{FALSE}, they are in the order of the OBR's
-sheet.}
 }
 \value{
-\code{get_forecasts()} returns an \link{obr_tbl} with columns:
+An \link{obr_tbl} with columns:
 \describe{
 \item{forecast_date}{When the forecast was published, such as \code{"March 2024"}.}
 \item{period}{The year being forecast: a financial year such as
@@ -37,10 +26,6 @@ sheet.}
 \item{value}{The forecast.}
 \item{unit}{\code{"gbp_bn"} (GBP billion) or \code{"pct"}.}
 }
-\code{obr_forecast_panel()} returns an \link{obr_tbl} with \code{forecast_date} and a
-numeric column for each year. \code{NA} means that the forecast did not cover the
-year.
-
 There is a warning if the file repeats one year's outturn for the next, as
 the October 2026 edition does.
 }
@@ -50,10 +35,9 @@ OBR's Historical Official Forecasts Database. The longest series start in
 1970. Forecasts before June 2010 were made by HM Treasury.
 }
 \details{
-\code{get_forecasts()} has one row for each forecast and year.
-\code{obr_forecast_panel()} has one row for each forecast and one column for each
-year, as in the OBR's file: read down a column to see how the forecast for
-one year changed.
+There is one row for each forecast and year. The last example turns them into a
+table with one column for each year, as in the OBR's file: read down a column
+to see how the forecast for one year changed.
 
 Two things to know before comparing forecasts:
 \itemize{
@@ -78,8 +62,10 @@ try({
   borrowing <- get_forecasts("PSNB")
   borrowing[borrowing$period == "2024-25", ]
 
-  panel <- obr_forecast_panel("PSNB")
-  tail(panel[c("forecast_date", "2024-25", "2025-26", "2026-27")])
+  # One row for each forecast, one column for each year
+  panel <- reshape(as.data.frame(borrowing)[c("forecast_date", "period", "value")],
+                   direction = "wide", idvar = "forecast_date", timevar = "period")
+  tail(panel[c("forecast_date", "value.2025-26", "value.2026-27")])
 })
 options(op)
 }

@@ -27,9 +27,9 @@
 #' \donttest{
 #' op <- options(obr.cache_dir = tempdir())
 #' try({
-#'   borrowing <- get_psnb()
-#'   borrowing
-#'   attr(borrowing, "source")$vintage
+#'   finances <- get_public_finances()
+#'   finances
+#'   attr(finances, "source")$vintage
 #' })
 #' options(op)
 #' }

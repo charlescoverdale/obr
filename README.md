@@ -90,13 +90,13 @@ The OBR also publishes every forecast it has made, and the Treasury's before it.
 
 
 ``` r
-panel <- obr_forecast_panel("PSNB_pct")
-panel <- panel[match("June 2010", panel$forecast_date):nrow(panel), ]
-# A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26
-panel[["2025-26"]][panel$forecast_date == "October 2026"] <- NA
+forecasts <- get_forecasts("PSNB_pct")
+made_on <- as.Date(paste(1, forecasts$forecast_date), "%d %B %Y")
+forecasts <- forecasts[made_on >= "2010-06-01", ]
 
-years <- names(panel)[names(panel) >= "2009-10" & names(panel) <= "2031-32"]
-x <- as.numeric(substr(years, 1, 4))
+# A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26
+wrong <- forecasts$forecast_date == "October 2026" & forecasts$period == "2025-26"
+forecasts <- forecasts[!wrong, ]
 ```
 
 <img src="man/figures/README-forecasts-1.png" alt="Line chart of every OBR forecast of borrowing since June 2010 against the outturn. Most forecasts fall towards zero while the outturn stays higher"  />
@@ -190,9 +190,6 @@ From the [Public Finances Databank](https://obr.uk/data/). The latest forecast f
 | Function | Description |
 |---|---|
 | `get_public_finances()` | All 27 totals: borrowing, debt, receipts, spending, GDP and more |
-| `get_psnb()` | Public sector net borrowing |
-| `get_psnd()` | Public sector net debt, since 1974-75 |
-| `get_expenditure()` | Total spending |
 | `get_receipts()` | Receipts by tax, since 1999-00 |
 
 ### Every past forecast
@@ -203,7 +200,6 @@ From the [Historical Official Forecasts Database](https://obr.uk/data/).
 |---|---|
 | `list_forecast_series()` | The 10 series: borrowing, debt, receipts, spending, GDP and inflation |
 | `get_forecasts()` | Every forecast of one series, with one row for each year |
-| `obr_forecast_panel()` | The same, with a row for each forecast and a column for each year |
 
 ### The latest forecast in detail
 

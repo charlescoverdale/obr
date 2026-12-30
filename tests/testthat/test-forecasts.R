@@ -17,7 +17,10 @@ test_that("forecasts are the published ones", {
     expect_equal(anyDuplicated(x[c("forecast_date", "period")]), 0L)
     expect_equal(attr(x, "source")$vintage, "October 2026")
 
-    suppressWarnings(p <- obr_forecast_panel("PSNB"))
+    # The way the help gives to put the years in columns
+    p <- stats::reshape(as.data.frame(x)[c("forecast_date", "period", "value")], idvar = "forecast_date",
+                        timevar = "period", direction = "wide")
+    names(p) <- sub("^value[.]", "", names(p))
     expect_equal(p$forecast_date, dates)
     expect_equal(sum(!is.na(p[-1])), nrow(x))
     expect_equal(p[["2029-30"]][p$forecast_date == "March 2026"],
@@ -31,8 +34,6 @@ test_that("a changed file and bad arguments stop with a clear message", {
   expect_null(read_forecast_sheet(matrix(c("Moved", NA, "to", "a page"), 2)))
   for (bad in list("psnb", NULL, 1, c("PSNB", "CPI"), NA_character_, "")) {
     expect_error(get_forecasts(bad), "`series` must be one of")
-    expect_error(obr_forecast_panel(bad), "`series` must be one of")
   }
-  expect_error(obr_forecast_panel(order_chronologically = NA), "`order_chronologically` must be")
   expect_true(all(c("PSNB", "GDP", "CPI") %in% list_forecast_series()$series))
 })

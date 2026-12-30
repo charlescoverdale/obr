@@ -11,7 +11,7 @@ A data frame with columns \code{series} (the name to use), \code{sheet} (the
 sheet in the OBR's file) and \code{description}.
 }
 \description{
-The series that \code{\link[=get_forecasts]{get_forecasts()}} and \code{\link[=obr_forecast_panel]{obr_forecast_panel()}} can return.
+The series that \code{\link[=get_forecasts]{get_forecasts()}} can return.
 The OBR's file has about a hundred more sheets, mostly single taxes,
 spending lines and economic variables since 2010.
 }

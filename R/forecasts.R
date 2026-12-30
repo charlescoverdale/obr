@@ -63,7 +63,7 @@ warn_repeated_outturn <- function(outturn, series, edition) {
 
 #' List the series that have a history of forecasts
 #'
-#' The series that [get_forecasts()] and [obr_forecast_panel()] can return.
+#' The series that [get_forecasts()] can return.
 #' The OBR's file has about a hundred more sheets, mostly single taxes,
 #' spending lines and economic variables since 2010.
 #'
@@ -87,10 +87,9 @@ list_forecast_series <- function() {
 #' OBR's Historical Official Forecasts Database. The longest series start in
 #' 1970. Forecasts before June 2010 were made by HM Treasury.
 #'
-#' `get_forecasts()` has one row for each forecast and year.
-#' `obr_forecast_panel()` has one row for each forecast and one column for each
-#' year, as in the OBR's file: read down a column to see how the forecast for
-#' one year changed.
+#' There is one row for each forecast and year. The last example turns them into a
+#' table with one column for each year, as in the OBR's file: read down a column
+#' to see how the forecast for one year changed.
 #'
 #' Two things to know before comparing forecasts:
 #' * Each is on the definitions of its day, so a change can come from how
@@ -109,11 +108,8 @@ list_forecast_series <- function() {
 #'   in GBP billion). [list_forecast_series()] lists them.
 #' @param refresh If `TRUE`, download the file again even if there is a saved
 #'   copy.
-#' @param order_chronologically If `TRUE`, the rows run from the earliest
-#'   forecast to the latest. If `FALSE`, they are in the order of the OBR's
-#'   sheet.
 #'
-#' @return `get_forecasts()` returns an [obr_tbl] with columns:
+#' @return An [obr_tbl] with columns:
 #' \describe{
 #'   \item{forecast_date}{When the forecast was published, such as `"March 2024"`.}
 #'   \item{period}{The year being forecast: a financial year such as
@@ -125,10 +121,6 @@ list_forecast_series <- function() {
 #'   \item{value}{The forecast.}
 #'   \item{unit}{`"gbp_bn"` (GBP billion) or `"pct"`.}
 #' }
-#' `obr_forecast_panel()` returns an [obr_tbl] with `forecast_date` and a
-#' numeric column for each year. `NA` means that the forecast did not cover the
-#' year.
-#'
 #' There is a warning if the file repeats one year's outturn for the next, as
 #' the October 2026 edition does.
 #'
@@ -140,8 +132,10 @@ list_forecast_series <- function() {
 #'   borrowing <- get_forecasts("PSNB")
 #'   borrowing[borrowing$period == "2024-25", ]
 #'
-#'   panel <- obr_forecast_panel("PSNB")
-#'   tail(panel[c("forecast_date", "2024-25", "2025-26", "2026-27")])
+#'   # One row for each forecast, one column for each year
+#'   panel <- reshape(as.data.frame(borrowing)[c("forecast_date", "period", "value")],
+#'                    direction = "wide", idvar = "forecast_date", timevar = "period")
+#'   tail(panel[c("forecast_date", "value.2025-26", "value.2026-27")])
 #' })
 #' options(op)
 #' }
@@ -169,24 +163,4 @@ get_forecasts <- function(series = "PSNB", refresh = FALSE) {
     stop_layout(sprintf("the sheet \"%s\" of the forecasts database: two forecasts have the same date", meta[[1L]]))
   }
   new_obr_tbl(out, "Historical Official Forecasts Database", src)
-}
-
-#' @rdname get_forecasts
-#' @export
-obr_forecast_panel <- function(series = "PSNB", refresh = FALSE, order_chronologically = TRUE) {
-  check_choice(series, names(FORECAST_SERIES), "series")
-  check_flag(refresh, "refresh")
-  check_flag(order_chronologically, "order_chronologically")
-  long  <- get_forecasts(series, refresh)
-  dates <- unique(long$forecast_date)
-  if (order_chronologically) dates <- dates[order(edition_number(dates))]
-  years <- sort(unique(long$period))
-  wide  <- matrix(NA_real_, length(dates), length(years), dimnames = list(NULL, years))
-  wide[cbind(match(long$forecast_date, dates), match(long$period, years))] <- long$value
-
-  out <- data.frame(forecast_date = dates, wide, check.names = FALSE, stringsAsFactors = FALSE)
-  attr(out, "source") <- c(attr(long, "source"),
-                                   list(notes = paste("Forecasts of", series)))
-  class(out) <- class(long)
-  out
 }

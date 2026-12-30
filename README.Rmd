@@ -122,19 +122,19 @@ Borrowing reached `r fmt(share[top])` per cent of GDP in the first year of the p
 The OBR also publishes every forecast it has made, and the Treasury's before it. Here is each one since June 2010, against what happened:
 
 ```{r, warning = FALSE}
-panel <- obr_forecast_panel("PSNB_pct")
-panel <- panel[match("June 2010", panel$forecast_date):nrow(panel), ]
-# A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26
-panel[["2025-26"]][panel$forecast_date == "October 2026"] <- NA
+forecasts <- get_forecasts("PSNB_pct")
+made_on <- as.Date(paste(1, forecasts$forecast_date), "%d %B %Y")
+forecasts <- forecasts[made_on >= "2010-06-01", ]
 
-years <- names(panel)[names(panel) >= "2009-10" & names(panel) <= "2031-32"]
-x <- as.numeric(substr(years, 1, 4))
+# A mistake in the OBR's file: it repeats the 2024-25 outturn for 2025-26
+wrong <- forecasts$forecast_date == "October 2026" & forecasts$period == "2025-26"
+forecasts <- forecasts[!wrong, ]
 ```
 
 ```{r forecasts, echo = FALSE, warning = FALSE, fig.cap = "", fig.alt = "Line chart of every OBR forecast of borrowing since June 2010 against the outturn. Most forecasts fall towards zero while the outturn stays higher"}
 local({
-  m <- data.frame(year = rep(x, each = nrow(panel)), edition = rep(panel$forecast_date, length(x)), share = unlist(panel[years]))
-  m <- m[!is.na(m$share), ]
+  m <- data.frame(year = as.numeric(substr(forecasts$period, 1, 4)), edition = forecasts$forecast_date,
+                  share = forecasts$value)[forecasts$period >= "2009-10", ]
   out <- data.frame(year = year, share = borrowing$share)[past & year >= 2009, ]
   ggplot(m, aes(year, share)) +
     geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
@@ -154,7 +154,7 @@ local({
 ```{r, include = FALSE}
 # Forecasts for three years ahead, made since June 2010, against the outturn
 made <- as.data.frame(suppressWarnings(get_forecasts("PSNB_pct")))
-made <- made[made$forecast_date %in% panel$forecast_date, ]
+made <- made[made$forecast_date %in% forecasts$forecast_date, ]
 newest <- made[made$forecast_date == "October 2026", ]
 stopifnot(newest$value[newest$period == "2025-26"] == newest$value[newest$period == "2024-25"])
 when <- as.Date(paste(1, made$forecast_date), "%d %B %Y")
@@ -164,8 +164,9 @@ miss <- share[made$period] - made$value
 ok <- made$ahead == 3 & made$period %in% borrowing$period[past]
 n_forecasts <- sum(ok)
 n_worse <- sum(miss[ok] > 0)
-stopifnot(n_forecasts > 15, n_worse / n_forecasts > 0.7, all(range(panel[years], na.rm = TRUE) > -3),
-          max(panel[years], na.rm = TRUE) < 20)
+stopifnot(n_forecasts > 15, n_worse / n_forecasts > 0.7, sum(wrong) == 1,
+          min(forecasts$value) > -3, max(forecasts$value) < 20, !anyNA(forecasts$value),
+          max(forecasts$period) <= "2031-32")
 ```
 
 Most forecasts have borrowing falling away. It usually has not. Of the `r n_forecasts` forecasts for three years ahead that can now be checked, `r n_worse` were too low. Official forecasts in other countries tend to be too optimistic as well: see Frankel (2011) below. Not all of the gap is the forecasters' doing: policy changed after they wrote, the pandemic came, and the definition of borrowing was revised.
@@ -248,9 +249,6 @@ From the [Public Finances Databank](https://obr.uk/data/). The latest forecast f
 | Function | Description |
 |---|---|
 | `get_public_finances()` | All `r length(unique(finances$series))` totals: borrowing, debt, receipts, spending, GDP and more |
-| `get_psnb()` | Public sector net borrowing |
-| `get_psnd()` | Public sector net debt, since 1974-75 |
-| `get_expenditure()` | Total spending |
 | `get_receipts()` | Receipts by tax, since 1999-00 |
 
 ### Every past forecast
@@ -261,7 +259,6 @@ From the [Historical Official Forecasts Database](https://obr.uk/data/).
 |---|---|
 | `list_forecast_series()` | The `r nrow(list_forecast_series())` series: borrowing, debt, receipts, spending, GDP and inflation |
 | `get_forecasts()` | Every forecast of one series, with one row for each year |
-| `obr_forecast_panel()` | The same, with a row for each forecast and a column for each year |
 
 ### The latest forecast in detail
 

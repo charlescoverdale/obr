@@ -92,13 +92,13 @@ options(op)
 
 ---
 
-## `get_forecasts()`, `obr_forecast_panel()`
+## `get_forecasts()`
 
 **Get every official forecast of a series**
 
 The forecast of one series made at each Budget or similar event, from the OBR's Historical Official Forecasts Database. The longest series start in 1970. Forecasts before June 2010 were made by HM Treasury.
 
-`get_forecasts()` has one row for each forecast and year. `obr_forecast_panel()` has one row for each forecast and one column for each year, as in the OBR's file: read down a column to see how the forecast for one year changed. Two things to know before comparing forecasts:
+There is one row for each forecast and year. The last example turns them into a table with one column for each year, as in the OBR's file: read down a column to see how the forecast for one year changed. Two things to know before comparing forecasts:
 
 - Each is on the definitions of its day, so a change can come from how something is counted and not from a new view. Before November 1994, borrowing is the public sector borrowing requirement, and receipts and spending are the cash totals of general government. Before 1998, real GDP is at factor cost.
 - The first year or two of a forecast are often over by the time it is published, and hold the outturn or estimate of the time.
@@ -109,23 +109,16 @@ The OBR also lists a restated March 2019 forecast and a supplementary March 2020
 
 ```r
 get_forecasts(series = "PSNB", refresh = FALSE)
-
-obr_forecast_panel(
-  series = "PSNB",
-  refresh = FALSE,
-  order_chronologically = TRUE
-)
 ```
 
 **Arguments**
 
 - `series`: The series, by default `"PSNB"` (public sector net borrowing in GBP billion). `list_forecast_series()` lists them.
 - `refresh`: If `TRUE`, download the file again even if there is a saved copy.
-- `order_chronologically`: If `TRUE`, the rows run from the earliest forecast to the latest. If `FALSE`, they are in the order of the OBR's sheet.
 
 **Returns**
 
-`get_forecasts()` returns an obr_tbl with columns:
+An obr_tbl with columns:
 
 - `forecast_date`: When the forecast was published, such as `"March 2024"`.
 - `period`: The year being forecast: a financial year such as `"2024-25"`, or a calendar year for `"real_GDP"` and `"CPI"`.
@@ -135,7 +128,7 @@ obr_forecast_panel(
 - `value`: The forecast.
 - `unit`: `"gbp_bn"` (GBP billion) or `"pct"`.
 
-`obr_forecast_panel()` returns an obr_tbl with `forecast_date` and a numeric column for each year. `NA` means that the forecast did not cover the year. There is a warning if the file repeats one year's outturn for the next, as the October 2026 edition does.
+There is a warning if the file repeats one year's outturn for the next, as the October 2026 edition does.
 
 **Example**
 
@@ -146,8 +139,10 @@ try({
   borrowing <- get_forecasts("PSNB")
   borrowing[borrowing$period == "2024-25", ]
 
-  panel <- obr_forecast_panel("PSNB")
-  tail(panel[c("forecast_date", "2024-25", "2025-26", "2026-27")])
+  # One row for each forecast, one column for each year
+  panel <- reshape(as.data.frame(borrowing)[c("forecast_date", "period", "value")],
+                   direction = "wide", idvar = "forecast_date", timevar = "period")
+  tail(panel[c("forecast_date", "value.2025-26", "value.2026-27")])
 })
 options(op)
 ```
@@ -207,55 +202,17 @@ options(op)
 
 ---
 
-## `get_psnb()`, `get_psnd()`, `get_expenditure()`
-
-**Get public sector net borrowing, net debt or total spending**
-
-Three headline series from the Public Finances Databank, by financial year to the end of the latest forecast, in GBP billion. Borrowing and spending start in 1946-47, and debt in 1974-75.
-
-- `get_psnb()`: public sector net borrowing, known as the deficit. A negative number is a surplus.
-- `get_psnd()`: public sector net debt at the end of March.
-- `get_expenditure()`: total managed expenditure, the broadest measure of government spending.
-
-**Usage**
-
-```r
-get_psnb(refresh = FALSE)
-
-get_psnd(refresh = FALSE)
-
-get_expenditure(refresh = FALSE)
-```
-
-**Arguments**
-
-- `refresh`: If `TRUE`, download the file again even if there is a saved copy.
-
-**Returns**
-
-An obr_tbl with the columns described in `get_public_finances()`. `series` is `"PSNB"`, `"PSND"` or `"TME"`, in GBP billion. In `get_forecasts()`, `"PSND"` is a share of GDP.
-
-**Example**
-
-```r
-op <- options(obr.cache_dir = tempdir())
-try({
-  borrowing <- get_psnb()
-  # The latest years that are not a forecast
-  tail(borrowing[!borrowing$is_forecast, ])
-})
-options(op)
-```
-
----
-
 ## `get_public_finances()`
 
 **Get every aggregate in the Public Finances Databank**
 
 Receipts, spending, borrowing and debt in their various measures, nominal GDP, the output gap and the GDP deflator, by financial year. The longest series start in 1946-47.
 
-The databank joins outturn from the Office for National Statistics to the forecast in the latest Economic and Fiscal Outlook. `is_forecast` marks the forecast years, going by the OBR's note on the sheet. For history only, use `x[!x$is_forecast, ]`. The OBR updates the databank between forecasts, and outturn is revised.
+The databank joins outturn from the Office for National Statistics to the forecast in the latest Economic and Fiscal Outlook. `is_forecast` marks the forecast years, going by the OBR's note on the sheet. For history only, use `x[!x$is_forecast, ]`.
+
+Borrowing below zero is a surplus. Debt is at the end of March, in GBP billion, where `get_forecasts("PSND")` is a share of GDP.
+
+Outturn is revised, and the databank catches up only when the OBR next issues it. The ONS has newer figures every month: `ons_get("DZLS")` in the ons package gives borrowing.
 
 **Usage**
 
@@ -286,6 +243,8 @@ op <- options(obr.cache_dir = tempdir())
 try({
   finances <- get_public_finances()
   unique(finances$series)
+
+  finances[finances$series == "Public sector net borrowing", ]
 })
 options(op)
 ```
@@ -329,7 +288,7 @@ options(op)
 
 **List the series that have a history of forecasts**
 
-The series that `get_forecasts()` and `obr_forecast_panel()` can return. The OBR's file has about a hundred more sheets, mostly single taxes, spending lines and economic variables since 2010.
+The series that `get_forecasts()` can return. The OBR's file has about a hundred more sheets, mostly single taxes, spending lines and economic variables since 2010.
 
 **Usage**
 
@@ -455,9 +414,9 @@ rbind(..., deparse.level = 1)
 ```r
 op <- options(obr.cache_dir = tempdir())
 try({
-  borrowing <- get_psnb()
-  borrowing
-  attr(borrowing, "source")$vintage
+  finances <- get_public_finances()
+  finances
+  attr(finances, "source")$vintage
 })
 options(op)
 ```

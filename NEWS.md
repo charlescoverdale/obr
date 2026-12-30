@@ -9,14 +9,12 @@
 * The help now says that receipts are counted when tax is due and not when it is paid,
   that the ONS has newer figures for borrowing than the databank, and that the database of
   policy measures lists some measures on several lines.
-* The help of `get_psnd()` says that it is in GBP billion, where `get_forecasts("PSND")`
-  is a share of GDP.
 * The README gives the OBR's own figure for its typical miss, GBP 34bn, beside the
   package's.
 
-## Cut to thirteen functions
+## Cut to nine functions
 
-The package had 32 functions. It now has 13, for the four things people come to
+The package had 32 functions. It now has nine, for the four things people come to
 the Office for Budget Responsibility (OBR) for: the public finances since 1946,
 every past forecast, the detailed tables of any recent forecast, and the measures
 in each Budget. The rest were shortcuts to those, or read files that few people use.
@@ -24,6 +22,8 @@ With less to keep up, it is quicker to repair when the OBR changes a file.
 
 | Removed | Use instead |
 |---|---|
+| `get_psnb()`, `get_psnd()`, `get_expenditure()` | `x <- get_public_finances()`, then `x[x$series == "Public sector net borrowing", ]`, or `"Public sector net debt"` or `"Total managed expenditure"` |
+| `obr_forecast_panel()` | `get_forecasts()`. The help shows how to give each year a column |
 | `get_efo_fiscal()` | `get_efo_table("6.5")` |
 | `get_efo_economy()`, `list_efo_economy_measures()` | `get_efo_table("1.7")` for inflation, `"1.6"` for the labour market, `"1.14"` for the output gap; `obr_efo_catalogue()` lists the tables |
 | `obr_pin()`, `obr_unpin()`, `obr_pinned()`, `obr_as_of()`, `obr_efo_vintages()` | The `vintage` argument of `get_efo_table()` and `obr_headroom()`. The editions are listed at <https://obr.uk/efo/> |
@@ -85,8 +85,7 @@ These faults are in version 0.6.3:
   labelled as growth in per cent. `"real_GDP"` and `"CPI"` are for calendar
   years and were labelled as financial years.
 
-* `get_forecasts()` and `obr_forecast_panel()` include the October 2026 forecast.
-  They had stopped at March 2026.
+* `get_forecasts()` includes the October 2026 forecast. It had stopped at March 2026.
 
 * The databank functions have a new `is_forecast` column. The databank runs on
   to the end of the latest forecast, and nothing marked where outturn stopped.

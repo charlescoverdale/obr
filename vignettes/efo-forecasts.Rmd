@@ -206,23 +206,24 @@ The EFO tables on the public finances start in the current year or a little befo
 
 
 ``` r
-borrowing <- get_psnb()
+finances <- get_public_finances()
+borrowing <- finances[finances$series == "Public sector net borrowing", ]
 borrowing[borrowing$period >= "2023-24", c("period", "value", "is_forecast")]
 #> # obr_tbl: 9 rows x 3 cols
 #> # Source:     OBR Public Finances Databank, November 2026
 #> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
 #> # Downloaded: 2026-12-29
 #> 
-#>     period     value is_forecast
-#> 78 2023-24 135.23400       FALSE
-#> 79 2024-25 149.84900       FALSE
-#> 80 2025-26 134.32700       FALSE
-#> 81 2026-27 133.19601        TRUE
-#> 82 2027-28 111.98047        TRUE
-#> 83 2028-29  99.53613        TRUE
-#> 84 2029-30  73.78046        TRUE
-#> 85 2030-31  66.90011        TRUE
-#> 86 2031-32  68.33916        TRUE
+#>      period     value is_forecast
+#> 937 2023-24 135.23400       FALSE
+#> 938 2024-25 149.84900       FALSE
+#> 939 2025-26 134.32700       FALSE
+#> 940 2026-27 133.19601        TRUE
+#> 941 2027-28 111.98047        TRUE
+#> 942 2028-29  99.53613        TRUE
+#> 943 2029-30  73.78046        TRUE
+#> 944 2030-31  66.90011        TRUE
+#> 945 2031-32  68.33916        TRUE
 ```
 
 ## Making it repeatable

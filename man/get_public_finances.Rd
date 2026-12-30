@@ -36,6 +36,9 @@ forecast in the latest \emph{Economic and Fiscal Outlook}. \code{is_forecast} ma
 the forecast years, going by the OBR's note on the sheet. For history only,
 use \code{x[!x$is_forecast, ]}.
 
+Borrowing below zero is a surplus. Debt is at the end of March, in GBP billion, where
+\code{get_forecasts("PSND")} is a share of GDP.
+
 Outturn is revised, and the databank catches up only when the OBR next issues
 it. The ONS has newer figures every month: \code{ons_get("DZLS")} in the ons package
 gives borrowing.
@@ -46,6 +49,8 @@ op <- options(obr.cache_dir = tempdir())
 try({
   finances <- get_public_finances()
   unique(finances$series)
+
+  finances[finances$series == "Public sector net borrowing", ]
 })
 options(op)
 }
@@ -53,7 +58,6 @@ options(op)
 }
 \seealso{
 Other public finances:
-\code{\link[=get_psnb]{get_psnb()}},
 \code{\link[=get_receipts]{get_receipts()}}
 }
 \concept{public finances}

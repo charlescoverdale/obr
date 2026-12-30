@@ -23,9 +23,6 @@ reference:
     desc: The Public Finances Databank, with the latest forecast.
     contents:
       - get_public_finances
-      - get_psnb
-      - get_psnd
-      - get_expenditure
       - get_receipts
 
   - title: Every past forecast
@@ -33,7 +30,6 @@ reference:
     contents:
       - list_forecast_series
       - get_forecasts
-      - obr_forecast_panel
 
   - title: The latest forecast in detail
     desc: The workbooks that come with each Economic and Fiscal Outlook.

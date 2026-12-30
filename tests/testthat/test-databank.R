@@ -15,12 +15,11 @@ test_that("the databank gives the published figures, and adds up", {
     expect_equal(unique(x$unit[grepl("Output gap", x$series)]), "pct")
     expect_equal(unique(x$unit[grepl("Deflator", x$series)]), "index")
 
-    expect_equal(get_psnb()$value, unname(borrowing))
-    expect_equal(get_expenditure()$value, unname(v("Total managed expenditure")))
-    debt <- get_psnd()
-    expect_equal(debt$value, unname(v("Public sector net debt")))
-    expect_equal(unique(debt$series), "PSND")
+    # Each year once, and no years that the sheet leaves blank
+    debt <- x[x$series == "Public sector net debt", ]
     expect_equal(debt$period[1], "1974-75")
+    expect_equal(anyDuplicated(x[c("series", "period")]), 0L)
+    expect_false(anyNA(x$value))
 
     # The taxes and other receipts add up to the total
     r <- get_receipts()
@@ -32,24 +31,24 @@ test_that("the databank gives the published figures, and adds up", {
   })
 })
 
-test_that("a renamed sheet or series is an error, not another one", {
+test_that("a renamed sheet is an error, not another one", {
   wrong <- stats::setNames(list(workbook("forecasts.xlsx")), at$bank)
-  with_obr(site = wrong, expect_error(get_psnb(), "no sheet called"))
-  with_obr(expect_error(databank_series("Net debt", "PSND", FALSE), "no series called"))
+  with_obr(site = wrong, expect_error(get_public_finances(), "no sheet called"))
 })
 
 test_that("the source stays with a subset and goes when tables are stacked", {
   with_obr({
-    x <- get_psnb()
+    x <- get_public_finances()
     part <- x[x$period > "2020-21", c("period", "value")]
     expect_s3_class(part, "obr_tbl")
     expect_equal(attr(part, "source"), attr(x, "source"))
     expect_output(print(part), "OBR Public Finances Databank, November 2026")
     expect_type(x[["value"]], "double")
-    both <- rbind(x, get_psnd())
+    receipts <- get_receipts()
+    both <- rbind(x, receipts)
     expect_identical(class(both), "data.frame")
     expect_null(attr(both, "source"))
-    expect_equal(nrow(both), nrow(x) + nrow(get_psnd()))
-    expect_error(get_psnb("yes"), "`refresh` must be")
+    expect_equal(nrow(both), nrow(x) + nrow(receipts))
+    expect_error(get_public_finances("yes"), "`refresh` must be")
   })
 })

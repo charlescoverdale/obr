@@ -131,7 +131,8 @@ income <- get_efo_table("1.12", vintage = "October 2024")
 The EFO tables on the public finances start in the current year or a little before. The Public Finances Databank has the past since 1946, followed by the same forecast. `is_forecast` tells them apart.
 
 ```{r}
-borrowing <- get_psnb()
+finances <- get_public_finances()
+borrowing <- finances[finances$series == "Public sector net borrowing", ]
 borrowing[borrowing$period >= "2023-24", c("period", "value", "is_forecast")]
 ```
 
