@@ -141,7 +141,7 @@ try({
 #> # obr_tbl: 24 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-29
+#> # Downloaded: 2026-12-30
 #> # Note:       Table 1.7 Inflation
 #> 
 #>     period period_type series metric_type     value unit             heading

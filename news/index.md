@@ -14,6 +14,10 @@
   when it is paid, that the ONS has newer figures for borrowing than the
   databank, and that the database of policy measures lists some measures
   on several lines.
+- The help of
+  [`get_psnd()`](https://charlescoverdale.github.io/obr/reference/get_psnb.md)
+  says that it is in GBP billion, where `get_forecasts("PSND")` is a
+  share of GDP.
 - The README gives the OBR’s own figure for its typical miss, GBP 34bn,
   beside the package’s.
 

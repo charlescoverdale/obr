@@ -79,7 +79,7 @@ try({
   finances <- get_public_finances()
   unique(finances$series)
 })
-#> ℹ Using the Public Finances Databank saved on 2026-12-29.
+#> ℹ Using the Public Finances Databank saved on 2026-12-30.
 #>  [1] "Public sector current receipts"                      
 #>  [2] "Total managed expenditure"                           
 #>  [3] "Public sector current expenditure"                   

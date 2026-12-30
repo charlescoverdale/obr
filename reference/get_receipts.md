@@ -47,11 +47,11 @@ try({
   receipts <- get_receipts()
   receipts[receipts$series == "VAT (net of VAT refunds)", ]
 })
-#> ℹ Using the Public Finances Databank saved on 2026-12-29.
+#> ℹ Using the Public Finances Databank saved on 2026-12-30.
 #> # obr_tbl: 33 rows x 7 cols
 #> # Source:     OBR Public Finances Databank, November 2026
 #> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
-#> # Downloaded: 2026-12-29
+#> # Downloaded: 2026-12-30
 #> 
 #>     period period_type                   series metric_type  value   unit
 #> 1  1999-00 fiscal_year VAT (net of VAT refunds)       level 56.923 gbp_bn

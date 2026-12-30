@@ -34,7 +34,9 @@ An
 [obr_tbl](https://charlescoverdale.github.io/obr/reference/obr_tbl.md)
 with the columns described in
 [`get_public_finances()`](https://charlescoverdale.github.io/obr/reference/get_public_finances.md).
-`series` is `"PSNB"`, `"PSND"` or `"TME"`.
+`series` is `"PSNB"`, `"PSND"` or `"TME"`, in GBP billion. In
+[`get_forecasts()`](https://charlescoverdale.github.io/obr/reference/get_forecasts.md),
+`"PSND"` is a share of GDP.
 
 ## See also
 
@@ -56,7 +58,7 @@ try({
 #> # obr_tbl: 6 rows x 7 cols
 #> # Source:     OBR Public Finances Databank, November 2026
 #> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
-#> # Downloaded: 2026-12-29
+#> # Downloaded: 2026-12-30
 #> 
 #>     period period_type series metric_type   value   unit is_forecast
 #> 75 2020-21 fiscal_year   PSNB       level 310.834 gbp_bn       FALSE

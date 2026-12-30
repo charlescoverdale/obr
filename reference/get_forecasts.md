@@ -123,7 +123,7 @@ try({
 #> 2024-25 (149.8).
 #> ℹ That is a mistake in the OBR's file. It affects the 2025-26 value of the
 #>   newest forecast, which is outturn. `get_public_finances()` has the outturn.
-#> ℹ Using the Historical Official Forecasts Database saved on 2026-12-29.
+#> ℹ Using the Historical Official Forecasts Database saved on 2026-12-30.
 #> Warning: The October 2026 forecasts database gives PSNB for 2025-26 the same value as
 #> 2024-25 (149.8).
 #> ℹ That is a mistake in the OBR's file. It affects the 2025-26 value of the
@@ -131,7 +131,7 @@ try({
 #> # obr_tbl: 6 rows x 4 cols
 #> # Source:     OBR Historical Official Forecasts Database, October 2026
 #> # Address:    https://obr.uk/download/historical-official-forecasts-database-october-2026/
-#> # Downloaded: 2026-12-29
+#> # Downloaded: 2026-12-30
 #> # Note:       Forecasts of PSNB
 #> 
 #>     forecast_date   2024-25   2025-26   2026-27
