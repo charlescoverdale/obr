@@ -2,6 +2,14 @@
 
 ## obr (development version)
 
+### The sign of a policy measure
+
+An example of
+[`get_policy_measures()`](https://charlescoverdale.github.io/obr/reference/get_policy_measures.md)
+said that it adds up what a Budget added to borrowing. It is the other
+way round: a positive value reduces borrowing. The figures and the rest
+of the help were right.
+
 ### A row with no year is no longer dropped without a word
 
 - [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
