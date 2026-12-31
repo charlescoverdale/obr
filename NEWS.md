@@ -6,6 +6,12 @@ An example of `get_policy_measures()` said that it adds up what a Budget added t
 borrowing. It is the other way round: a positive value reduces borrowing. The figures and
 the rest of the help were right.
 
+## A growth rate with the opposite sign
+
+The help of `get_efo_table()` says that the growth of the "Equilibrium unemployment rate" in
+Table 1.15 is really that of one minus the rate: it is negative when the rate goes up. The
+OBR's label does not say so.
+
 ## A row with no year is no longer dropped without a word
 
 * `get_efo_table()` warns when the OBR has left the period of a row or column of figures

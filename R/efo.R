@@ -42,6 +42,12 @@
 #' is in pounds per megawatt-hour in every edition, although those before
 #' October 2026 head it "Pence per MWh".
 #'
+#' **A growth rate that is not one.** Table 1.15 lists "Equilibrium unemployment
+#' rate" under its growth rates. The numbers are the growth of the share of the
+#' labour force that is in work, one minus that rate, so that the parts add up to
+#' the growth of potential output. They are therefore negative when unemployment
+#' goes up. The OBR does not say so in the table.
+#'
 #' @param table_id The table, as text: `"6.5"` or `"1.7"`. See
 #'   [obr_efo_catalogue()].
 #' @param vintage The EFO edition, such as `"October 2024"`. `NULL`, the

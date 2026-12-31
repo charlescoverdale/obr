@@ -80,6 +80,12 @@ the package supplies it.
 "2023-30", "2030-31"), it is put right with a message. The electricity price
 is in pounds per megawatt-hour in every edition, although those before
 October 2026 head it "Pence per MWh".
+
+\strong{A growth rate that is not one.} Table 1.15 lists "Equilibrium unemployment
+rate" under its growth rates. The numbers are the growth of the share of the
+labour force that is in work, one minus that rate, so that the parts add up to
+the growth of potential output. They are therefore negative when unemployment
+goes up. The OBR does not say so in the table.
 }
 \examples{
 \donttest{
