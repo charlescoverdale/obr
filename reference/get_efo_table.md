@@ -117,6 +117,13 @@ prices, the package supplies it.
 price is in pounds per megawatt-hour in every edition, although those
 before October 2026 head it "Pence per MWh".
 
+**A growth rate that is not one.** Table 1.15 lists "Equilibrium
+unemployment rate" under its growth rates. The numbers are the growth of
+the share of the labour force that is in work, one minus that rate, so
+that the parts add up to the growth of potential output. They are
+therefore negative when unemployment goes up. The OBR does not say so in
+the table.
+
 ## See also
 
 Other EFO:
@@ -141,7 +148,7 @@ try({
 #> # obr_tbl: 24 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-30
+#> # Downloaded: 2026-12-31
 #> # Note:       Table 1.7 Inflation
 #> 
 #>     period period_type series metric_type     value unit             heading

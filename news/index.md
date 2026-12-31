@@ -10,6 +10,14 @@ said that it adds up what a Budget added to borrowing. It is the other
 way round: a positive value reduces borrowing. The figures and the rest
 of the help were right.
 
+### A growth rate with the opposite sign
+
+The help of
+[`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
+says that the growth of the “Equilibrium unemployment rate” in Table
+1.15 is really that of one minus the rate: it is negative when the rate
+goes up. The OBR’s label does not say so.
+
 ### A row with no year is no longer dropped without a word
 
 - [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)

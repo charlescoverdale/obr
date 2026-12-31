@@ -87,7 +87,7 @@ try({
 #> # obr_tbl: 86 rows x 7 cols
 #> # Source:     OBR Public Finances Databank, November 2026
 #> # Address:    https://obr.uk/download/public-finances-databank-november-2026/
-#> # Downloaded: 2026-12-30
+#> # Downloaded: 2026-12-31
 #> 
 #>      period period_type                      series metric_type  value   unit
 #> 860 1946-47 fiscal_year Public sector net borrowing       level  0.629 gbp_bn

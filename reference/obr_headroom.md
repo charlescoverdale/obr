@@ -73,12 +73,10 @@ try({
   margin[margin$is_target_year, ]
 })
 #> ℹ Downloading the EFO fiscal tables from the OBR.
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #> # obr_tbl: 1 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-aggregates/
-#> # Downloaded: 2026-12-30
+#> # Downloaded: 2026-12-31
 #> # Note:       Current budget balance from Table 6.5; positive is a surplus.
 #> 
 #>    period period_type                 series metric_type    value   unit
