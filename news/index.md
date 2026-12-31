@@ -18,6 +18,12 @@ says that the growth of the “Equilibrium unemployment rate” in Table
 1.15 is really that of one minus the rate: it is negative when the rate
 goes up. The OBR’s label does not say so.
 
+### A damaged saved file is downloaded again
+
+A saved workbook that was cut short later, by a full disk or a program
+that syncs files, gave the error “zip file cannot be opened” for up to a
+week. The package now downloads it again.
+
 ### A row with no year is no longer dropped without a word
 
 - [`get_efo_table()`](https://charlescoverdale.github.io/obr/reference/get_efo_table.md)
