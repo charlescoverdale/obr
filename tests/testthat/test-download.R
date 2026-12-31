@@ -84,6 +84,28 @@ test_that("a saved copy is used when a download fails, with its edition and date
   }
 })
 
+test_that("a saved copy that was damaged since is downloaded again, and never used", {
+  damage <- function(path) {
+    whole <- readBin(path, "raw", file.size(path))
+    writeBin(whole[seq_len(length(whole) %/% 2L)], path)
+  }
+  with_obr({
+    x <- get_public_finances()
+    path <- list.files(obr_cache_dir(), full.names = TRUE)
+    damage(path)
+    expect_equal(as.data.frame(get_public_finances()), as.data.frame(x))
+    expect_equal(sum(asked$for_ == at$bank), 2L)
+    # and used again now that it is whole
+    get_public_finances()
+    expect_equal(sum(asked$for_ == at$bank), 2L)
+    # Without the OBR there is an error, not a table from half a file
+    damage(path)
+    httr2::with_mocked_responses(function(req) {
+      if (grepl("databank", req$url)) reply("Down", status = 503L) else reply(paste0("https://obr.uk/", at$bank))
+    }, expect_error(get_public_finances(), "Nothing is saved"))
+  })
+})
+
 test_that("a data page that is down or has changed is an error that says so", {
   down <- c(whole_site(), list("data/" = reply("Down", status = 503L)))
   with_obr(site = down, expect_error(get_public_finances(), "HTTP 503"))

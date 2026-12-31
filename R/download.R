@@ -33,7 +33,8 @@ WORKBOOKS <- list(
 obr_session <- new.env(parent = emptyenv())
 
 # One workbook: the EFO edition asked for or, without one, the newest edition.
-# A saved copy less than a week old is used as it is. If the OBR does not
+# A saved copy less than a week old is used as it is, unless it was damaged
+# since, by a full disk or a program that syncs files. If the OBR does not
 # answer, an older copy is used with a warning, or there is an error. An
 # edition asked for by name is never replaced by another.
 obr_workbook <- function(name, vintage = NULL, refresh = FALSE) {
@@ -56,7 +57,7 @@ obr_workbook <- function(name, vintage = NULL, refresh = FALSE) {
     path  <- saved_path(name, url)
   }
 
-  if (!refresh && is_fresh(path)) {
+  if (!refresh && is_fresh(path) && is_workbook(path)) {
     cli::cli_inform(c("i" = "Using the {label} saved on {format(file.mtime(path), '%Y-%m-%d')}."))
     return(obr_source(path, url))
   }
@@ -77,6 +78,7 @@ obr_workbook <- function(name, vintage = NULL, refresh = FALSE) {
 # The newest saved copy, with a warning that gives its edition and date, or an
 # error if there is none.
 older_copy <- function(name, label, problem, files = saved_copies(name)) {
+  files <- files[vapply(files, is_workbook, NA)]
   if (length(files) == 0L) {
     cli::cli_abort(c(
       "Could not get the {label} from the OBR.",
@@ -223,10 +225,17 @@ obr_get <- function(url) {
   if (is.null(problem)) list(resp = resp) else list(problem = problem)
 }
 
-# Download a workbook to a temporary file in the folder of saved files. A
-# workbook is a zip archive, whose index is at the end, so one that was cut
-# short cannot be listed. The OBR also has zip archives of several files, which
-# are not workbooks.
+# The names of the files in a zip archive. Its index is at the end, so one that
+# was cut short cannot be listed, and the result is NULL.
+zip_contents <- function(path) {
+  tryCatch(utils::unzip(path, list = TRUE)$Name,
+           error = function(e) NULL, warning = function(w) NULL)
+}
+
+is_workbook <- function(path) "xl/workbook.xml" %in% zip_contents(path)
+
+# Download a workbook to a temporary file in the folder of saved files. The OBR
+# also has zip archives of several files, which are not workbooks.
 obr_download <- function(url) {
   got <- obr_get(url)
   if (!is.null(got$problem)) return(got)
@@ -238,8 +247,7 @@ obr_download <- function(url) {
   }
   file <- tempfile("obr_", tmpdir = obr_cache_dir(), fileext = ".part")
   writeBin(body, file)
-  inside <- tryCatch(utils::unzip(file, list = TRUE)$Name,
-                     error = function(e) NULL, warning = function(w) NULL)
+  inside <- zip_contents(file)
   if (!"xl/workbook.xml" %in% inside) {
     unlink(file)
     return(list(problem = if (length(inside) == 0L) {
