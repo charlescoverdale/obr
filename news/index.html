@@ -38,7 +38,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="obr-development-version">obr (development version)<a class="anchor" aria-label="anchor" href="#obr-development-version"></a></h2>
-<div class="section level3">
+<ul><li><p><code>get_efo_table("1.15")</code> said that every growth rate was on a year earlier. Up to March 2024 the quarterly ones are on the quarter before, so potential growth seemed to go from 0.4 to 1.6 per cent between March and October 2024. <code>metric_type</code> is now <code>"qoq_pct"</code> for those.</p></li>
+<li><p><code>get_forecasts("PSNB_pct")</code> leaves out eight figures that the OBR’s file takes from an earlier forecast, in November 1995, 2000 and 2008, and warns. Borrowing in 2009-10 was forecast at 8.0 per cent of GDP in November 2008, and the file says 2.9.</p></li>
+<li><p>The help of <code><a href="../reference/get_efo_table.html">get_efo_table()</a></code> lists the indices whose heading names the wrong base year.</p></li>
+</ul><div class="section level3">
 <h3 id="the-sign-of-a-policy-measure-development-version">The sign of a policy measure<a class="anchor" aria-label="anchor" href="#the-sign-of-a-policy-measure-development-version"></a></h3>
 <p>An example of <code><a href="../reference/get_policy_measures.html">get_policy_measures()</a></code> said that it adds up what a Budget added to borrowing. It is the other way round: a positive value reduces borrowing. The figures and the rest of the help were right.</p>
 </div>

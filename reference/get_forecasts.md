@@ -81,7 +81,11 @@ Two things to know before comparing forecasts:
 
 The OBR also lists a restated March 2019 forecast and a supplementary
 March 2020 one under some series; they are left out. The July 1997
-Budget is labelled "July 1996" in the file; this is corrected.
+Budget is labelled "July 1996" in the file; this is corrected. In
+`"PSNB_pct"`, eight figures in the forecasts of November 1995, 2000 and
+2008 belong to an earlier forecast. They are missing (`NA`) here, with a
+warning: 2.9 per cent for 2009-10 in November 2008 should be 8.0. Divide
+`"PSNB"` by `"GDP"` instead.
 
 ## See also
 

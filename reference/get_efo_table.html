@@ -93,7 +93,8 @@ March 2025, and <code>"october_september_year"</code> for Table 6.6 in March 202
 
 <dt>metric_type</dt>
 <dd><p><code>"level"</code>, <code>"index"</code>, <code>"yoy_pct"</code> (growth on a year
-earlier), <code>"pct"</code> or <code>"pct_pts"</code> (percentage points).</p></dd>
+earlier), <code>"qoq_pct"</code> (growth on the quarter before, in Table 1.15 up to
+March 2024), <code>"pct"</code> or <code>"pct_pts"</code> (percentage points).</p></dd>
 
 <dt>value</dt>
 <dd><p>The number.</p></dd>
@@ -143,6 +144,16 @@ the package supplies it.</p>
 "2023-30", "2030-31"), it is put right with a message. The electricity price
 is in pounds per megawatt-hour in every edition, although those before
 October 2026 head it "Pence per MWh".</p>
+<p><strong>Growth on what.</strong> The quarterly growth rates in Table 1.15 are on the
+quarter before up to March 2024 and on a year earlier since October 2024. The
+OBR heads both "Growth rates". <code>metric_type</code> tells them apart.</p>
+<p><strong>Index base years.</strong> Some of the OBR's headings name the wrong year, and they
+are passed on as they are. In Table 1.7 the two deflators headed "2016=100"
+from November 2020 to November 2023 are 100 in 2018 or 2019, and private
+rentals headed "2016 = 100" since November 2025 are 100 in 2015. In Table 1.6
+the "2008Q1=100" series have 2008 = 100 in the calendar years and 2008-09 = 100
+in the financial years. Look for the year where the index is 100. Growth worked
+out within one <code>period_type</code> is not affected.</p>
 <p><strong>A growth rate that is not one.</strong> Table 1.15 lists "Equilibrium unemployment
 rate" under its growth rates. The numbers are the growth of the share of the
 labour force that is in work, one minus that rate, so that the parts add up to
@@ -173,7 +184,7 @@ goes up. The OBR does not say so in the table.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # obr_tbl: 24 rows x 7 cols</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Source:     OBR Economic and Fiscal Outlook, October 2026</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Downloaded: 2026-12-31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Downloaded: 2027-01-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Note:       Table 1.7 Inflation</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     period period_type series metric_type     value unit             heading</span>

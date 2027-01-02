@@ -71,7 +71,7 @@ try({
   finances
   attr(finances, "source")$vintage
 })
-#> ℹ Using the Public Finances Databank saved on 2026-12-31.
+#> ℹ Using the Public Finances Databank saved on 2027-01-02.
 #> [1] "November 2026"
 options(op)
 # }

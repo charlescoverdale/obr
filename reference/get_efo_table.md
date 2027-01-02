@@ -57,8 +57,9 @@ with one row for each series and period, and columns:
 
 - metric_type:
 
-  `"level"`, `"index"`, `"yoy_pct"` (growth on a year earlier), `"pct"`
-  or `"pct_pts"` (percentage points).
+  `"level"`, `"index"`, `"yoy_pct"` (growth on a year earlier),
+  `"qoq_pct"` (growth on the quarter before, in Table 1.15 up to March
+  2024), `"pct"` or `"pct_pts"` (percentage points).
 
 - value:
 
@@ -117,6 +118,19 @@ prices, the package supplies it.
 price is in pounds per megawatt-hour in every edition, although those
 before October 2026 head it "Pence per MWh".
 
+**Growth on what.** The quarterly growth rates in Table 1.15 are on the
+quarter before up to March 2024 and on a year earlier since October
+2024. The OBR heads both "Growth rates". `metric_type` tells them apart.
+
+**Index base years.** Some of the OBR's headings name the wrong year,
+and they are passed on as they are. In Table 1.7 the two deflators
+headed "2016=100" from November 2020 to November 2023 are 100 in 2018 or
+2019, and private rentals headed "2016 = 100" since November 2025 are
+100 in 2015. In Table 1.6 the "2008Q1=100" series have 2008 = 100 in the
+calendar years and 2008-09 = 100 in the financial years. Look for the
+year where the index is 100. Growth worked out within one `period_type`
+is not affected.
+
 **A growth rate that is not one.** Table 1.15 lists "Equilibrium
 unemployment rate" under its growth rates. The numbers are the growth of
 the share of the labour force that is in work, one minus that rate, so
@@ -148,7 +162,7 @@ try({
 #> # obr_tbl: 24 rows x 7 cols
 #> # Source:     OBR Economic and Fiscal Outlook, October 2026
 #> # Address:    https://obr.uk/download/october-2026-economic-and-fiscal-outlook-detailed-forecast-tables-economy/
-#> # Downloaded: 2026-12-31
+#> # Downloaded: 2027-01-02
 #> # Note:       Table 1.7 Inflation
 #> 
 #>     period period_type series metric_type     value unit             heading
