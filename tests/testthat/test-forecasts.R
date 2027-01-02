@@ -28,6 +28,17 @@ test_that("forecasts are the published ones", {
   })
 })
 
+test_that("shares of GDP taken from an earlier forecast are missing, with a warning", {
+  file <- data.frame(forecast_date = c("March 2008", "November 2008", "November 2008", "November 2000"),
+                     period = c("2009-10", "2009-10", "2010-11", "2000-01"), value = c(2.5, 2.9, 6.8, -1.2))
+  expect_warning(x <- blank_misplaced_shares(file), "2 years in the forecasts of November 2000 and November 2008")
+  expect_equal(x$value, c(2.5, NA, 6.8, NA))
+  # Once the OBR has put its file right, the figures stay
+  file$value <- c(2.5, 8, 6.8, -0.9)
+  expect_no_warning(x <- blank_misplaced_shares(file))
+  expect_equal(x, file)
+})
+
 test_that("a changed file and bad arguments stop with a clear message", {
   wrong <- stats::setNames(list(workbook("databank.xlsx")), at$forecast)
   with_obr(site = wrong, expect_error(get_forecasts("PSNB"), "no sheet called"))

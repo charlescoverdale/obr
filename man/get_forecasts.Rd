@@ -52,7 +52,10 @@ published, and hold the outturn or estimate of the time.
 
 The OBR also lists a restated March 2019 forecast and a supplementary March
 2020 one under some series; they are left out. The July 1997 Budget is
-labelled "July 1996" in the file; this is corrected.
+labelled "July 1996" in the file; this is corrected. In \code{"PSNB_pct"}, eight
+figures in the forecasts of November 1995, 2000 and 2008 belong to an earlier
+forecast. They are missing (\code{NA}) here, with a warning: 2.9 per cent for
+2009-10 in November 2008 should be 8.0. Divide \code{"PSNB"} by \code{"GDP"} instead.
 }
 \examples{
 \donttest{

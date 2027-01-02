@@ -705,7 +705,7 @@ read_efo_table <- function(path, meta, edition) {
     subsector_matrix   = read_subsectors(cells, meta, at$title)
   )
   if (is.null(data)) stop_layout(paste("table", meta$table_id, "of the", edition, "edition"))
-  data <- fix_stated_units(data, meta$table_id)
+  data <- fix_stated_units(data, meta$table_id, edition)
   warn_repeated_rows(data, paste("table", meta$table_id))
   list(data = data, sheet = trimws(at$sheet), title = at$title)
 }
@@ -719,8 +719,15 @@ efo_single_series_name <- function(table_id) {
          "6.10" = "Proxy for prevailing market rates")
 }
 
-# Two units the OBR's sheets state wrongly.
-fix_stated_units <- function(data, table_id) {
+# Units the OBR's sheets state wrongly or leave out.
+fix_stated_units <- function(data, table_id, edition) {
+  if (table_id == "1.15" && isTRUE(edition_number(edition) <= edition_number("March 2024"))) {
+    # Headed "Growth rates" in every edition. Up to March 2024 the quarters are
+    # growth on the quarter before, as the levels in the same table show. The
+    # annual rows, and the quarters since October 2024, are on a year earlier.
+    quarterly <- data$metric_type == "yoy_pct" & data$period_type == "quarter"
+    data$metric_type[quarterly %in% TRUE] <- "qoq_pct"
+  }
   if (table_id == "1.20") {
     # Headed "Pence per MWh" until March 2026 and "Pounds per MWh" from
     # October 2026, with the same history: about 45 in 2012, which is pounds.

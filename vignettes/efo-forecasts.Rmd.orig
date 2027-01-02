@@ -48,7 +48,7 @@ The lines at the top say which file the numbers came from. They stay with the ta
 | `period`      | `"2026-27"`, `"2026Q4"` or `"2026"`                                                |
 | `period_type` | `"fiscal_year"`, `"quarter"`, `"calendar_year"`, and rarer ones in two tables       |
 | `series`      | The name of the row or column in the OBR's table                                   |
-| `metric_type` | `"level"`, `"index"`, `"yoy_pct"` (growth on a year earlier), `"pct"`, `"pct_pts"` |
+| `metric_type` | `"level"`, `"index"`, `"yoy_pct"` (growth on a year earlier), `"pct"`, `"pct_pts"` and, in older editions of Table 1.15, `"qoq_pct"` (growth on the quarter before) |
 | `value`       | The number                                                                         |
 | `unit`        | `"gbp_bn"`, `"pct"`, `"index"`, `"count_k"` (thousands) and others                 |
 | `heading`     | The headings the series sits under in the table, or `""`                           |

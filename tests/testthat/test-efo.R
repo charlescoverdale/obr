@@ -60,6 +60,14 @@ test_that("CPI as a rate agrees with CPI as an index", {
   })
 })
 
+test_that("growth in Table 1.15 is labelled by what it is measured on", {
+  d <- data.frame(period = c("2025Q2", "2025", "2025Q2"), period_type = c("quarter", "calendar_year", "quarter"),
+                  metric_type = c("yoy_pct", "yoy_pct", "level"), value = c(0.43, 1.7, 2700))
+  expect_equal(fix_stated_units(d, "1.15", "March 2024")$metric_type, c("qoq_pct", "yoy_pct", "level"))
+  expect_equal(fix_stated_units(d, "1.15", "October 2024"), d)
+  expect_equal(fix_stated_units(d, "1.7", "March 2024"), d)
+})
+
 test_that("a table is found by its title when the OBR has renumbered it", {
   with_obr({
     # Table 1.20 is 1.21 in October 2024, and 1.20 there is food inflation.

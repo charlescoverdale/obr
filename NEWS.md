@@ -1,5 +1,16 @@
 # obr (development version)
 
+* `get_efo_table("1.15")` said that every growth rate was on a year earlier. Up to March
+  2024 the quarterly ones are on the quarter before, so potential growth seemed to go from
+  0.4 to 1.6 per cent between March and October 2024. `metric_type` is now `"qoq_pct"` for
+  those.
+
+* `get_forecasts("PSNB_pct")` leaves out eight figures that the OBR's file takes from an
+  earlier forecast, in November 1995, 2000 and 2008, and warns. Borrowing in 2009-10 was
+  forecast at 8.0 per cent of GDP in November 2008, and the file says 2.9.
+
+* The help of `get_efo_table()` lists the indices whose heading names the wrong base year.
+
 ## The sign of a policy measure
 
 An example of `get_policy_measures()` said that it adds up what a Budget added to

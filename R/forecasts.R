@@ -15,6 +15,30 @@ FORECAST_SERIES <- list(
   CPI             = c("CPI", "yoy_pct", "pct", "CPI inflation (%), calendar years")
 )
 
+# Eight shares of GDP on the sheet "PSNB" belong to the forecast before, a year
+# late: 2.9 per cent for 2009-10 in November 2008 is the March 2008 figure for
+# 2008-09. The OBR's own GBP 118bn and its GDP give 8.0.
+MISPLACED_SHARES <- data.frame(
+  forecast_date = rep(c("November 1995", "November 2000", "November 2008"), c(3L, 2L, 3L)),
+  period = c("1995-96", "1996-97", "1997-98", "1999-00", "2000-01", "2007-08", "2008-09", "2009-10"),
+  value  = c(5.9, 3.9, 2.7, -0.6, -1.2, 2.3, 2.6, 2.9),
+  stringsAsFactors = FALSE
+)
+
+# Blank those of them that the file still has, with a warning.
+blank_misplaced_shares <- function(x) {
+  row   <- match(paste(MISPLACED_SHARES$forecast_date, MISPLACED_SHARES$period),
+                 paste(x$forecast_date, x$period))
+  wrong <- (abs(x$value[row] - MISPLACED_SHARES$value) < 0.05) %in% TRUE
+  if (!any(wrong)) return(x)
+  x$value[row[wrong]] <- NA_real_
+  cli::cli_warn(c(
+    "The OBR's file has the wrong share of GDP for {sum(wrong)} year{?s} in the forecast{?s} of {unique(MISPLACED_SHARES$forecast_date[wrong])}. {?It is/They are} missing here.",
+    "i" = "Divide {.code get_forecasts(\"PSNB\")} by {.code get_forecasts(\"GDP\")} instead."
+  ))
+  x
+}
+
 # Read one sheet. Returns the forecasts, and the outturn row the OBR puts
 # underneath, or NULL if the layout is not as expected.
 read_forecast_sheet <- function(cells) {
@@ -102,7 +126,10 @@ list_forecast_series <- function() {
 #'
 #' The OBR also lists a restated March 2019 forecast and a supplementary March
 #' 2020 one under some series; they are left out. The July 1997 Budget is
-#' labelled "July 1996" in the file; this is corrected.
+#' labelled "July 1996" in the file; this is corrected. In `"PSNB_pct"`, eight
+#' figures in the forecasts of November 1995, 2000 and 2008 belong to an earlier
+#' forecast. They are missing (`NA`) here, with a warning: 2.9 per cent for
+#' 2009-10 in November 2008 should be 8.0. Divide `"PSNB"` by `"GDP"` instead.
 #'
 #' @param series The series, by default `"PSNB"` (public sector net borrowing
 #'   in GBP billion). [list_forecast_series()] lists them.
@@ -159,6 +186,7 @@ get_forecasts <- function(series = "PSNB", refresh = FALSE) {
     unit        = meta[[3L]],
     stringsAsFactors = FALSE
   )
+  if (series == "PSNB_pct") out <- blank_misplaced_shares(out)
   if (anyDuplicated(out[c("forecast_date", "period")])) {
     stop_layout(sprintf("the sheet \"%s\" of the forecasts database: two forecasts have the same date", meta[[1L]]))
   }
